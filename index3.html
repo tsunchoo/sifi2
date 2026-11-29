@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-11-29 19:46:08 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-11-29 20:05:52 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3164,7 +3164,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:0.6rem;color:#888;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-11-29 19:46:08 UTC</p>
+  <p id="buildTimestamp" style="font-size:0.6rem;color:#888;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-11-29 20:05:52 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -4224,9 +4224,9 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
       <div style="display:flex;flex-direction:column;gap:15px;">
         <div style="display:flex;justify-content:space-between;">
           <div style="font-size:0.6rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);">GLUE</div>
-          <div id="glueReadout" style="font-size:0.85rem;font-weight:700;color:#111;">50%</div>
+          <div id="glueReadout" style="font-size:0.85rem;font-weight:700;color:#111;">15%</div>
         </div>
-        <input autocomplete="off" type="range" id="glueSlider" min="0" max="100" value="50" oninput="setGlue(this.value)" onchange="setGlue(this.value)" class="master-vol-slider" style="width:100%;">
+        <input autocomplete="off" type="range" id="glueSlider" min="0" max="100" value="15" oninput="setGlue(this.value)" onchange="setGlue(this.value)" class="master-vol-slider" style="width:100%;">
       </div>
       <button id="batterySaverBtn" onclick="toggleBatterySaver()" style="width:100%;background:#555;color:#fff;border:none;font-family:'DM Sans',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:14px 0;cursor:pointer;">BATTERY SAVER</button>
       <!-- UPDATES moved here, below BATTERY SAVER, per direct request -->
@@ -7864,7 +7864,7 @@ function scheduler() {
     }
     } // end !_muteForTransition
     nextStepTime += stepDuration();
-    if (step % 4 === 3) { try { if (window._padBarTick) window._padBarTick(nextStepTime); } catch (e) {} } // MODULATE's JUMP: counted in BEATS now — each beat's last 16th is planned — pick + set up the next place now, ready for the 1
+    if (step % 4 === 3) { try { if (window._padBarTick) window._padBarTick(nextStepTime, (step + 1) % NUM_STEPS); } catch (e) {} } // MODULATE's JUMP: counted in BEATS now — each beat's last 16th is planned — pick + set up the next place now, ready for the 1
   }
 }
 
@@ -8632,7 +8632,8 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   function openAxisPanel() {
     closeAxisMenu(); const pm = document.getElementById('modifyPadMarks'); if (!pm) return; const r = pm.getBoundingClientRect();
     const mn = document.createElement('div'); mn.id = 'axisMenu'; mn.className = 'axis-panel';
-    mn.style.cssText = `position:fixed;left:${Math.round(r.left)}px;top:${Math.round(r.top)}px;width:${Math.round(r.width)}px;height:${Math.round(r.height)}px;z-index:9000;background:#f5f0e8;color:#111;font-family:'DM Sans',sans-serif;box-sizing:border-box;padding:14px 16px 12px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 6px 20px rgba(0,0,0,0.25);`;
+    const _nbT = (() => { const nb = document.getElementById('nameBar'); return nb ? nb.getBoundingClientRect().top : r.top; })(); // top edge = the SONG NAME bar's, per direct request
+    mn.style.cssText = `position:fixed;left:${Math.round(r.left)}px;top:${Math.round(_nbT)}px;width:${Math.round(r.width)}px;height:${Math.round(r.bottom - _nbT)}px;z-index:9000;background:#f5f0e8;color:#111;font-family:'DM Sans',sans-serif;box-sizing:border-box;padding:14px 16px 12px;display:flex;flex-direction:column;gap:10px;overflow-y:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 6px 20px rgba(0,0,0,0.25);`;
     const build = () => { mn.innerHTML = '';
       const ttl = document.createElement('div'); ttl.textContent = 'GRAPH AXES'; ttl.style.cssText = 'font-size:0.85rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--dim);text-align:center;'; mn.appendChild(ttl);
       const cols = document.createElement('div'); cols.style.cssText = 'flex:1;display:grid;grid-template-columns:1fr 1px 1fr;column-gap:14px;min-height:0;';
@@ -8857,7 +8858,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     const step = now => { if (held || orbiting()) { jumpRaf = 0; return; } const k = Math.min(1, (now - t0) / D), q = 1 - Math.pow(1 - k, 3); showDot([x0 + (x - x0) * q, y0 + (y - y0) * q]); jumpRaf = k < 1 ? requestAnimationFrame(step) : 0; };
     jumpRaf = requestAnimationFrame(step);
   }
-  window._padBarTick = at => { if (!jumpOn) return; if (jumpBars % jumpEvery === 0) /* (counts BEATS: jumpBars is a beat count now) */ { try { jumpTo(at); } catch (e) {} } jumpBars++; }; // called by the scheduler once the bar's LAST 16th is planned — so the new place is picked and set up IN ADVANCE, ready for the 1 (at = when the 1 sounds)
+  window._padBarTick = (at, nx) => { if (!jumpOn) return; if (jumpBars === 0 && nx !== undefined && nx !== 0) return; /* the FIRST jump always waits for the next bar's 1 (the downbeat), whenever JUMP went on, per direct request — then it counts from there */ if (jumpBars % jumpEvery === 0) /* (counts BEATS: jumpBars is a beat count now) */ { try { jumpTo(at); } catch (e) {} } jumpBars++; }; // called by the scheduler once the bar's LAST 16th is planned — so the new place is picked and set up IN ADVANCE, ready for the 1 (at = when the 1 sounds)
   setInterval(() => {
     if (document.body.classList.contains('modify') && orbiting() && orbitA === null && !orbitGrab) { try { orbitStart(); } catch (e) {} } // (waiting there before PLAY too)
     { const on = orbitMoving(); if (document.body.classList.contains('orbit-auto') !== on) document.body.classList.toggle('orbit-auto', on);
@@ -27719,14 +27720,11 @@ function _musicBusFor(tr) { try { return _isDrumTrack(tr) ? 1 : window._musicBus
 // pump. HOW MUCH comes from the GRAPH CURSOR: none at the centre or anywhere towards the bottom-left, building towards the TOP
 // RIGHT (more notes + more effects), where it's deep (about −16dB) and very obvious. Scheduled on the audio clock with each kick,
 // so it's sample-tight. (Not in BOUNCE renders.)
-function _scDepth() {
-  const xy = window._padXY ? window._padXY() : null; if (!xy) return 0;
-  return Math.max(0, Math.min(1, (xy[0] - 0.5) + (0.5 - xy[1])));
-}
+function _scDepth() { return 1; } // GLUE is an OVERALL setting now, like MAIN VOL — always on, in MAIN and MODULATE, wherever the graph's cursor is; GLUE alone sets how hard (0% = off), per direct request (it used to come only from the graph's top-right)
 // GLUE (SETTINGS, under BOOST): the pump's POWER — 0 = off, 50% = the default (what used to be 100%), 25% = the original, 100% = twice the new default. It scales both
 // how DEEP each duck goes (−13dB at 50% in the top-right corner → about −30dB at 100%) and how LONG it takes to swell back
 // (an 8th note at 50%, half that at 0, 1.5x at 100%) — together that's what makes a sidechain feel weak or heavy.
-window._glue = 0.5;
+window._glue = 0.15; // default 15% now it's always on (about −6dB on each kick) — was 50% when only the graph's top-right brought it in
 function setGlue(v) { v = Math.max(0, Math.min(100, +v || 0)); window._glue = v / 100; const r = document.getElementById('glueReadout'); if (r) r.textContent = Math.round(v) + '%'; const sl = document.getElementById('glueSlider'); if (sl && +sl.value !== v) sl.value = v; }
 function _scDuck(t) {
   const gs = window._scDuckGains; if (!gs || !ctx) return;
@@ -27739,9 +27737,9 @@ function _scDuck(t) {
     const g = gs[tr]; if (!g || g.context !== ctx) continue;
     if (_isDrumTrack(tr)) continue; // the drums themselves never duck
     const p = g.gain;
-    try { if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(t); else { p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); } } catch (e) {}
-    p.linearRampToValueAtTime(floor, t + 0.006);
-    p.setTargetAtTime(1, t + 0.012, rel / 3.5);
+    // (setTargetAtTime both ways — it carries on from wherever the gain is at that moment, so there's never a jump: the old
+    // cancelAndHold + linear ramp sometimes dropped the gain to almost nothing for an instant — a dropout / click)
+    try { p.cancelScheduledValues(t); p.setTargetAtTime(floor, t, 0.002); p.setTargetAtTime(1, t + 0.012, rel / 3.5); } catch (e) {}
   }
 }
 function _syncMusicBus() {
@@ -29053,20 +29051,22 @@ function snapshotDisplay() {
     ['#leftReelWrap', 'LEFT TAPE SPOOL', 'Hold it like a vinyl record — releasing restarts from the 1. You can also drag onto it from a held SWEEP.'],
     ['#rightReelWrap', 'RIGHT TAPE SPOOL', 'Tap to play a phrase in the current pattern\'s scale. Double-tap to reset the drums if they\'ve been offset in the DRUMS menu.'],
     ['#tapeWindow', 'TAPE WINDOW · TAPE DRAWER', 'Tap for SETTINGS. Drag DOWN for the TAPE DRAWER — every pattern is kept there automatically (12 max, the oldest drops off). Tap a tape to loop it (tap again to stop), or PLAY ALL — a rewind plays between tapes with different tempos.'],
+    ['#modifyAuto', 'GRAPH MODE', 'Tap to step through: SPRING (open padlock — springs back to the centre when you let go), HOLD (closed padlock — stays where you leave it; the default), ORBIT (circles by itself — tap or drag the graph to size it and place the cursor, pinch with two fingers for an oval; HOLD this button for the lap length, 4 bars by default) and JUMP (teleports to a new spot on the beat — pinch with two fingers to draw the box it stays inside; HOLD this button for how often, 1 bar by default). In JUMP the settings switch on the beat with a tiny fade.'],
+    ['#modifyGear', 'GRAPH AXES', 'Opens the GRAPH AXES menu: tick what the X-AXIS (left / right) and Y-AXIS (down / up) control — NOTES, EFFECTS, INSTRUMENTS, REVERB SIZE, DELAY TIME, FILTER, BITCRUSH, DRUM PATTERN, KEY and SCALE. Each one can be on one axis at a time. ✕ closes it.'],
     ['#nameBar', 'SONG NAME', (x, y) => {
       const r = document.getElementById('nameBar').getBoundingClientRect();
-      if (MOD() && y - r.top >= 56) return ['GRAPH', 'Hold and move: LEFT mutes notes, RIGHT adds them; DOWN takes effects away (and chops tracks with EN), UP adds random effects (drums too). The centre is the pattern as it was; With the PADLOCK off (default) it springs back to the centre when you let go; tap the padlock to lock it where you leave it. Double-tap the graph to reset it (with the right spool swell). Double-click >> to watch the new notes land below. The big number is the count.'];
+      if (MOD() && y - r.top >= 56) return ['GRAPH', 'Move the cursor to change whatever is on the two axes — tap the GEAR (top left) to choose (FILTER across and INSTRUMENTS up and down by default). The centre is always the pattern as it was. The MODE button (top right) sets how the cursor behaves — SPRING, HOLD, ORBIT or JUMP. Tapping the graph in SPRING or JUMP switches to HOLD right there. Anything on an axis is dimmed elsewhere and can\'t be changed by hand while the graph has it; LOCKED tracks are never changed by the graph. Double-tap the graph to reset it. The big number is the count.'];
       return [MOD() ? 'SONG NAME (MODULATE)' : 'SONG NAME', 'Each new pattern gets a randomized name. Double-tap to keep it in the TAPE DRAWER (a heart floats up). Swipe RIGHT to add effects (and change the EQ type), LEFT to bring back the effects you had before. Hold to hide or show the name.'];
     }],
     ['#slotBar', 'SLOTS', 'Up to six saved patterns. Tap one to switch to it on the next beat.'],
     ['#randBtn', '>>  RANDOMIZER', 'Tap for new instruments on the current pattern; double-tap for a brand-new groove on the next bar (and a new delay time and level). Hold for AUTO. Drag DOWN for the RANDO BUTTON menu — what a click, double-click and AUTO do. Locked tracks always stay as they are.'],
-    ['#clearBtn', 'SWEEP', 'For transitions: hold and drag DOWN for more of the filter-sweep riser, drag RIGHT for 8-bit crunch. Releasing returns the mix to where it was.'],
-    ['#playBtn', 'PLAY / STOP', 'Tap to start and stop. Double-tap resets the app. Long-press rebuilds the audio engine if the sound ever goes wrong.'],
+    ['#clearBtn', 'SWEEP', 'For transitions: hold and drag DOWN for more of the filter-sweep riser, drag RIGHT for 8-bit crunch. While held, the screen goes black and white and your finger leaves a trail (pixelated for the 8-bit). Releasing returns the mix to where it was.'],
+    ['#playBtn', 'PLAY / STOP', 'Tap to start and stop — STOP cuts everything at once, reverb and echo tails included. Double-tap resets the app. Long-press rebuilds the audio engine if the sound ever goes wrong.'],
     ['#beatBtn', 'DRUMS', 'Tap to switch the drum beat on or off. Hold for the beat menu — beat types, the drums\' own FX button (FX / EN / DS / DL), and A for DRUMS AUTO.'],
     ['#scratchBtn', 'A / B', 'Jumps back to the previous pattern; tap again to go back. Handy for comparing two grooves.'],
-    ['#saveBtn', 'RECORD', 'Tap to start recording in real time. Hold for the RECORD menu: real time, bounce loops or stems, save a tape, or send a tape link.'],
+    ['#saveBtn', 'RECORD', 'Tap to start recording in real time; it keeps recording through STOP and PLAY (silence while stopped) until you tap REC again. Hold for the RECORD menu: real time, bounce loops or stems, save a tape, or send a tape link.'],
     ['.track-name-btn', 'INSTRUMENT NAME', 'The instrument on this track. Tap to mute / unmute, hold for the instrument menu, swipe RIGHT for a new instrument, LEFT to go back to the one before (with the lock buttons set to NEW INST, swipe LEFT locks the track instead).'],
-    ['.lock-btn', 'INSTRUMENT RANDOMIZER', 'Tap for a new instrument in the same family. Double-tap to switch between tonal and drums.'],
+    ['.lock-btn', 'LOCK', () => document.body.classList.contains('lock-swap') ? ['INSTRUMENT RANDOMIZER', 'Tap for a new instrument in the same family. Double-tap to switch between tonal and drums.'] : ['LOCK', 'Locks this track: new patterns, new instruments and the MODULATE graph all leave it exactly as it is. Tap again to unlock.']],
     ['.track-vol-bar', 'TRACK VOLUME', () => MOD() ? 'Drag to change level — in MODULATE only the live level meter shows (no fader).' : 'Drag to change level. With VOL BANGER on, the fill bounces with the track\'s live level.'],
     ['.shift-btn', '<  OFFSET', 'Moves the track\'s notes a step earlier. The step size is set in LOOK AND FEEL under DEV / BEHAVIOUR.'],
     ['.fx-btn', 'FX', 'Tap to cycle: FX (off) → EN (FX1, an envelope that chops each hit) → DS (FX2, distortion) → DL (delay, set in the REVERB menu) → off.'],
