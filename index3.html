@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-11-27 23:07:00 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-11-29 19:26:43 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -396,8 +396,8 @@ body.bg-beat-pulse { animation: bg-pulse var(--bg-pulse-duration, 0.15s) ease-ou
    animating; and no quarter-note pulse on the LOCK asterisks */
 body.hide-tape #tapeReels { opacity: 0 !important; }
 /* TAPE GRAPHICS OPACITY (SETTINGS, the two sliders at the top), per direct request: both spools and the tape window — one level while stopped, one while playing */
-html body #tapeReels > #leftReelWrap, html body #tapeReels > #rightReelWrap, html body #tapeReels > #tapeWindow { opacity: var(--tape-op-stop, 1); transition: opacity 0.3s ease; }
-html body.seq-playing #tapeReels > #leftReelWrap, html body.seq-playing #tapeReels > #rightReelWrap, html body.seq-playing #tapeReels > #tapeWindow { opacity: var(--tape-op-play, 1); }
+html body #tapeReels > #leftReelWrap, html body #tapeReels > #rightReelWrap, html body #tapeReels > #tapeWindow { opacity: 0.25; transition: opacity 0.3s ease; } /* HARD-CODED now (sliders removed): 25% stopped… */
+html body.seq-playing #tapeReels > #leftReelWrap, html body.seq-playing #tapeReels > #rightReelWrap, html body.seq-playing #tapeReels > #tapeWindow { opacity: 0.7; } /* …70% playing, per direct request */
 /* LIVE layout: tempo twice the size, the key shown big on the left of the tempo row (placed by _placeLiveKey), count 2.5x (see _placeBeatCount) */
 #liveKey { display: none; position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; font-family: 'DM Sans', sans-serif; font-weight: 700; white-space: nowrap; color: var(--header-text-color, #111); align-items: baseline; gap: 0; }
 body.live-layout #siFiTitle { visibility: hidden !important; pointer-events: none !important; } /* LIVE: the key takes the logo's place, per direct request */
@@ -3154,7 +3154,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:0.6rem;color:#888;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-11-27 23:07:00 UTC</p>
+  <p id="buildTimestamp" style="font-size:0.6rem;color:#888;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-11-29 19:26:43 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -4116,17 +4116,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
   <div id="settingsPanel" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#f5f0e8;padding:24px;min-width:min(340px,90vw);display:flex;flex-direction:column;gap:16px;font-family:'DM Sans',sans-serif;max-height:85vh;overflow-y:auto;">
 
     <div style="font-size:0.85rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--dim);text-align:center;">SETTINGS</div>
-    <!-- TAPE GRAPHICS OPACITY — STOPPED / PLAYING (both spools + the tape window), at the very top, per direct request -->
-    <div style="display:flex;flex-direction:column;gap:12px;padding-bottom:12px;border-bottom:1px solid #ddd;">
-      <div style="display:flex;flex-direction:column;gap:6px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:0.6rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);">TAPE OPACITY — STOPPED</div><div id="tapeOpStopVal" style="font-size:0.85rem;font-weight:700;color:#111;">100%</div></div>
-        <input autocomplete="off" type="range" id="tapeOpStopSlider" min="0" max="100" value="100" class="master-vol-slider" style="width:100%;" oninput="setTapeOpacity('stop', this.value)" onchange="setTapeOpacity('stop', this.value)">
-      </div>
-      <div style="display:flex;flex-direction:column;gap:6px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;"><div style="font-size:0.6rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);">TAPE OPACITY — PLAYING</div><div id="tapeOpPlayVal" style="font-size:0.85rem;font-weight:700;color:#111;">100%</div></div>
-        <input autocomplete="off" type="range" id="tapeOpPlaySlider" min="0" max="100" value="100" class="master-vol-slider" style="width:100%;" oninput="setTapeOpacity('play', this.value)" onchange="setTapeOpacity('play', this.value)">
-      </div>
-    </div>
+    <!-- TAPE OPACITY sliders removed — hard-coded 25% stopped / 70% playing (see the CSS), per direct request -->
     <!-- ABERRATION COLOUR fixed at 50% (slider removed) and the CROSS CURSOR option removed, per direct request -->
     <!-- MODIFY NOTE ROWS IN TRACK COLOURS removed from SETTINGS and hard-coded ON, per direct request -->
     <!-- SONG NAME EQ … GRAPH COUNT moved to LOOK AND FEEL > DEV (NOTE MARKERS OPACITY removed), per direct request -->
@@ -5884,6 +5874,16 @@ function _revIconActive() { try { if ((window._globalDelayMix || 0) > 0.001) ret
 function _syncRevIcon() { const rb = document.getElementById('randomizeReverbIconBtn'); if (rb) rb.classList.toggle('rev-on', _revIconActive()); }
 setInterval(_syncRevIcon, 300);
 window._reverbIntensity = 0.32; // REVERB SIZE default 32% (was 51%), per direct request
+// REVERB SIZE swap with a MICRO-FADE, per direct report (teleport's instant changes popped): the reverb's output dips to silence over
+// 10ms, the new room goes in, and it comes back up over 30ms
+function _revSwapFaded(buf, v) {
+  const conv = window._reverbConv, out = window._reverbOutGain; if (!conv) return;
+  if (!out || !ctx || out.context !== ctx) { conv.buffer = buf; window._reverbIntensity = v; return; }
+  const g = out.gain, lvl = (typeof REVERB_MIX_MAX !== 'undefined') ? REVERB_MIX_MAX : g.value, t = ctx.currentTime;
+  try { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0, t + 0.01); } catch (e) {}
+  window._reverbIntensity = v;
+  setTimeout(() => { try { if (window._reverbConv === conv) conv.buffer = buf; const t2 = ctx.currentTime; g.cancelScheduledValues(t2); g.setValueAtTime(0, t2); g.linearRampToValueAtTime(lvl, t2 + 0.03); } catch (e) {} }, 14);
+}
 function setGlobalDelayMix(v) {
   // REVERB MIX (OVERALL) now only reaches TONAL content, per direct request: the wet return stays at full
   // (REVERB_MIX_MAX) and the mix is applied on the tonal side of the send instead (_tonalRevIn), so DRUMS /
@@ -6034,8 +6034,8 @@ function _ensureEightBitSplit(audioCtx) {
 function _applyEightBitMixGains() {
   if (!window._eightBitDryGain || !window._eightBitWetGain) return;
   const mix = window._eightBitMix;
-  window._eightBitDryGain.gain.value = Math.cos(mix * Math.PI / 2);
-  window._eightBitWetGain.gain.value = Math.sin(mix * Math.PI / 2);
+  { const dg = window._eightBitDryGain.gain, wg = window._eightBitWetGain.gain, d = Math.cos(mix * Math.PI / 2), w = Math.sin(mix * Math.PI / 2), c = window._eightBitDryGain.context; // MICRO-FADE (~8ms), per direct report: hard jumps popped
+    try { const t = c.currentTime; dg.cancelScheduledValues(t); dg.setTargetAtTime(d, t, 0.008); wg.cancelScheduledValues(t); wg.setTargetAtTime(w, t, 0.008); } catch (e) { dg.value = d; wg.value = w; } }
   // NOISE HUNT: the 8-bit crusher is only fed audio while 8-BIT MIX is above zero. At 0 it's fully unplugged from the
   // output stage — the noise probe showed a bitcrushed-sounding hiss appearing ONLY at that final stage, the one the
   // crusher hangs off, with nothing before it making a sound.
@@ -6043,7 +6043,7 @@ function _applyEightBitMixGains() {
   if (node && node !== true && post) {
     const want = mix > 0;
     if (want && !window._eightBitFed) { try { post.connect(node); window._eightBitFed = true; } catch (e) {} }
-    else if (!want && window._eightBitFed) { try { post.disconnect(node); } catch (e) {} window._eightBitFed = false; }
+    else if (!want && window._eightBitFed) { clearTimeout(window._eightBitUnfeedT); window._eightBitUnfeedT = setTimeout(() => { if ((window._eightBitMix || 0) > 0 || !window._eightBitFed) return; try { post.disconnect(node); } catch (e) {} window._eightBitFed = false; }, 80); } // (unplugged once the fade has finished)
   }
 }
 // BOUNCE LOOP / BOUNCE LOOP STEMS offline-render equivalent of the live
@@ -6685,8 +6685,8 @@ window._fxEchoExtra = 2; // in 16ths — default DOTTED 8TH (slider 5 of −4…
 function _fxEchoTime() { return Math.min(1.9, stepDuration() * (1 + (window._fxEchoExtra || 0))); }
 function _syncAllEchoTimes() {
   if (!ctx) return; const d = _fxEchoTime();
-  try { for (let t = 0; t < NUM_TRACKS; t++) { const n = trackFxNodes[t]; if (n && n.echoDelay && Math.abs(n.echoDelay.delayTime.value - d) > 0.0005) n.echoDelay.delayTime.value = d; } } catch (e) {}
-  try { if (window._beatEchoDelay && window._beatEchoDelay.context === ctx && Math.abs(window._beatEchoDelay.delayTime.value - d) > 0.0005) window._beatEchoDelay.delayTime.value = d; } catch (e) {}
+  try { for (let t = 0; t < NUM_TRACKS; t++) { const n = trackFxNodes[t]; if (n && n.echoDelay && Math.abs(n.echoDelay.delayTime.value - d) > 0.0005) n.echoDelay.delayTime.setTargetAtTime(d, ctx.currentTime, 0.01); } } catch (e) {} // (glided over ~10ms — a hard jump of the delay time clicked, per direct report)
+  try { if (window._beatEchoDelay && window._beatEchoDelay.context === ctx && Math.abs(window._beatEchoDelay.delayTime.value - d) > 0.0005) window._beatEchoDelay.delayTime.setTargetAtTime(d, ctx.currentTime, 0.01); } catch (e) {}
 }
 function _setFxEchoExtra(v) {
   // MUSICAL STOPS ONLY, per direct request: 64TH, 32ND, 16TH (slider 0, the default), 8TH, DOTTED 8TH, QUARTER, HALF — all following
@@ -8418,8 +8418,8 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   let pad = null, raf = 0, pend = null, held = false;
   let jumpOn = false, jumpBars = 0, jumpRaf = 0; // A = JUMP (see setJump below)
   let jumpBox = null; // JUMP's BOUNDING BOX (graph units {x0, y0, x1, y1}) — pinched with two fingers in JUMP; null = the whole graph
-  let orbitBars = 4; try { const v = +localStorage.getItem('sifiOrbitBars2'); if ([1, 2, 4, 8, 16].includes(v)) orbitBars = v; } catch (e) {} // ORBIT: one lap every N bars (HOLD the MODE button in ORBIT), per direct request
-  let jumpEvery = 1; try { const v = +localStorage.getItem('sifiJumpBeats'); if ([1, 2, 4, 8, 16].includes(v)) jumpEvery = v; } catch (e) {} // JUMP (teleport) every N BEATS — 1 beat by default now, per direct request (was 4 bars; the choices are 1 / 2 beats, 1 / 2 / 4 bars) — HOLD the MODE button to change it
+  let orbitBars = 4; try { const v = +localStorage.getItem('sifiOrbitBars3'); if ([1, 2, 4, 8, 16].includes(v)) orbitBars = v; } catch (e) {} // ORBIT: one lap every N bars (HOLD the MODE button in ORBIT), per direct request
+  let jumpEvery = 4; try { const v = +localStorage.getItem('sifiJumpBeats2'); /* DEFAULT 1 BAR now (4 beats), per direct request */ if ([1, 2, 4, 8, 16].includes(v)) jumpEvery = v; } catch (e) {} // JUMP (teleport) every N BEATS — 1 beat by default now, per direct request (was 4 bars; the choices are 1 / 2 beats, 1 / 2 / 4 bars) — HOLD the MODE button to change it
   const nb = () => document.getElementById('nameBar');
   const ORBIT_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="display:block;pointer-events:none;"><path d="M19.48 11.41 A7.5 7.5 0 1 1 12.59 4.52" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17.3" cy="6.7" r="2.9" fill="currentColor"/></svg>';
   const JUMP_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="display:block;pointer-events:none;"><circle cx="5.8" cy="18.2" r="2.4" stroke="currentColor" stroke-width="1.8"/><path d="M6.6 14.2 Q7.6 5.8 14 5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="1.6 2.6"/><circle cx="18.2" cy="5.8" r="3" fill="currentColor"/></svg>'; // JUMP: from one place to the next
@@ -8505,9 +8505,11 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   //   REVERB SIZE — smaller towards − , bigger towards +          DELAY TIME — shorter / longer, in musical stops
   //   FILTER      — a DJ filter on the whole output: low-pass sweeping down towards − , high-pass sweeping up towards +
   //   BITCRUSH    — the 8-BIT MIX: more crushed the further out from the centre (either way), up to fully crushed at the edge
+  //   KEY         — the song's key moved up / down in semitones from where it was (up to 6 either way)
+  //   SCALE       — every scale has its own place along the axis, the song's own in the centre (like DRUM PATTERN)
   //   DRUM PATTERN — every beat type has its own place along the axis: the pattern's own beat in the centre, the rest laid out
   //                 either side of it (always in the same order, so the same neighbours each time)
-  const AXIS_PARAMS = [['notes', 'NOTES'], ['effects', 'EFFECTS'], ['inst', 'INSTRUMENTS'], ['rsize', 'REVERB SIZE'], ['dtime', 'DELAY TIME'], ['filter', 'FILTER'], ['crush', 'BITCRUSH'], ['beat', 'DRUM PATTERN']];
+  const AXIS_PARAMS = [['notes', 'NOTES'], ['effects', 'EFFECTS'], ['inst', 'INSTRUMENTS'], ['rsize', 'REVERB SIZE'], ['dtime', 'DELAY TIME'], ['filter', 'FILTER'], ['crush', 'BITCRUSH'], ['beat', 'DRUM PATTERN'], ['key', 'KEY'], ['scale', 'SCALE']];
   window._axisMap = { x: ['filter'], y: ['inst'] }; // DEFAULT now FILTER (left ↔ right) + INSTRUMENTS (down ↕ up), per direct request (was FILTER / REVERB SIZE, NOTES / EFFECTS before that)
   try { const v = JSON.parse(localStorage.getItem('sifiAxisMap3') || 'null'); if (v && Array.isArray(v.x) && Array.isArray(v.y)) window._axisMap = { x: v.x.filter(k => AXIS_PARAMS.some(p => p[0] === k)), y: v.y.filter(k => AXIS_PARAMS.some(p => p[0] === k)) }; } catch (e) {}
   const axOf = (k, X, Y) => window._axisMap.x.includes(k) ? X : window._axisMap.y.includes(k) ? Y : null;
@@ -8547,16 +8549,27 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     if (ar !== null || pad._rs) { pad._rs = ar !== null; // (REVERB SIZE / DELAY TIME are only touched when on an axis — or just taken off one, to put them back — per direct report: DELAY TIME couldn't be changed in ORBIT)
     let v = ar === null ? rb : ar > 0 ? rb + ar * (1 - rb) : rb + ar * rb; v = Math.round(Math.max(0, Math.min(1, v)) * 20) / 20; if (ar === null || ar === 0) v = rb; // (the centre = exactly as it was)
       if (Math.abs(v - (window._reverbIntensity || 0)) > 0.001 && ctx && window._reverbConv) { const c = (window._irCache = window._irCache && window._irCache.ctx === ctx ? window._irCache : { ctx }); const key = Math.round(v * 1000);
-        if (!c[key]) c[key] = _buildReverbIRBuffer(ctx, _reverbSizeFromSlider(v)); const _buf = c[key]; padLater(() => { if (window._reverbConv) window._reverbConv.buffer = _buf; window._reverbIntensity = v; }); } } // (built now, switched ON the 1 for a JUMP)
+        if (!c[key]) c[key] = _buildReverbIRBuffer(ctx, _reverbSizeFromSlider(v)); const _buf = c[key]; padLater(() => { _revSwapFaded(_buf, v); }); } } // (built now, switched ON the 1 for a JUMP — with a micro-fade round the swap) // (built now, switched ON the 1 for a JUMP)
     // DELAY TIME (musical stops)
     const ad = axOf('dtime', X0, Y0), db = B.dtime != null ? B.dtime : echoStop();
     if (ad !== null || pad._dt) { pad._dt = ad !== null; const v = ad === null ? db : Math.max(-4, Math.min(9, db + Math.round(ad * 5))); if (v !== echoStop()) { padLater(() => { try { _setFxEchoExtra(v); } catch (e) {} }); } }
     // FILTER
-    const af = axOf('filter', X0, Y0); if (af !== null || pad._filt) { if (padDeferAt) djFilter(af || 0, 0.003, padDeferAt); else djFilter(af || 0); pad._filt = af !== null && af !== 0; } // (JUMP: a near-instant switch ON the 1)
+    const af = axOf('filter', X0, Y0); if (af !== null || pad._filt) { if (padDeferAt) djFilter(af || 0, 0.01, padDeferAt); else djFilter(af || 0); /* (JUMP: ~10ms time constant — a micro-fade, no click) */ pad._filt = af !== null && af !== 0; } // (JUMP: a near-instant switch ON the 1)
+    // KEY / SCALE (straight away, not on the 1 — the notes of the 1 are planned with it)
+    { const ak = axOf('key', X0, Y0), asc = axOf('scale', X0, Y0);
+      if (ak !== null || asc !== null || pad._ks) { pad._ks = ak !== null || asc !== null; const kn = keyNow(), bk = B.key != null ? B.key : kn.note, bs = B.scale || kn.scale;
+        const note = (((bk + (ak ? Math.max(-6, Math.min(6, Math.round(ak * 6))) : 0)) % 12) + 12) % 12, sc = asc ? scaleAt(bs, asc) : bs;
+        if ((note !== kn.note || sc !== kn.scale) && window._applyKeyChoice) { try { window._applyKeyChoice(note, sc); } catch (e) {} } } }
     // BITCRUSH, per direct request: the 8-BIT MIX, from where it was at the centre up to 100% at the graph's edge (either direction)
     const ac = axOf('crush', X0, Y0), cb = B.crush != null ? B.crush : (window._eightBitMix || 0);
     if (ac !== null || pad._crush) { const v = Math.round((ac ? cb + Math.min(1, Math.abs(ac)) * (1 - cb) : cb) * 100); if (v !== Math.round((window._eightBitMix || 0) * 100)) { padLater(() => { try { setEightBitMix(v); } catch (e) {} }); } pad._crush = ac !== null && ac !== 0; }
   }
+  // KEY / SCALE on the graph, per direct request — through the same key change as SETTINGS > KEY (every tonal track follows)
+  const keyNow = () => { let note = 9; try { if (globalScaleRoot) { const midi = Math.round(12 * Math.log2(globalScaleRoot / 440)) + 69; note = ((midi % 12) + 12) % 12; } } catch (e) {}
+    let sc = ''; try { sc = (typeof currentScaleName === 'string' && currentScaleName) || Object.keys(SCALES)[0]; } catch (e) {} return { note, scale: sc }; };
+  function scaleAt(home, a) { let L = []; try { L = Object.keys(SCALES); } catch (e) {} if (!a || !L.length) return home; const b = L.indexOf(home), o = [];
+    for (let i = 1; i < L.length + (b < 0 ? 1 : 0); i++) o.push(L[((b < 0 ? -1 : b) + i) % L.length]);
+    const half = Math.ceil(o.length / 2), side = a > 0 ? o.slice(0, half) : o.slice(half).reverse(); return side[Math.min(side.length - 1, Math.floor(Math.abs(a) * side.length))] || home; }
   // DRUM PATTERN on the graph, per direct request. Each beat type, once visited, is remembered for this pattern (its drums exactly as
   // they came out), so going back to a place — or to the centre — brings back the SAME drums, not a fresh roll.
   const BEAT_ORDER = ['disco', 'bounce', 'breaks', 'charlie', 'soca', 'drive', 'swagger', 'halftime', 'reggae', 'reggae2', 'mozambique', 'doubledown', 'samba', 'cumbia', 'afrobeat', 'boogie', 'bossa', 'jazz'];
@@ -8614,7 +8627,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
       const cols = document.createElement('div'); cols.style.cssText = 'flex:1;display:grid;grid-template-columns:1fr 1px 1fr;column-gap:14px;min-height:0;';
       [['x', 'X-AXIS'], null, ['y', 'Y-AXIS']].forEach(c => { // (X-AXIS / Y-AXIS, no arrows, per direct request)
         if (!c) { const d = document.createElement('div'); d.style.cssText = 'background:#ddd;'; cols.appendChild(d); return; } // the divider down the middle
-        const [ax, title] = c, col = document.createElement('div'); col.style.cssText = 'display:flex;flex-direction:column;gap:10px;min-width:0;';
+        const [ax, title] = c, col = document.createElement('div'); col.style.cssText = 'display:flex;flex-direction:column;gap:7px;min-width:0;'; // (a little tighter — 10 settings now)
         const h = document.createElement('div'); h.textContent = title; h.style.cssText = 'font-size:0.68rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);padding-bottom:6px;border-bottom:1px solid #ddd;text-align:center;'; col.appendChild(h);
         AXIS_PARAMS.forEach(([k, nm]) => { const on = window._axisMap[ax].includes(k);
           const row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;';
@@ -8675,12 +8688,12 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
       [1, 2, 4, 8, 16].forEach(n => { const on = (isOrb ? orbitBars : jumpEvery) === n;
         const row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 0;cursor:pointer;';
         row.innerHTML = `<span class="ax-box${on ? ' ax-on' : ''}" style="width:14px;height:14px;border:2px solid #fff;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:0.7rem;flex-shrink:0;${on ? 'background:#fff;color:#111;' : ''}">${on ? '✓' : ''}</span><span>${isOrb ? n + ' BAR' + (n > 1 ? 'S' : '') : (n < 4 ? n + ' BEAT' + (n > 1 ? 'S' : '') : (n / 4) + ' BAR' + (n > 4 ? 'S' : ''))}</span>`;
-        row.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); if (isOrb) { orbitBars = n; try { localStorage.setItem('sifiOrbitBars2', String(n)); } catch (er) {} } else { jumpEvery = n; jumpBars = 0; try { localStorage.setItem('sifiJumpBeats', String(n)); } catch (er) {} } try { playUiSound('tinyclick'); } catch (er) {} build(); });
+        row.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); if (isOrb) { orbitBars = n; try { localStorage.setItem('sifiOrbitBars3', String(n)); } catch (er) {} } else { jumpEvery = n; jumpBars = 0; try { localStorage.setItem('sifiJumpBeats2', String(n)); } catch (er) {} } try { playUiSound('tinyclick'); } catch (er) {} build(); });
         mn.appendChild(row); }); };
     build(); document.body.appendChild(mn); window._axisMenuOpen = true;
   }
   function capture() {
-    const base = { grid: grid.map(r => r.slice()), rev: trackDelay.slice(), fx: [], drums: drumsFx(), auto: [], inst: trackInstruments.slice(), rsize: window._reverbIntensity, dtime: echoStop(), crush: window._eightBitMix || 0 }; for (let tr = 0; tr < NUM_TRACKS; tr++) { base.fx.push(fxOf(tr)); base.auto.push(autoOn(tr)); }
+    const base = { grid: grid.map(r => r.slice()), rev: trackDelay.slice(), fx: [], drums: drumsFx(), auto: [], inst: trackInstruments.slice(), rsize: window._reverbIntensity, dtime: echoStop(), crush: window._eightBitMix || 0, key: keyNow().note, scale: keyNow().scale }; for (let tr = 0; tr < NUM_TRACKS; tr++) { base.fx.push(fxOf(tr)); base.auto.push(autoOn(tr)); }
     const notes = [], empties = [], effOn = [], effOff = [], pick = [];
     for (let tr = 0; tr < NUM_TRACKS; tr++) {
       for (let st = 0; st < NUM_STEPS; st++) (base.grid[tr][st] > 0 ? notes : empties).push([tr, st]);
@@ -8714,7 +8727,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     const was = typeof trackMuted !== 'undefined' ? trackMuted.slice() : null;
     try { absorbEdits(); } catch (e) {}
     const g0 = grid.map(r => r.join(''));
-    try { applyRaw(x, y); } finally { try { if (pad) { pad._lg = grid.map(r => r.slice()); pad._lf = []; for (let tr = 0; tr < NUM_TRACKS; tr++) pad._lf.push(fxOf(tr)); pad._lr = trackDelay.slice(); pad._li = trackInstruments.slice(); pad._ldr = drumsFx(); pad._ldt = echoStop(); pad._lrs = window._reverbIntensity || 0; pad._lcr = window._eightBitMix || 0; pad._lau = []; for (let tr = 0; tr < NUM_TRACKS; tr++) pad._lau.push(autoOn(tr)); } } catch (e) {}
+    try { applyRaw(x, y); } finally { try { if (pad) { pad._lg = grid.map(r => r.slice()); pad._lf = []; for (let tr = 0; tr < NUM_TRACKS; tr++) pad._lf.push(fxOf(tr)); pad._lr = trackDelay.slice(); pad._li = trackInstruments.slice(); pad._ldr = drumsFx(); pad._ldt = echoStop(); pad._lrs = window._reverbIntensity || 0; pad._lcr = window._eightBitMix || 0; pad._lau = []; for (let tr = 0; tr < NUM_TRACKS; tr++) pad._lau.push(autoOn(tr)); pad._lky = keyNow(); } } catch (e) {}
       if (!document.body.classList.contains('modify')) { for (let tr = 0; tr < NUM_TRACKS; tr++) if (grid[tr].join('') !== g0[tr]) { try { redrawTrackCells(tr, true); } catch (e) {} } try { _queueFxBtnSync(); } catch (e) {} } } // MAIN: the lanes follow the cursor
     { if (was) for (let tr = 0; tr < NUM_TRACKS; tr++) if (was[tr] && !trackMuted[tr]) { trackMuted[tr] = true; try { updateTrackMute(tr); } catch (e) {} } }
     try { _barVariantUpdate(); } catch (e) {} // the SONG NAME colour follows the cursor, per direct request
@@ -8727,6 +8740,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     if (!padDeferPending && pad._ldt !== undefined && echoStop() !== pad._ldt) B.dtime = echoStop(); // …and DELAY TIME, REVERB SIZE and the 8-BIT MIX changed by hand
     if (!padDeferPending && pad._lrs !== undefined && Math.abs((window._reverbIntensity || 0) - pad._lrs) > 0.001) B.rsize = window._reverbIntensity;
     if (!padDeferPending && pad._lcr !== undefined && Math.abs((window._eightBitMix || 0) - pad._lcr) > 0.001) B.crush = window._eightBitMix || 0;
+    if (pad._lky) { const kn = keyNow(); if (kn.note !== pad._lky.note || kn.scale !== pad._lky.scale) { B.key = kn.note; B.scale = kn.scale; } } // a KEY / SCALE picked by hand becomes the centre
     if (pad._lau && B.auto) for (let tr = 0; tr < NUM_TRACKS; tr++) if (autoOn(tr) !== pad._lau[tr]) B.auto[tr] = autoOn(tr); // …and a track's AUTO NOTES switched by hand (it was being switched straight back)
     for (let tr = 0; tr < NUM_TRACKS; tr++) {
       if (!autoOn(tr)) for (let st = 0; st < NUM_STEPS; st++) { const v = grid[tr][st]; if (v === pad._lg[tr][st]) continue;
@@ -8854,7 +8868,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     springRaf = requestAnimationFrame(step);
   }
   function restore() { // back to the pattern as it was
-    if (!pad) return; try { absorbEdits(); } catch (e) {} // (hand edits since the last move — e.g. DRUMS FX — are part of 'as it was') if (pad.beats && pad.beatHome) { try { beatGo(pad.beatHome); } catch (e) {} } const B = pad.base; // (the pattern's own DRUM PATTERN back first)
+    if (!pad) return; try { absorbEdits(); } catch (e) {} /* (hand edits since the last move — e.g. DRUMS FX — are part of 'as it was') */ if (pad.beats && pad.beatHome) { try { beatGo(pad.beatHome); } catch (e) {} } const B = pad.base; // (the pattern's own DRUM PATTERN back first)
     for (let tr = 0; tr < NUM_TRACKS; tr++) { if (trackSweep[tr]) continue; /* (LOCKED: never touched) */ if (B.auto) setAuto(tr, B.auto[tr]); if (!autoOn(tr)) for (let st = 0; st < NUM_STEPS; st++) grid[tr][st] = B.grid[tr][st]; if (!!trackDelay[tr] !== B.rev[tr]) setRev(tr, B.rev[tr]); setFx(tr, B.fx[tr]); }
     setDrumsFx(B.drums);
     try { soundAxes(0, 0); } catch (e) {} // INSTRUMENTS / REVERB SIZE / DELAY TIME / FILTER back as they were
@@ -27283,6 +27297,7 @@ function _audioStateLines() {
   L.push('ENDED BACKSTOPS (finished sounds iOS never reported, cleaned up by hand): ' + (window._endedBackstops || 0));
   L.push('DRUMS fx=' + _beatFx + ' blast=' + _beatPump + ' vol=' + _beatVolRaw.toFixed(3) + ' busGain=' + g(() => window._beatGain.gain.value.toFixed(3)) + ' soloMuted=' + _beatSoloMuted + ' inSolo=' + g(() => _beatIncludedInSolo) + ' revOnBeat=' + g(() => (+_beatReverbMix).toFixed(2)));
   L.push('fxChain=' + !!window._beatDryGain + ' dry=' + g(() => window._beatDryGain ? window._beatDryGain.gain.value.toFixed(2) : '-') + ' crunch=' + g(() => window._beatCrunchSend ? window._beatCrunchSend.gain.value.toFixed(2) : '-') + ' revSend=' + g(() => window._beatReverbSend ? window._beatReverbSend.gain.value.toFixed(3) : '-') + ' sameCtx=' + g(() => !window._beatDryGain || window._beatDryGain.context === ctx) + ' busCtxOk=' + g(() => window._beatGain.context === ctx));
+  L.push('REVERB (drums reverb hunt) batterySaver=' + !!window._batterySaverOn + ' reverbBlocked=' + g(() => _revBlocked()) + ' busToReverb=' + g(() => !!(window._reverbSendBus && window._reverbSendBus._sifiConvOn)) + ' revSendCtxOk=' + g(() => !window._beatReverbSend || window._beatReverbSend.context === ctx) + ' revBusCtxOk=' + g(() => !window._reverbSendBus || window._reverbSendBus.context === ctx) + ' size=' + g(() => (+window._reverbIntensity).toFixed(2)) + ' revOut=' + g(() => window._reverbOutGain.gain.value.toFixed(3)) + ' fade=' + g(() => window._normalTrackFadeGain.gain.value.toFixed(3)) + ' drumsCHK=' + g(() => !!_beatChoke) + ' graphAxes=' + g(() => JSON.stringify(window._axisMap)));
   L.push('renderTapBeat=' + _renderTapBeat + ' renderTapTracks=' + g(() => _renderTapTracks ? [..._renderTapTracks].join(',') : 'null'));
   L.push('master=' + g(() => masterGain.gain.value.toFixed(3)) + ' duck=' + g(() => window._duckGain.gain.value.toFixed(3)) + ' fade=' + g(() => window._normalTrackFadeGain.gain.value.toFixed(3)) + ' makeup=' + g(() => window._makeupGain.gain.value.toFixed(2)) + ' post=' + g(() => window._postLimiterGain.gain.value.toFixed(2)) + ' limRed=' + g(() => window.masterLimiter.reduction.toFixed(1)) + ' 8bit=' + window._eightBitMix + ' revMix=' + window._globalDelayMix + ' battery=' + !!window._batterySaverOn + ' sweep=' + !!window._sweepGestureActive);
   L.push('solo=' + g(() => trackSolo.map(x => x ? 1 : 0).join('')) + ' muted=' + trackMuted.map(x => x ? 1 : 0).join('') + ' tracks=' + trackInstruments.join(','));
@@ -27562,7 +27577,7 @@ let _beatChoke = false;
 function _setBeatChoke(on) {
   _beatChoke = !!on;
   const g = window._beatChokeGate; if (!g || !ctx || g.context !== ctx) return;
-  try { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setValueAtTime(on ? 0 : 1, ctx.currentTime); } catch (e) {}
+  try { const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(on ? 0 : 1, t + 0.006); } catch (e) {} // (6ms micro-fade — was a hard switch)
 }
 function _beatChokeHit(t) { // open for a blip on each drum hit (drums speak instantly — no attack allowance)
   const g = window._beatChokeGate; if (!g || g.context !== ctx) return;
@@ -27691,13 +27706,6 @@ function _scDepth() {
 // how DEEP each duck goes (−13dB at 50% in the top-right corner → about −30dB at 100%) and how LONG it takes to swell back
 // (an 8th note at 50%, half that at 0, 1.5x at 100%) — together that's what makes a sidechain feel weak or heavy.
 window._glue = 0.5;
-// TAPE GRAPHICS OPACITY (SETTINGS, top), per direct request — remembered
-function setTapeOpacity(which, v) { v = Math.max(0, Math.min(100, Math.round(+v || 0)));
-  document.documentElement.style.setProperty(which === 'play' ? '--tape-op-play' : '--tape-op-stop', (v / 100).toFixed(2));
-  const r = document.getElementById(which === 'play' ? 'tapeOpPlayVal' : 'tapeOpStopVal'); if (r) r.textContent = v + '%';
-  const sl = document.getElementById(which === 'play' ? 'tapeOpPlaySlider' : 'tapeOpStopSlider'); if (sl && +sl.value !== v) sl.value = v;
-  try { localStorage.setItem(which === 'play' ? 'sifiTapeOpPlay' : 'sifiTapeOpStop', String(v)); } catch (e) {} }
-try { ['stop', 'play'].forEach(w => { const v = localStorage.getItem(w === 'play' ? 'sifiTapeOpPlay' : 'sifiTapeOpStop'); if (v !== null && v !== '') { const apply = () => setTapeOpacity(w, v); if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply(); } }); } catch (e) {}
 function setGlue(v) { v = Math.max(0, Math.min(100, +v || 0)); window._glue = v / 100; const r = document.getElementById('glueReadout'); if (r) r.textContent = Math.round(v) + '%'; const sl = document.getElementById('glueSlider'); if (sl && +sl.value !== v) sl.value = v; }
 function _scDuck(t) {
   const gs = window._scDuckGains; if (!gs || !ctx) return;
