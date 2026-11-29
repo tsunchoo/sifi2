@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-11-29 21:27:20 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-11-29 21:52:12 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -400,9 +400,9 @@ body.bg-beat-pulse { animation: bg-pulse var(--bg-pulse-duration, 0.15s) ease-ou
 body.hide-tape #tapeReels { opacity: 0 !important; }
 /* CONTROLLED BY THE GRAPH, per direct request: while a setting is on a GRAPH AXIS (MODIFY / MODULATE), its buttons and sliders drop to
    10% and can't be changed by hand until it's taken off the axis — LOCKED tracks are never under the graph, so theirs stay as normal */
-html body.gc-effects:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6):not(#_g7) .track-ctrl-row:not(:has(.lock-btn.sweep-on)) :is(.fx-btn, .shift-btn.right, .rand-btn), html body.gc-effects:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6):not(#_g7) #beatCtrlFx,
+html body.gc-effects:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6):not(#_g7) .track-ctrl-row:not(:has(.lock-btn.sweep-on)) :is(.fx-btn, .shift-btn.right, .rand-btn),
 html body.gc-inst.lock-swap:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6):not(#_g7) .track-ctrl-row:not(:has(.lock-btn.sweep-on)) .lock-btn,
-html body.gc-rsize:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6):not(#_g7) #reverbIntensityBar, html body.gc-dtime:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6):not(#_g7) #fxEchoExtraSlider, html body.gc-crush:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6):not(#_g7) #eightBitMixSlider,
+html body.gc-rsize:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6):not(#_g7) #reverbIntensityBar, html body.gc-dtime:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6):not(#_g7) #fxEchoExtraSlider,
 html body.gc-beat:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6):not(#_g7) .beat-type-item, html body.gc-key:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6):not(#_g7) #keyNoteSelect, html body.gc-scale:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6):not(#_g7) #keyScaleSelect { opacity: 0.1 !important; pointer-events: none !important; }
 html body.gc-inst:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6):not(#_g7) .track-ctrl-row:not(:has(.lock-btn.sweep-on)) .track-name-btn { opacity: 0.1 !important; } /* (its instrument menu / swipes are blocked in the code — a TAP still mutes) */
 /* TAPE GRAPHICS OPACITY (SETTINGS, the two sliders at the top), per direct request: both spools and the tape window — one level while stopped, one while playing */
@@ -459,7 +459,11 @@ html body.battery-saver-mode #randBtn.new-pattern .glyph { animation: none !impo
 #leftReelWrap.spinning .reel { animation: reel-wobble 1.4s ease-in-out infinite; }
 #rightReelWrap.spinning .reel { animation: reel-wobble-inverted 1.4s ease-in-out infinite; }
 #rightReelWrap.sampling { filter: drop-shadow(0 0 6px #ff2a2a) drop-shadow(0 0 2px #ff2a2a); } /* SAMPLER: grabbing (held) */
-#rightReelWrap.sample-play { filter: drop-shadow(0 0 6px var(--top-row-highlight-color, #f8ff00)); } /* SAMPLER: played */
+/* SAMPLER LOADED, per direct request: the right spool in the top row's ACTIVE glyph colour (the colour PLAY's stop square / lit glyphs take) */
+.reel-tint { position: absolute; inset: 0; pointer-events: none; -webkit-mask: url('tape_spool.png') center / contain no-repeat; mask: url('tape_spool.png') center / contain no-repeat; background: var(--play-hl, var(--top-row-pressed-text-color, #fff)); opacity: 0; transition: opacity 0.2s ease; }
+#rightReelWrap.sample-loaded .reel-tint { opacity: 1; }
+#rightReelWrap.spinning .reel-tint { animation: reel-wobble-inverted 1.4s ease-in-out infinite; } #rightReelWrap.spinning-reverse .reel-tint { animation: reel-wobble-fast-inverted 0.6s ease-in-out infinite; }
+html body.night-invert #tapeReels #rightReelWrap .reel-tint { filter: invert(1); } /* (NIGHT inverts the spools — this keeps the colour true) */
 #leftReelWrap.spinning-reverse .reel { animation: reel-wobble-fast 0.6s ease-in-out infinite; }
 #rightReelWrap.spinning-reverse .reel { animation: reel-wobble-fast-inverted 0.6s ease-in-out infinite; }
 .reel-wrap.spinning-reverse { animation: spin-reverse 1s linear infinite; transform-origin: center; }
@@ -3167,7 +3171,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:0.6rem;color:#888;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-11-29 21:27:20 UTC</p>
+  <p id="buildTimestamp" style="font-size:0.6rem;color:#888;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-11-29 21:52:12 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -3240,7 +3244,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
     </div>
     <div id="tapeWindow" class="tape-window"><span id="tapeWindowGlow" class="tw-glow" aria-hidden="true"></span><div class="tw-clip"><img id="tapeWindowImg" src="data:image/png;base64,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" alt="" style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:100%;height:100%;display:block;"></div></div>
     <div class="reel-wrap" id="rightReelWrap" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;">
-      <img class="reel" id="reel2" src="tape_spool.png" alt="" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;pointer-events:none;-webkit-user-drag:none;">
+      <img class="reel" id="reel2" src="tape_spool.png" alt="" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;pointer-events:none;-webkit-user-drag:none;"><span id="reel2Tint" class="reel-tint" aria-hidden="true"></span>
     </div>
   </div>
   <div id="topTempoReadout" style="position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:row;justify-content:flex-end;align-items:baseline;gap:6px;align-self:flex-start;margin-top:calc(2.0671rem + 24px + 8px);font-family:'DM Sans',sans-serif;cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;line-height:1;padding-right:5px;box-sizing:border-box;">
@@ -6003,6 +6007,29 @@ function _buildEightBitNodeScriptProcessorFallback(audioCtx) {
 // 3.7kHz (the band of the old 6x sample-and-hold). Made instantly, in the same tap — nothing async, nothing to load.
 const _8BIT_HALF_LEVELS = 32, _8BIT_LP_HZ = 3700;
 let _8bitCurve = null;
+// GRAPH FX BUS, per direct request (the graph's effects must NOT touch the DRUMS pattern): the six tracks join the mix through
+// their own little bus — the graph's FILTER and BITCRUSH work here, so the DRUMS (which join the mix separately) are untouched.
+//   tracks → _gfIn → low-pass → high-pass → dry ───────────────→ master
+//                                        └→ 8-bit crusher → wet → master   (the crusher is only fed while BITCRUSH is above 0)
+function _gfEnsure() {
+  if (!ctx) return null; const G = window._gf; if (G && G.ctx === ctx) return G.inp;
+  const inp = ctx.createGain(), lp = ctx.createBiquadFilter(), hp = ctx.createBiquadFilter(), dry = ctx.createGain(), wet = ctx.createGain();
+  lp.type = 'lowpass'; lp.frequency.value = 20000; lp.Q.value = 0.707; hp.type = 'highpass'; hp.frequency.value = 20; hp.Q.value = 0.707; wet.gain.value = 0;
+  inp.connect(lp); lp.connect(hp); hp.connect(dry); dry.connect(masterGain); wet.connect(masterGain);
+  window._gf = { ctx, inp, lp, hp, dry, wet, crush: null, fed: false, unfeedT: 0 }; return inp;
+}
+function _gfFilter(v, tc, at) { // −1 … 1 — the same curve the old whole-mix FILTER had: low-pass down to 300Hz … open … high-pass up to 1.5kHz
+  const G = window._gf; if (!G || G.ctx !== ctx) return; const t = Math.max(ctx.currentTime, at || 0);
+  const lf = v < 0 ? 20000 * Math.pow(300 / 20000, -v) : 20000, hf = v > 0 ? 20 * Math.pow(1500 / 20, v) : 20;
+  G.lp.frequency.setTargetAtTime(lf, t, tc || 0.03); G.hp.frequency.setTargetAtTime(hf, t, tc || 0.03);
+}
+function _gfCrush(v, at) { // 0 … 1 crossfade into the crusher (equal-power), with a tiny fade
+  const G = window._gf; if (!G || G.ctx !== ctx) return; v = Math.max(0, Math.min(1, v || 0)); const t = Math.max(ctx.currentTime, at || 0);
+  if (v > 0 && !G.crush) { try { G.crush = _make8BitNode(ctx); G.crush.connect(G.wet); } catch (e) { G.crush = null; } }
+  if (v > 0 && G.crush && !G.fed) { clearTimeout(G.unfeedT); try { G.hp.connect(G.crush); G.fed = true; } catch (e) {} }
+  try { G.dry.gain.setTargetAtTime(Math.cos(v * Math.PI / 2), t, 0.008); G.wet.gain.setTargetAtTime(Math.sin(v * Math.PI / 2), t, 0.008); } catch (e) {}
+  if (v === 0 && G.fed) { clearTimeout(G.unfeedT); const ms = Math.max(0, (t - ctx.currentTime) * 1000) + 80; G.unfeedT = setTimeout(() => { if (G.wet.gain.value > 0.01) return; try { G.hp.disconnect(G.crush); } catch (e) {} G.fed = false; }, ms); }
+}
 function _make8BitNode(c) {
   if (!_8bitCurve) { const n = 16384; _8bitCurve = new Float32Array(n); for (let i = 0; i < n; i++) { const x = (i * 2) / (n - 1) - 1; _8bitCurve[i] = Math.round(x * _8BIT_HALF_LEVELS) / _8BIT_HALF_LEVELS; } }
   const ws = c.createWaveShaper(); ws.curve = _8bitCurve; ws.oversample = 'none';
@@ -8491,7 +8518,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     orbitOff = true; jumpOn = false; jumpBars = 0; jumpBox = null; orbitA = null; orbitLast = 0; orbitTargetRX = orbitTargetRY = 0.385; window._orbitMain = false; // (an OVAL goes back to the normal circle)
     if (orbitRaf) { cancelAnimationFrame(orbitRaf); orbitRaf = 0; }
     window._padLatch = true; { const lk = document.getElementById('modifyLock'); if (lk) { lk.innerHTML = LOCK_SVG(true); lk.classList.toggle('sp-mag-off', false); } } // padlock ON by default, per direct request
-    try { if (!window._sweepGestureActive) djFilter(0); } catch (e) {} // (a held SWEEP keeps its filter)
+    try { _gfFilter(0); _gfCrush(0); } catch (e) {} // (the graph's FILTER / BITCRUSH open back up)
     try { syncAutoBtn(); if (document.body.classList.contains('modify')) { redraw(); showDot(null); } } catch (e) {}
     document.body.classList.remove('orbit-auto');
   };
@@ -8522,6 +8549,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     if (g.mode && g.mode !== 'hold') { try { setPadMode(g.mode); } catch (e) {} }
     try { syncAutoBtn(); } catch (e) {}
   };
+  window._padReapplyMix = () => { if (!pad) return; pad._filt = true; pad._crush = true; const dz = v => { const a = Math.abs(v); return a < 0.06 ? 0 : Math.sign(v) * Math.min(1, (a - 0.06) / 0.86); }; try { soundAxes(dz(Math.max(-1, Math.min(1, pad.x * 2 - 1))), dz(Math.max(-1, Math.min(1, 1 - pad.y * 2)))); } catch (e) {} };
   window._padDotRefresh = () => { if (document.body.classList.contains('modify')) showDot(pad ? [pad.x, pad.y] : null); };
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const fxOf = tr => ({ x: trackFx[tr] ? trackFx[tr].x : 0, y: trackFx[tr] ? trackFx[tr].y : 0, pump: !!trackPump[tr], chink: !!trackChink[tr] });
@@ -8569,7 +8597,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     lp.frequency.setTargetAtTime(lf, t, tc || 0.03); hp.frequency.setTargetAtTime(hf, t, tc || 0.03); }
   // SWEEP's vertical drag drives the same FILTER, per direct request (down = low-pass closing); letting go hands it back to the graph
   window._djFilter = djFilter;
-  window._djFilterRelease = () => { if (pad && axOf('filter', 1, 1) !== null) { const X0 = Math.max(-1, Math.min(1, pad.x * 2 - 1)), Y0 = Math.max(-1, Math.min(1, 1 - pad.y * 2)); djFilter(axOf('filter', X0, Y0) || 0, 0.08); } else djFilter(0, 0.08); };
+  window._djFilterRelease = () => { djFilter(0, 0.08); }; // (SWEEP's whole-mix FILTER opens back up — the graph's FILTER is its own now, on the tracks only)
   function soundAxes(X0, Y0) {
     const B = pad ? pad.base : null; if (!B) return;
     // INSTRUMENTS
@@ -8588,15 +8616,15 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     const ad = axOf('dtime', X0, Y0), db = B.dtime != null ? B.dtime : echoStop();
     if (ad !== null || pad._dt) { pad._dt = ad !== null; const v = ad === null ? db : Math.max(-4, Math.min(9, db + Math.round(ad * 5))); if (v !== echoStop()) { padLater(() => { try { _setFxEchoExtra(v); } catch (e) {} }); } }
     // FILTER
-    const af = axOf('filter', X0, Y0); if (af !== null || pad._filt) { if (padDeferAt) djFilter(af || 0, 0.01, padDeferAt); else djFilter(af || 0); /* (JUMP: ~10ms time constant — a micro-fade, no click) */ pad._filt = af !== null && af !== 0; } // (JUMP: a near-instant switch ON the 1)
+    const af = axOf('filter', X0, Y0); if (af !== null || pad._filt) { if (padDeferAt) _gfFilter(af || 0, 0.01, padDeferAt); else _gfFilter(af || 0); /* (the TRACKS only — never the DRUMS pattern) */ /* (JUMP: ~10ms time constant — a micro-fade, no click) */ pad._filt = af !== null && af !== 0; } // (JUMP: a near-instant switch ON the 1)
     // KEY / SCALE (straight away, not on the 1 — the notes of the 1 are planned with it)
     { const ak = axOf('key', X0, Y0), asc = axOf('scale', X0, Y0);
       if (ak !== null || asc !== null || pad._ks) { pad._ks = ak !== null || asc !== null; const kn = keyNow(), bk = B.key != null ? B.key : kn.note, bs = B.scale || kn.scale;
         const note = (((bk + (ak ? Math.max(-6, Math.min(6, Math.round(ak * 6))) : 0)) % 12) + 12) % 12, sc = asc ? scaleAt(bs, asc) : bs;
         if ((note !== kn.note || sc !== kn.scale) && window._applyKeyChoice) { try { window._applyKeyChoice(note, sc); } catch (e) {} } } }
-    // BITCRUSH, per direct request: the 8-BIT MIX, from where it was at the centre up to 100% at the graph's edge (either direction)
-    const ac = axOf('crush', X0, Y0), cb = B.crush != null ? B.crush : (window._eightBitMix || 0);
-    if (ac !== null || pad._crush) { const v = Math.round((ac ? cb + Math.min(1, Math.abs(ac)) * (1 - cb) : cb) * 100); if (v !== Math.round((window._eightBitMix || 0) * 100)) { padLater(() => { try { setEightBitMix(v); } catch (e) {} }); } pad._crush = ac !== null && ac !== 0; }
+    // BITCRUSH — the TRACKS crushed (never the DRUMS pattern), per direct request: none at the centre, fully crushed at the graph's edge
+    const ac = axOf('crush', X0, Y0);
+    if (ac !== null || pad._crush) { _gfCrush(ac ? Math.min(1, Math.abs(ac)) : 0, padDeferAt || 0); pad._crush = ac !== null && ac !== 0; }
   }
   // KEY / SCALE on the graph, per direct request — through the same key change as SETTINGS > KEY (every tonal track follows)
   const keyNow = () => { let note = 9; try { if (globalScaleRoot) { const midi = Math.round(12 * Math.log2(globalScaleRoot / 440)) + 69; note = ((midi % 12) + 12) % 12; } } catch (e) {}
@@ -8813,7 +8841,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     else if (Y > 0) { const n = Math.round(pad.effOff.length * Y); for (let i = 0; i < n; i++) { const [tr, k] = pad.effOff[i]; if (k === 'R') rev[tr] = true; else if (k === 'AUTO') auto[tr] = true; else fx[tr] = Object.assign({}, pad.pick[tr]); } }
     for (let tr = 0; tr < NUM_TRACKS; tr++) { if (trackSweep[tr]) continue; /* LOCKED: its R / FX / AUTO untouched */ if (!!trackDelay[tr] !== rev[tr]) setRev(tr, rev[tr]); setFx(tr, fx[tr]); if (B.auto) setAuto(tr, auto[tr]); }
     // DRUMS: MORE effects = DELAY from ~40% down, then FX2 (BLAST) from ~75%; LESS effects = FX1 (CHK) from about halfway up
-    if (axOf('effects', 1, 1) !== null) setDrumsFx(Y >= 0.75 ? 2 : Y >= 0.4 ? 3 : Y <= -0.5 ? 1 : B.drums); // DRUMS FX only follows the graph when EFFECTS is on an axis — otherwise the DRUMS menu's FX button is left alone, per direct report (it was being snapped back)
+    // (DRUMS FX is no longer touched by the graph at all — the graph's effects stay off the DRUMS pattern, per direct request) // DRUMS FX only follows the graph when EFFECTS is on an axis — otherwise the DRUMS menu's FX button is left alone, per direct report (it was being snapped back)
     try { soundAxes(X0, Y0); } catch (e) {}
   }
   function redraw() { for (let tr = 0; tr < NUM_TRACKS; tr++) { try { redrawTrackCells(tr, true); } catch (e) {} } try { _queueFxBtnSync(); } catch (e) {} }
@@ -8906,7 +8934,6 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   function restore() { // back to the pattern as it was
     if (!pad) return; try { absorbEdits(); } catch (e) {} /* (hand edits since the last move — e.g. DRUMS FX — are part of 'as it was') */ if (pad.beats && pad.beatHome) { try { beatGo(pad.beatHome); } catch (e) {} } const B = pad.base; // (the pattern's own DRUM PATTERN back first)
     for (let tr = 0; tr < NUM_TRACKS; tr++) { if (trackSweep[tr]) continue; /* (LOCKED: never touched) */ if (B.auto) setAuto(tr, B.auto[tr]); if (!autoOn(tr)) for (let st = 0; st < NUM_STEPS; st++) grid[tr][st] = B.grid[tr][st]; if (!!trackDelay[tr] !== B.rev[tr]) setRev(tr, B.rev[tr]); setFx(tr, B.fx[tr]); }
-    setDrumsFx(B.drums);
     try { soundAxes(0, 0); } catch (e) {} // INSTRUMENTS / REVERB SIZE / DELAY TIME / FILTER back as they were
     window._padMute = null; pad = null; redraw(); showDot(null); { const m = document.getElementById('modifyPadMarks'); if (m) m.classList.remove('sp-latched'); }
   }
@@ -9121,7 +9148,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     if (sp && !pad && padSaved) { const ps = padSaved; padSaved = null;
       if (ps.name === nameNow() && ps.sig === JSON.stringify(grid)) { pad = ps.pad; try { apply(pad.x, pad.y); redraw(); showDot([pad.x, pad.y]); } catch (e) {} } }
     if (sp && !held && !springRaf && !orbitRaf && !jumpRaf) { try { showDot(pad ? [pad.x, pad.y] : null); } catch (e) {} } /* (showDot: colour AND the aberration's colours) */ // RING COLOUR kept up to date while idle (display mode / MODULATE / page colour changes) — it used to only catch up once you touched the graph, per direct report
-    if (!pad) { try { if (!window._sweepGestureActive && window._djLP && (window._djLP.frequency.value < 19000 || window._djHP.frequency.value > 30)) djFilter(0); } catch (e) {} return; } // (no graph state left = the FILTER opens back up)
+    if (!pad) { try { const G = window._gf; if (G && G.ctx === ctx && (G.lp.frequency.value < 19000 || G.hp.frequency.value > 30 || G.wet.gain.value > 0.001)) { _gfFilter(0); _gfCrush(0); } } catch (e) {} return; } // (no graph state left = the FILTER opens back up)
     if (!sp && window._orbitMain) { held = false; if (pad.name !== nameNow()) { window._padMute = null; pad = null; } return; } // AUTO going on in MAIN: keep the pad live (a new pattern = start from it afresh)
     if (!sp) { held = false; springStop();
       if (window._padLatch) { const keep = pad; bake(); padSaved = { pad: keep, sig: JSON.stringify(grid), name: nameNow() }; } // left MODIFY: latched result kept for real — and REMEMBERED (where the ring was), per direct request
@@ -23086,7 +23113,9 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
   const SAMP_MAX = 5;
   function _sampStart() {
     if (!ctx || ctx instanceof OfflineAudioContext || _sampRec) return;
-    const taps = [window._eightBitDryGain, window._eightBitWetGain].filter(n => n && n.context === ctx); if (!taps.length && window._postLimiterGain) taps.push(window._postLimiterGain);
+    // WITHOUT THE DRUM PATTERN, per direct request: it listens to the six TRACKS only (each one's own output, FX and all) — not the
+    // DRUMS beat engine, and not the shared reverb (the drums feed that too)
+    const taps = (trackEnvFilters || []).filter(n => n && n.context === ctx);
     if (!taps.length) return;
     const sum = ctx.createGain(); taps.forEach(n => { try { n.connect(sum); } catch (e) {} });
     const sp = ctx.createScriptProcessor(4096, 2, 2), sink = ctx.createGain(); sink.gain.value = 0;
@@ -23094,7 +23123,8 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     sp.onaudioprocess = ev => { if (n >= max) return; const a = ev.inputBuffer.getChannelData(0), b = ev.inputBuffer.numberOfChannels > 1 ? ev.inputBuffer.getChannelData(1) : a;
       const k = Math.min(a.length, max - n); L.push(a.slice(0, k)); R.push(b.slice(0, k)); n += k; if (n >= max) _sampStop(); };
     sum.connect(sp); sp.connect(sink); sink.connect(ctx.destination);
-    _sampRec = { sum, sp, sink, taps, L, R, rate: ctx.sampleRate, get n() { return n; } };
+    let lvl = 1; try { lvl = (masterGain ? masterGain.gain.value : 1) * (window._makeupGain ? window._makeupGain.gain.value : 1); } catch (e) {} // (the tracks are tapped before the master level — played back at the level they had in the mix)
+    _sampRec = { sum, sp, sink, taps, L, R, rate: ctx.sampleRate, lvl, get n() { return n; } };
     wrap.classList.add('sampling'); try { _showNotice('SAMPLING…'); } catch (e) {}
   }
   function _sampStop() {
@@ -23102,7 +23132,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     try { r.taps.forEach(t => { try { t.disconnect(r.sum); } catch (e) {} }); r.sum.disconnect(); r.sp.disconnect(); r.sink.disconnect(); r.sp.onaudioprocess = null; } catch (e) {}
     const total = r.L.reduce((a, c) => a + c.length, 0); if (total < r.rate * 0.05) { try { _showNotice('TOO SHORT — HOLD THE SPOOL'); } catch (e) {} return; }
     const join = parts => { const o = new Float32Array(total); let i = 0; parts.forEach(c => { o.set(c, i); i += c.length; }); return o; };
-    _samp = { L: join(r.L), R: join(r.R), rate: r.rate };
+    _samp = { L: join(r.L), R: join(r.R), rate: r.rate, lvl: r.lvl || 1 }; wrap.classList.add('sample-loaded'); // (the spool takes the ACTIVE glyph colour while a sample is loaded)
     try { _showNotice('SAMPLE ' + (total / r.rate).toFixed(1) + 's — TAP THE SPOOL TO PLAY'); } catch (e) {}
   }
   function _sampPlay() {
@@ -23111,11 +23141,17 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     try { if (_sampSrc) { const o = _sampSrc; o.g.gain.setTargetAtTime(0, ctx.currentTime, 0.004); o.src.stop(ctx.currentTime + 0.03); } } catch (e) {}
     const buf = ctx.createBuffer(2, _samp.L.length, _samp.rate); buf.copyToChannel(_samp.L, 0); buf.copyToChannel(_samp.R, 1);
     const src = ctx.createBufferSource(); src.buffer = buf; const g = ctx.createGain(); const t = ctx.currentTime;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.005); const end = t + buf.duration; g.gain.setValueAtTime(1, Math.max(t + 0.006, end - 0.008)); g.gain.linearRampToValueAtTime(0, end); // (5ms / 8ms fades — no clicks)
+    const lv = (_samp.lvl || 1) * 0.3981; /* −8dB on playback, per direct request */ g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lv, t + 0.005); const end = t + buf.duration; g.gain.setValueAtTime(lv, Math.max(t + 0.006, end - 0.008)); g.gain.linearRampToValueAtTime(0, end); // (5ms / 8ms fades — no clicks)
     const dest = (window.masterLimiter && window.masterLimiter.context === ctx) ? window.masterLimiter : (window._postLimiterGain || ctx.destination); // into the LIMITER, so it can't clip on top of the music
     src.connect(g); g.connect(dest); src.start(t); const me = { src, g }; _sampSrc = me;
+    // …and the MAIN MIX DUCKS as it lands, per direct request: dips (−10dB over 10ms) and swells back over a QUARTER NOTE at the
+    // tempo. (The sample joins after this point, so it isn't ducked itself. Not while SWEEP has the mix.)
+    try { const fg = window._normalTrackFadeGain; if (fg && fg.context === ctx && !window._sweepGestureActive) { let q = 0.5; try { q = stepDuration() * 4; } catch (e) {} const p = fg.gain;
+      p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(0.3162, t + 0.01); p.linearRampToValueAtTime(1, t + 0.01 + q); } } catch (e) {}
     src.onended = () => { try { g.disconnect(); } catch (e) {} if (_sampSrc === me) _sampSrc = null; };
-    wrap.classList.add('sample-play'); setTimeout(() => wrap.classList.remove('sample-play'), 180);
+    // TRIGGERED: the spool flashes WHITE (like the graph cursor) and fades back to its loaded colour over a QUARTER NOTE, per direct request
+    try { const tint = document.getElementById('reel2Tint'); if (tint && tint.animate) { let q = 0.5; try { q = stepDuration() * 4; } catch (e) {} const col = getComputedStyle(tint).backgroundColor;
+      if (tint._flash) tint._flash.cancel(); tint._flash = tint.animate([{ backgroundColor: '#ffffff', filter: 'drop-shadow(0 0 6px #ffffff)' }, { backgroundColor: col, filter: 'drop-shadow(0 0 0px #ffffff)' }], { duration: Math.max(80, q * 1000), easing: 'ease-out' }); } } catch (e) {}
   }
   const onRelease = () => { _spoolEngaged = false; };
   wrap.addEventListener('pointerdown', e => {
@@ -26579,7 +26615,7 @@ window.masterLimiter = ctx.createDynamicsCompressor(); const masterLimiter = win
       const cg = ctx.createGain(); cg.gain.value = trackChink[i] ? 0 : 1; window._chinkGates[i] = cg; // CHOKE gate (open = normal)
       const mb = ctx.createGain(); mb.gain.value = _musicBusFor(i); (window._musicBusGains = window._musicBusGains || [])[i] = mb; // MUSIC BUS (see _syncMusicBus)
       const dk = ctx.createGain(); dk.gain.value = 1; (window._scDuckGains = window._scDuckGains || [])[i] = dk; // SIDECHAIN duck (see _scDuck)
-      g.connect(mb); mb.connect(dk); dk.connect(cg); cg.connect(ef); ef.connect(pan); pan.connect(masterGain); pan.connect(revTap); revTap.connect(window._masterReverbSend); pan.connect(revTapD); revTapD.connect(window._drumMasterRevSend); trackEnvFilters[i] = ef;
+      g.connect(mb); mb.connect(dk); dk.connect(cg); cg.connect(ef); ef.connect(pan); pan.connect(_gfEnsure() || masterGain); /* (via the GRAPH FX BUS — see _gfEnsure) */ pan.connect(revTap); revTap.connect(window._masterReverbSend); pan.connect(revTapD); revTapD.connect(window._drumMasterRevSend); trackEnvFilters[i] = ef;
       trackFxNodes[i] = buildFxChain(g);
       if (trackInstruments[i] === 'ngate') initNoiseGate(i);
       // Reflect any FX state already set in the data model (e.g. Track 1's
@@ -26684,6 +26720,7 @@ async function _refreshAudioEngine() {
     try { if (_beatFx || _beatPump || (_beatReverbMix || 0) > 0) { _ensureBeatFxChain(); if (window._beatCrunchSend) window._beatCrunchSend.gain.value = _beatFx ? 0.5 : 0; if (window._beatReverbSend) window._beatReverbSend.gain.value = _beatReverbGainForMix(_beatReverbMix); } } catch (e) {}
     try { setGlobalDelayMix(window._globalDelayMix || 0); } catch (e) {}
     try { setEightBitMix(Math.round((window._eightBitMix || 0) * 100)); } catch (e) {}
+    try { window._padReapplyMix && window._padReapplyMix(); } catch (e) {} // (the graph's FILTER / BITCRUSH on the new engine's track bus)
     try { if (_turboOn) _applyTurboState(); } catch (e) {} // BOOST carries over to the new engine (its +2dB and harder limiter) — the level no longer drops on a swap
     for (let tr = 0; tr < NUM_TRACKS; tr++) { try { _setTrackReverb(tr, !!trackDelay[tr]); } catch (e) {} try { updateTrackMute(tr); } catch (e) {} }
     try { _syncDrumReverbTaps(); } catch (e) {}
@@ -29171,13 +29208,13 @@ function snapshotDisplay() {
     ['#beatCount', '1-2-3-4 COUNT', 'Tap to cycle through the 3 count modes: count / count with an audible click / hidden.'],
     ['#topTempoReadout', 'TEMPO', 'The current tempo in BPM. Tap to LOCK the tempo; hold for the tempo menu: NUDGE (push/pull while held), the TEMPO slider, the lock and RE-UP to restart the pattern and count.'],
     ['#leftReelWrap', 'LEFT TAPE SPOOL', 'Hold it like a vinyl record — releasing restarts from the 1. You can also drag onto it from a held SWEEP.'],
-    ['#rightReelWrap', 'RIGHT TAPE SPOOL · SAMPLER', 'HOLD to sample whatever is playing (up to 5 seconds, it glows red while it grabs). TAP to play the sample, once, straight away (tap again to restart it). Double-tap to reset the drums if they\'ve been offset in the DRUMS menu.'],
+    ['#rightReelWrap', 'RIGHT TAPE SPOOL · SAMPLER', 'HOLD to sample what the tracks are playing — not the DRUMS pattern (up to 5 seconds, it glows red while it grabs). TAP to play the sample, once, straight away (tap again to restart it). Double-tap to reset the drums if they\'ve been offset in the DRUMS menu.'],
     ['#tapeWindow', 'TAPE WINDOW · TAPE DRAWER', 'Tap for SETTINGS. Drag DOWN for the TAPE DRAWER — every pattern is kept there automatically (12 max, the oldest drops off). Tap a tape to loop it (tap again to stop), or PLAY ALL — a rewind plays between tapes with different tempos.'],
     ['#modifyAuto', 'GRAPH MODE', 'Tap to step through: SPRING (open padlock — springs back to the centre when you let go), HOLD (closed padlock — stays where you leave it; the default), ORBIT (circles by itself — tap or drag the graph to size it and place the cursor, pinch with two fingers for an oval; HOLD this button for the lap length, 4 bars by default) and JUMP (teleports to a new spot on the beat — pinch with two fingers to draw the box it stays inside; HOLD this button for how often, 1 bar by default). In JUMP the settings switch on the beat with a tiny fade.'],
     ['#modifyGear', 'GRAPH AXES', 'Opens the GRAPH AXES menu: tick what the X-AXIS (left / right) and Y-AXIS (down / up) control — NOTES, EFFECTS, INSTRUMENTS, REVERB SIZE, DELAY TIME, FILTER, BITCRUSH, DRUM PATTERN, KEY and SCALE. Each one can be on one axis at a time. ✕ closes it.'],
     ['#nameBar', 'SONG NAME', (x, y) => {
       const r = document.getElementById('nameBar').getBoundingClientRect();
-      if (MOD() && y - r.top >= 56) return ['GRAPH', 'Move the cursor to change whatever is on the two axes — tap the GEAR (top left) to choose (FILTER across and INSTRUMENTS up and down by default). The centre is always the pattern as it was. The MODE button (top right) sets how the cursor behaves — SPRING, HOLD, ORBIT or JUMP. Tapping the graph in SPRING or JUMP switches to HOLD right there. Anything on an axis is dimmed elsewhere and can\'t be changed by hand while the graph has it; LOCKED tracks are never changed by the graph. Double-tap the graph to reset it. The big number is the count.'];
+      if (MOD() && y - r.top >= 56) return ['GRAPH', 'Move the cursor to change whatever is on the two axes — tap the GEAR (top left) to choose (FILTER across and INSTRUMENTS up and down by default). The centre is always the pattern as it was. The MODE button (top right) sets how the cursor behaves — SPRING, HOLD, ORBIT or JUMP. Tapping the graph in SPRING or JUMP switches to HOLD right there. The graph\'s effects only ever reach the six tracks — never the DRUMS pattern. Anything on an axis is dimmed elsewhere and can\'t be changed by hand while the graph has it; LOCKED tracks are never changed by the graph. Double-tap the graph to reset it. The big number is the count.'];
       return [MOD() ? 'SONG NAME (MODULATE)' : 'SONG NAME', 'Each new pattern gets a randomized name. Double-tap to keep it in the TAPE DRAWER (a heart floats up). Swipe RIGHT to add effects (and change the EQ type), LEFT to bring back the effects you had before. Hold to hide or show the name.'];
     }],
     ['#slotBar', 'SLOTS', 'Up to six saved patterns. Tap one to switch to it on the next beat.'],
