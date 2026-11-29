@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-11-29 20:29:04 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-11-29 20:44:22 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3164,7 +3164,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:0.6rem;color:#888;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-11-29 20:29:04 UTC</p>
+  <p id="buildTimestamp" style="font-size:0.6rem;color:#888;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-11-29 20:44:22 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -6310,6 +6310,7 @@ function _rerollAllocations(doFx, doRev) {
       const echo = !blast && k !== 'magic' && Math.random() < (tonal ? 0.18 : 0.12); // FX (crunch + echo) in this quota too, per direct request
       if (!!trackChink[tr] !== (chk && !blast && !echo)) _setChink(tr, chk && !blast && !echo); // never CHK under BLAST / FX
       trackPump[tr] = blast; trackFx[tr] = (blast || echo) ? { x: 0.5, y: 0.5 } : { x: 0, y: 0 }; if (ctx) setFxActive(tr, trackFx[tr]);
+      if (k === 'jibul') _jibulDL(tr); // (JIBUL: DL 70% of the time)
     }
   }
   try { if (doRev) _ensurePatternReverb(); } catch (e) {}
@@ -11845,16 +11846,25 @@ function playBitTrill(freq, durSec, isAccent, time, tr, _bass) {
   osc.start(time); osc.stop(time + dur + rel + 0.02);
   osc.onended = () => { try { env.disconnect(); lp.disconnect(); } catch (e) {} };
 }
+// JIBUL comes on with DL (its FX button's delay stop) 70% of the time, per direct request — rolled whenever it lands on a track
+// (a new pattern, new instruments, the picker / swipes) and whenever the pattern's FX are re-rolled
+function _jibulDL(tr) {
+  if (trackInstruments[tr] !== 'jibul' || trackSweep[tr]) return;
+  const on = Math.random() < 0.7;
+  try { if (trackChink[tr]) _setChink(tr, false); } catch (e) {}
+  trackPump[tr] = false; trackFx[tr] = on ? { x: 0.5, y: 0.5 } : { x: 0, y: 0 };
+  try { if (ctx) setFxActive(tr, trackFx[tr]); } catch (e) {} try { _queueFxBtnSync(); } catch (e) {}
+}
 // JIBUL, per direct request: a soft, round synth note that FADES IN and OUT quickly — no hard attack, no hard stop. Two gently
 // detuned triangles an octave-blend apart (plus a quiet sine an octave down for body) through a warm low-pass; the level swells
 // in over ~25-40ms and slides away over ~60-120ms (both scaled a little by the note's length), so each note feels breathed.
 function playJibul(freq, durSec, isAccent, time, tr) {
   if (!ctx || !freq) return;
   const dest = getSynthConnectNode(tr);
-  const dur = Math.max(0.05, durSec), vel = (isAccent ? 0.078 : 0.055); // (level-matched to YAMASK — a soft voice)
+  const dur = Math.max(0.05, durSec), vel = (isAccent ? 0.078 : 0.055) * 1.0593; // (level-matched to YAMASK — a soft voice) +0.5dB, per direct request
   const atk = Math.min(0.04, Math.max(0.022, dur * 0.18)), rel = Math.min(0.12, Math.max(0.06, dur * 0.35));
   const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.4;
-  lp.frequency.setValueAtTime(Math.min(6000, freq * 5), time); lp.frequency.linearRampToValueAtTime(Math.min(3200, freq * 3), time + dur); // softens a touch as it goes
+  lp.frequency.setValueAtTime(Math.min(9000, freq * 8), time); lp.frequency.linearRampToValueAtTime(Math.min(5000, freq * 5), time + dur); // softens a touch as it goes — BRIGHTER now (filter ~60% higher), per direct request
   const env = ctx.createGain(); env.gain.setValueAtTime(0, time);
   env.gain.linearRampToValueAtTime(vel, time + atk);                       // fade in
   env.gain.setValueAtTime(vel, time + Math.max(atk, dur - 0.005));
@@ -14891,6 +14901,7 @@ function selectSound(tr, k) {
     trackFx[tr] = { x: 0.5, y: 0.5 };
     const fb = document.getElementById(`fxbtn-${tr}`); if (fb) fb.classList.add('on');
   } */
+  if (k === 'jibul' && prevKey !== 'jibul') setTimeout(() => { try { _jibulDL(tr); } catch (e) {} }, 0); // (JIBUL: DL 70% of the time)
   _setInstrVolOffset(tr, prevKey, k); // DOUBLE BASS boost / RYTM GTR cut — applied on arrival AND removed on departure now (see _setInstrVolOffset)
   if (ctx && trackFx[tr]) setFxActive(tr, trackFx[tr]);
   const btn = document.getElementById(`tbtn-${tr}`); if (btn) btn.textContent = INSTRUMENTS[k].name;
@@ -20100,6 +20111,7 @@ function randAll(mode, opts) {
       const _echoOn = !trackPump[tr] && fxOn && hasNotes && !isJinx && Math.random() < 0.6;
       if (_echoOn) { trackFx[tr] = { x: 0.5, y: 0.5 }; if (ctx) setFxActive(tr, trackFx[tr]); }
       else if (chinkOn && !trackPump[tr]) _setChink(tr, true); // never CHK under BLAST
+      if (trackInstruments[tr] === 'jibul' && hasNotes) _jibulDL(tr); // JIBUL: its own DL roll (70%) instead
     } else if (!trackSweep[tr]) {
       // Perc/non-tonal: FX already reset above, just update bar. BLAST wasn't
       // being cleared here at all, so a percussion track could carry a stale
