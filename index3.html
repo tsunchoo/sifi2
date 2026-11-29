@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-11-29 20:44:22 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-11-29 21:27:20 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -458,6 +458,8 @@ html body.battery-saver-mode #randBtn.new-pattern .glyph { animation: none !impo
 }
 #leftReelWrap.spinning .reel { animation: reel-wobble 1.4s ease-in-out infinite; }
 #rightReelWrap.spinning .reel { animation: reel-wobble-inverted 1.4s ease-in-out infinite; }
+#rightReelWrap.sampling { filter: drop-shadow(0 0 6px #ff2a2a) drop-shadow(0 0 2px #ff2a2a); } /* SAMPLER: grabbing (held) */
+#rightReelWrap.sample-play { filter: drop-shadow(0 0 6px var(--top-row-highlight-color, #f8ff00)); } /* SAMPLER: played */
 #leftReelWrap.spinning-reverse .reel { animation: reel-wobble-fast 0.6s ease-in-out infinite; }
 #rightReelWrap.spinning-reverse .reel { animation: reel-wobble-fast-inverted 0.6s ease-in-out infinite; }
 .reel-wrap.spinning-reverse { animation: spin-reverse 1s linear infinite; transform-origin: center; }
@@ -763,6 +765,7 @@ body:not(.drums-pulse) #playBtn.playing.btn-beat-pulse #playBtnMask { animation:
 #beatBtn.menu-open { background: var(--top-row-pressed-bg) !important; }
 #beatBtn.menu-open:active { opacity: 1; } /* same reasoning as the other two black-on-hold fixes above */
 #turboBtn.boost-on { animation: boost-red 0.5s infinite alternate; }
+html body.gray-mode:not(#_g1):not(#_g2):not(#_g3) #turboBtn, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3) #batterySaverBtn { color: #f2f2f2 !important; } /* GRAY made their text black on the dark grey button — it looked greyed out / disabled, per direct report */
 #batterySaverBtn.saver-on { background: #2eb82e !important; } /* solid green, static — no need for an attention-grabbing pulse on a mode that's meant to be left on quietly */
 .rec-mode-btn { width:100%; background:#ddd; color:#111; border:none; font-family:'DM Sans',sans-serif; font-size:0.68rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; padding:12px 0; cursor:pointer; }
 .rec-mode-btn.on { background:#111; color:#fff; }
@@ -3164,7 +3167,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:0.6rem;color:#888;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-11-29 20:44:22 UTC</p>
+  <p id="buildTimestamp" style="font-size:0.6rem;color:#888;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-11-29 21:27:20 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -4224,9 +4227,9 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
       <div style="display:flex;flex-direction:column;gap:15px;">
         <div style="display:flex;justify-content:space-between;">
           <div style="font-size:0.6rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);">GLUE</div>
-          <div id="glueReadout" style="font-size:0.85rem;font-weight:700;color:#111;">15%</div>
+          <div id="glueReadout" style="font-size:0.85rem;font-weight:700;color:#111;">50%</div>
         </div>
-        <input autocomplete="off" type="range" id="glueSlider" min="0" max="100" value="15" oninput="setGlue(this.value)" onchange="setGlue(this.value)" class="master-vol-slider" style="width:100%;">
+        <input autocomplete="off" type="range" id="glueSlider" min="0" max="100" value="50" oninput="setGlue(this.value)" onchange="setGlue(this.value)" class="master-vol-slider" style="width:100%;">
       </div>
       <button id="batterySaverBtn" onclick="toggleBatterySaver()" style="width:100%;background:#555;color:#fff;border:none;font-family:'DM Sans',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:14px 0;cursor:pointer;">BATTERY SAVER</button>
       <!-- UPDATES moved here, below BATTERY SAVER, per direct request -->
@@ -5568,7 +5571,7 @@ function playUiSound(name, forceMix, trim, delaySec) { // delaySec: start this m
   // their existing relative levels — covers rewind/rewind2, Stop,
   // StopReversed, Cymbal, Rand, and the plain 0.7 default (click, play,
   // clickoff).
-  g.gain.value = (name === 'rewind' ? 0.625 : name === 'Stop' ? 0.7 * 0.376 : name === 'StopReversed' ? 0.7 * 0.376 : name === 'Cymbal' ? 0.7 * 0.299 : name === 'Rand' ? 0.7 * 0.3548 : name === 'tinyclick' ? 0.7 * 0.7079 : 0.7) * 0.7943 * (trim || 1); // tinyclick (header icon drags) -3dB, per direct request
+  g.gain.value = (name === 'rewind' ? 0.625 : name === 'Stop' ? 0.7 * 0.376 : name === 'StopReversed' ? 0.7 * 0.376 : name === 'Cymbal' ? 0.7 * 0.299 : name === 'Rand' ? 0.7 * 0.3548 : name === 'tinyclick' ? 0.7 * 0.7079 : 0.7) * 0.7943 * (trim || 1) * 0.7499; /* ALL the tape-machine button sounds (PLAY, STOP, rewinds, spools…) another −2.5dB, per direct request */ // tinyclick (header icon drags) -3dB, per direct request
   if (window._buttonSoundsToMix === false || window._uiDirectOnce) { // (_uiDirectOnce: the STOP sound goes round the STOP GATE, so it's the one thing heard) (forceMix no longer overrides it — with BUTTONS SOUNDS TO MIX off, NO button sound reaches any recording, per direct request)
     // Straight to the speakers, level-matched to the mix path (see above).
     g.gain.value *= (masterGain ? masterGain.gain.value : 1) * (window._makeupGain ? window._makeupGain.gain.value : 1);
@@ -7829,7 +7832,7 @@ function scheduler() {
         if (snap.currentScaleName) { currentScaleName = snap.currentScaleName; }
         const kd = document.getElementById('keyDisplayValue'); if (kd) kd.textContent = (getKeyName()||'').replace(/-/g,' ');
         updateSlotButtons();
-        try { if (snap.wasModulating && window._setOrbitAuto) window._setOrbitAuto(false); window._padSetState && window._padSetState(snap.padState); } catch (e) {} // the GRAPH CURSOR back where it was (saved WHILE MODULATING = frozen there, AUTO off), per direct request
+        try { if (snap.graph) { const _s = snap; setTimeout(() => { try { _applySnapExtras(_s); } catch (e) {} }, 0); } else { if (snap.wasModulating && window._setOrbitAuto) window._setOrbitAuto(false); window._padSetState && window._padSetState(snap.padState); } } catch (e) {} // the GRAPH CURSOR back where it was (saved WHILE MODULATING = frozen there, AUTO off), per direct request
       });
     }
     (window._stepAudioTime || (window._stepAudioTime = {}))[step] = t; // when this step actually sounds — the PERFORMANCE MODE count waits for it
@@ -8502,6 +8505,22 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     try { apply(pad.x, pad.y); } catch (e) {}
     if (!orbitOff) { const dx = pad.x - 0.5, dy = pad.y - 0.5; if (Math.hypot(dx, dy) > 0.01) { orbitThrough(dx, dy); orbitRX = orbitTargetRX; orbitRY = orbitTargetRY; orbitA = Math.atan2(dy / orbitRY, dx / orbitRX); orbitLast = 0; } }
     try { if (document.body.classList.contains('modify')) showDot([pad.x, pad.y]); } catch (e) {}
+  };
+  // FULL RECALL of the GRAPH, per direct request (slots / A/B / tapes): on or off, MODULATE or MODIFY, mode, axes, cursor, orbit and jump
+  window._graphSnap = () => ({ active: document.body.classList.contains('modify'), modulate: document.body.classList.contains('modulate-mode'), mode: padMode(),
+    axes: { x: window._axisMap.x.slice(), y: window._axisMap.y.slice() }, orbit: { rx: orbitTargetRX, ry: orbitTargetRY, bars: orbitBars }, jump: { every: jumpEvery, box: jumpBox ? Object.assign({}, jumpBox) : null },
+    pad: (() => { try { return window._padGetState(); } catch (e) { return null; } })() });
+  window._graphApply = g => {
+    if (!g) return; const B = document.body.classList;
+    if (g.axes && Array.isArray(g.axes.x) && Array.isArray(g.axes.y)) { window._axisMap = { x: g.axes.x.filter(k => AXIS_PARAMS.some(p => p[0] === k)), y: g.axes.y.filter(k => AXIS_PARAMS.some(p => p[0] === k)) }; try { axisLabels(); } catch (e) {} }
+    if (g.orbit) { if (g.orbit.rx) orbitTargetRX = g.orbit.rx; if (g.orbit.ry) orbitTargetRY = g.orbit.ry; if ([1, 2, 4, 8, 16].includes(g.orbit.bars)) orbitBars = g.orbit.bars; }
+    if (g.jump) { if ([1, 2, 4, 8, 16].includes(g.jump.every)) jumpEvery = g.jump.every; jumpBox = g.jump.box ? Object.assign({}, g.jump.box) : null; }
+    const want = !!g.active, isOn = B.contains('modify');
+    if (want !== isOn && window._toggleLiveMode) { try { window._toggleLiveMode(); } catch (e) {} } // into / out of the graph mode it was saved in
+    try { setPadMode('hold'); } catch (e) {} // (quietly back to a still cursor first, so the saved cursor lands cleanly)
+    try { window._padSetState(g.pad || null); } catch (e) {}
+    if (g.mode && g.mode !== 'hold') { try { setPadMode(g.mode); } catch (e) {} }
+    try { syncAutoBtn(); } catch (e) {}
   };
   window._padDotRefresh = () => { if (document.body.classList.contains('modify')) showDot(pad ? [pad.x, pad.y] : null); };
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -20658,6 +20677,18 @@ let activeSlot = -1;
 // can only ever evict its own auto-saved content, never something the
 // person explicitly saved.
 let _autoSlotQueue = [];
+function _applySnapExtras(snap) {
+  if (!snap) return;
+  const S = snap.sound;
+  if (S) {
+    try { if (typeof S.eight === 'number') setEightBitMix(Math.round(S.eight * 100)); } catch (e) {}
+    try { if (S.dtime !== null && S.dtime !== undefined) _setFxEchoExtra(S.dtime); } catch (e) {}
+    try { if (S.dlevel !== null && S.dlevel !== undefined) _setFxEchoLevel(S.dlevel); } catch (e) {}
+    try { if (S.drums !== null && S.drums !== undefined) { const cur = _beatChoke ? 1 : _beatPump ? 2 : _beatFx ? 3 : 0; if (cur !== S.drums) _setBeatFxState(S.drums); } } catch (e) {}
+    try { if (typeof S.swing === 'number') setSwingVal(S.swing); } catch (e) {}
+  }
+  if (snap.graph && window._graphApply) { try { window._graphApply(snap.graph); } catch (e) {} }
+}
 function snapshotState() {
   return {
     grid: grid.map(r=>[...r]),
@@ -20700,6 +20731,11 @@ function snapshotState() {
     trackAutoRand: [...Array(NUM_TRACKS)].map((_, tr) => !!autoShiftStops[tr]),
     activeSlot: activeSlot,
     displayMode: window._rainbowIdx, // A/B brings the display mode back with the pattern
+    // FULL RECALL, per direct request: the GRAPH (whether it's on, its mode, axes, cursor, orbit shape / length, jump timing / box)
+    // and the sound settings that shape what was playing (8-BIT MIX, DELAY TIME + LEVEL, DRUMS FX, SWING) travel with slots / A/B / tapes
+    graph: (() => { try { return window._graphSnap ? window._graphSnap() : null; } catch (e) { return null; } })(),
+    sound: (() => { try { const el = id => document.getElementById(id); return { eight: window._eightBitMix || 0, dtime: el('fxEchoExtraSlider') ? +el('fxEchoExtraSlider').value : null, dlevel: el('fxEchoLevelSlider') ? +el('fxEchoLevelSlider').value : null,
+      drums: (typeof _beatChoke !== 'undefined') ? (_beatChoke ? 1 : _beatPump ? 2 : _beatFx ? 3 : 0) : null, swing: (typeof swingVal === 'number') ? swingVal : null }; } catch (e) { return null; } })(),
     // Full color palette — TOP ROW, TRACK BUTTONS, HIGHLIGHT, HIGHLIGHT 2,
     // HIGHLIGHT 3, BACKGROUND — read straight off the live CSS custom
     // properties, so this always reflects whatever's actually on screen
@@ -20934,6 +20970,7 @@ function restoreState(snap, opts) {
   // function for its own case, so this doesn't interfere with that.
   activeSlot = snap.activeSlot !== undefined ? snap.activeSlot : -1;
   updateSlotButtons();
+  try { _applySnapExtras(snap); } catch (e) {} // (the GRAPH + sound settings — FULL RECALL)
 }
 // For tonal, non-chopped tracks, mark every empty cell that's actually being
 // sustained by a prior note (per the existing "hold until the next note"
@@ -21112,7 +21149,7 @@ function slotPress(i) {
     _pendingSlot = -1;
     _recallSnapB = snapshotState(); // capture what's about to be replaced, so RECALL can revert to it
     restoreState(slots[i]);
-    try { const ps = slots[i].padState, wm = slots[i].wasModulating; setTimeout(() => { try { if (wm && window._setOrbitAuto) window._setOrbitAuto(false); window._padSetState && window._padSetState(ps); } catch (e) {} }, 0); } catch (e) {} // the GRAPH CURSOR back where it was — and a slot saved WHILE MODULATING comes back frozen at that moment, AUTO off, per direct request
+    if (!slots[i].graph) try { const ps = slots[i].padState, wm = slots[i].wasModulating; setTimeout(() => { try { if (wm && window._setOrbitAuto) window._setOrbitAuto(false); window._padSetState && window._padSetState(ps); } catch (e) {} }, 0); } catch (e) {} // the GRAPH CURSOR back where it was — and a slot saved WHILE MODULATING comes back frozen at that moment, AUTO off, per direct request
     activeSlot = i;
     updateSlotButtons();
   } else {
@@ -23035,20 +23072,61 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
       flashBtnOrange('beatCtrlShift');
       markModified();
     } else {
-      // Single tap — plays the amalgam swell instead of shifting the
-      // beat pattern now (that's still available from the < button in
-      // the BEAT menu itself, this just no longer duplicates it here).
-      _playSpoolAmalgamSwell();
+      // SAMPLER, per direct request: a TAP plays the grabbed sample (straight away); a HOLD grabs a new one (see below).
+      // (The amalgam swell this used to play is switched off here — _playSpoolAmalgamSwell is kept for the graph's reset.)
+      _spoolTapPending = true;
     }
     _lastSpoolTapTime = now;
   };
+  // ── SPOOL SAMPLER, per direct request ──────────────────────────────────────────────────────────────────────────────
+  // HOLD the right spool: it records what's coming out (the whole mix, after the limiters), for as long as it's held, up to
+  // 5 seconds. Let go: that's the sample. TAP: plays it, once, straight away — over the top of whatever's playing (a fresh tap
+  // restarts it). Nothing runs while it isn't being held, so it costs nothing the rest of the time.
+  let _spoolTapPending = false, _sampHoldT = 0, _samp = null, _sampRec = null, _sampSrc = null;
+  const SAMP_MAX = 5;
+  function _sampStart() {
+    if (!ctx || ctx instanceof OfflineAudioContext || _sampRec) return;
+    const taps = [window._eightBitDryGain, window._eightBitWetGain].filter(n => n && n.context === ctx); if (!taps.length && window._postLimiterGain) taps.push(window._postLimiterGain);
+    if (!taps.length) return;
+    const sum = ctx.createGain(); taps.forEach(n => { try { n.connect(sum); } catch (e) {} });
+    const sp = ctx.createScriptProcessor(4096, 2, 2), sink = ctx.createGain(); sink.gain.value = 0;
+    const L = [], R = []; let n = 0; const max = Math.round(SAMP_MAX * ctx.sampleRate);
+    sp.onaudioprocess = ev => { if (n >= max) return; const a = ev.inputBuffer.getChannelData(0), b = ev.inputBuffer.numberOfChannels > 1 ? ev.inputBuffer.getChannelData(1) : a;
+      const k = Math.min(a.length, max - n); L.push(a.slice(0, k)); R.push(b.slice(0, k)); n += k; if (n >= max) _sampStop(); };
+    sum.connect(sp); sp.connect(sink); sink.connect(ctx.destination);
+    _sampRec = { sum, sp, sink, taps, L, R, rate: ctx.sampleRate, get n() { return n; } };
+    wrap.classList.add('sampling'); try { _showNotice('SAMPLING…'); } catch (e) {}
+  }
+  function _sampStop() {
+    const r = _sampRec; if (!r) return; _sampRec = null; wrap.classList.remove('sampling');
+    try { r.taps.forEach(t => { try { t.disconnect(r.sum); } catch (e) {} }); r.sum.disconnect(); r.sp.disconnect(); r.sink.disconnect(); r.sp.onaudioprocess = null; } catch (e) {}
+    const total = r.L.reduce((a, c) => a + c.length, 0); if (total < r.rate * 0.05) { try { _showNotice('TOO SHORT — HOLD THE SPOOL'); } catch (e) {} return; }
+    const join = parts => { const o = new Float32Array(total); let i = 0; parts.forEach(c => { o.set(c, i); i += c.length; }); return o; };
+    _samp = { L: join(r.L), R: join(r.R), rate: r.rate };
+    try { _showNotice('SAMPLE ' + (total / r.rate).toFixed(1) + 's — TAP THE SPOOL TO PLAY'); } catch (e) {}
+  }
+  function _sampPlay() {
+    if (!_samp) { try { _showNotice('HOLD THE SPOOL TO SAMPLE'); } catch (e) {} return; }
+    if (!ctx || ctx instanceof OfflineAudioContext) return; try { if (ctx.state !== 'running') ctx.resume(); } catch (e) {}
+    try { if (_sampSrc) { const o = _sampSrc; o.g.gain.setTargetAtTime(0, ctx.currentTime, 0.004); o.src.stop(ctx.currentTime + 0.03); } } catch (e) {}
+    const buf = ctx.createBuffer(2, _samp.L.length, _samp.rate); buf.copyToChannel(_samp.L, 0); buf.copyToChannel(_samp.R, 1);
+    const src = ctx.createBufferSource(); src.buffer = buf; const g = ctx.createGain(); const t = ctx.currentTime;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.005); const end = t + buf.duration; g.gain.setValueAtTime(1, Math.max(t + 0.006, end - 0.008)); g.gain.linearRampToValueAtTime(0, end); // (5ms / 8ms fades — no clicks)
+    const dest = (window.masterLimiter && window.masterLimiter.context === ctx) ? window.masterLimiter : (window._postLimiterGain || ctx.destination); // into the LIMITER, so it can't clip on top of the music
+    src.connect(g); g.connect(dest); src.start(t); const me = { src, g }; _sampSrc = me;
+    src.onended = () => { try { g.disconnect(); } catch (e) {} if (_sampSrc === me) _sampSrc = null; };
+    wrap.classList.add('sample-play'); setTimeout(() => wrap.classList.remove('sample-play'), 180);
+  }
   const onRelease = () => { _spoolEngaged = false; };
   wrap.addEventListener('pointerdown', e => {
     e.preventDefault();
     try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
-    onEngage();
+    _spoolTapPending = false; onEngage();
+    clearTimeout(_sampHoldT); _sampHoldT = setTimeout(() => { _sampHoldT = 0; _spoolTapPending = false; _sampStart(); }, 280); // HOLD = sample
   });
-  const release = e => { onRelease(); try { wrap.releasePointerCapture(e.pointerId); } catch (err) {} const bb = document.getElementById('beatBtn'); if (bb) delete bb.dataset.spoolDragTriggered; };
+  const release = e => { onRelease(); try { wrap.releasePointerCapture(e.pointerId); } catch (err) {} const bb = document.getElementById('beatBtn'); if (bb) delete bb.dataset.spoolDragTriggered;
+    if (_sampHoldT) { clearTimeout(_sampHoldT); _sampHoldT = 0; if (_spoolTapPending) { _spoolTapPending = false; _sampPlay(); } } // a TAP: play it
+    else if (_sampRec) _sampStop(); }; // let go of a HOLD: that's the sample
   wrap.addEventListener('pointerup', release);
   wrap.addEventListener('pointercancel', release);
   // Dragged from the spool onto BEAT — toggles it directly, bypassing
@@ -26475,7 +26553,7 @@ window.masterLimiter = ctx.createDynamicsCompressor(); const masterLimiter = win
     window._drumMasterRevSend = ctx.createGain(); window._drumMasterRevSend.gain.value = 1; window._drumMasterRevSend.connect(window._reverbSendBus); // drum tracks' whole-signal reverb (REVERB ON BEAT), bypassing OVERALL
     window._reverbSendBus.connect(window._reverbConv); window._reverbSendBus._sifiConvOn = true; window._reverbConv.connect(window._reverbOutGain); window._reverbOutGain.connect(window._normalTrackFadeGain);
     window._djLP = ctx.createBiquadFilter(); window._djLP.type = 'lowpass'; window._djLP.frequency.value = 20000; window._djLP.Q.value = 0.9; window._djHP = ctx.createBiquadFilter(); window._djHP.type = 'highpass'; window._djHP.frequency.value = 20; window._djHP.Q.value = 0.9; // the AXIS MENU's FILTER (open = no effect)
-    masterGain.connect(window._normalTrackFadeGain); window._normalTrackFadeGain.connect(window._djLP); window._djLP.connect(window._djHP); window._djHP.connect(makeupGain); makeupGain.connect(window._duckGain); window._duckGain.connect(masterLimiter); masterLimiter.connect(window._safetyLimiter); window._stopGate = ctx.createGain(); window._stopGate.gain.value = 1; window._safetyLimiter.connect(window._stopGate); window._stopGate.connect(window._postLimiterGain); /* STOP GATE (see _stopSilenceAll) */ _connectEightBitOutput(ctx);
+    masterGain.connect(window._normalTrackFadeGain); window._normalTrackFadeGain.connect(window._djLP); window._djLP.connect(window._djHP); window._djHP.connect(makeupGain); makeupGain.connect(window._duckGain); window._duckGain.connect(masterLimiter); masterLimiter.connect(window._safetyLimiter); window._stopGate = ctx.createGain(); window._stopGate.gain.value = 1; window._safetyLimiter.connect(window._stopGate); window._stopGate.connect(window._postLimiterGain); /* STOP GATE (see _stopSilenceAll) */ _connectEightBitOutput(ctx); try { if (_turboOn) setTimeout(() => { try { _applyTurboState(); } catch (e) {} }, 0); } catch (e) {} /* BOOST on from the start (default ON) */
     // REVERB MIX OVERALL send — a second, parallel reverb send tapping
     // every track's own fully-processed output (post FX/BLAST/pan, same
     // point that feeds masterGain), independent of and in addition to
@@ -27763,14 +27841,18 @@ function _scDepth() { return 1; } // GLUE is an OVERALL setting now, like MAIN V
 // GLUE (SETTINGS, under BOOST): the pump's POWER — 0 = off, 50% = the default (what used to be 100%), 25% = the original, 100% = twice the new default. It scales both
 // how DEEP each duck goes (−13dB at 50% in the top-right corner → about −30dB at 100%) and how LONG it takes to swell back
 // (an 8th note at 50%, half that at 0, 1.5x at 100%) — together that's what makes a sidechain feel weak or heavy.
-window._glue = 0.15; // default 15% now it's always on (about −6dB on each kick) — was 50% when only the graph's top-right brought it in
+window._glue = 0.5; // default 50%, per direct request — // default 15% now it's always on (about −6dB on each kick) — was 50% when only the graph's top-right brought it in
 function setGlue(v) { v = Math.max(0, Math.min(100, +v || 0)); window._glue = v / 100; const r = document.getElementById('glueReadout'); if (r) r.textContent = Math.round(v) + '%'; const sl = document.getElementById('glueSlider'); if (sl && +sl.value !== v) sl.value = v; }
 function _scDuck(t) {
   const gs = window._scDuckGains; if (!gs || !ctx) return;
-  const pw = (window._glue != null ? window._glue : 0.5) * 4; if (pw < 0.01) return; // GLUE power — RESCALED, per direct request: the old 100% (power 2) is the new 50% (the default); 100% now = power 4 (the original setting is 25%)
+  const gl = Math.max(0, Math.min(1, window._glue != null ? window._glue : 0.5)), pw = gl * 4; if (gl < 0.005) return; // GLUE power — RESCALED, per direct request: the old 100% (power 2) is the new 50% (the default); 100% now = power 4 (the original setting is 25%)
   const d = _scDepth(); if (d < 0.03) return;
-  const floor = 1 - Math.min(pw <= 2 ? 0.97 : 0.97 + (Math.min(4, pw) - 2) / 2 * 0.025, 0.84 * pw) * Math.pow(d, 1.2); // (above the new 50% it can go a bit deeper still: about −30dB → −46dB at 100%)
-  let rel = 0.25; try { rel = Math.max(0.05, stepDuration() * 2 * (0.5 + 0.5 * pw)); } catch (e) {} // ~an 8th note back up at the default
+  // GLUE RESHAPED, per direct report (100% wasn't extreme — each dip was deep but over in a flash, hidden under the kick): now it
+  // DIPS deeper, HOLDS down and SWELLS back slower the higher it goes — 15% ≈ −6dB and quickly back; 50% ≈ −22dB, held a 16th,
+  // back over most of a beat; 100% = −45dB, held an 8th and swelling back over about a beat and a half: full-on pumping.
+  const floor = Math.pow(10, (-45 * Math.pow(gl, 1.1) * Math.pow(d, 1.2)) / 20);
+  let sd = 0.136; try { sd = stepDuration(); } catch (e) {}
+  const hold = sd * 2 * gl, tcRel = sd * (0.35 + 1.15 * gl);
   t = Math.max(t, ctx.currentTime);
   for (let tr = 0; tr < gs.length; tr++) {
     const g = gs[tr]; if (!g || g.context !== ctx) continue;
@@ -27778,7 +27860,7 @@ function _scDuck(t) {
     const p = g.gain;
     // (setTargetAtTime both ways — it carries on from wherever the gain is at that moment, so there's never a jump: the old
     // cancelAndHold + linear ramp sometimes dropped the gain to almost nothing for an instant — a dropout / click)
-    try { p.cancelScheduledValues(t); p.setTargetAtTime(floor, t, 0.002); p.setTargetAtTime(1, t + 0.012, rel / 3.5); } catch (e) {}
+    try { p.cancelScheduledValues(t); p.setTargetAtTime(floor, t, 0.002); p.setTargetAtTime(1, t + 0.012 + hold, tcRel); } catch (e) {}
   }
 }
 function _syncMusicBus() {
@@ -28612,7 +28694,7 @@ function _batterySaverLook(on) {
   }
 }
 // ── Boost: hard brickwall limiting ──
-let _turboOn = false;
+let _turboOn = true; // BOOST ON by default, per direct request (the limiter / +2dB / button are put on as soon as the audio engine and SETTINGS exist)
 function toggleTurbo() {
   _turboOn = !_turboOn;
   _applyTurboState();
@@ -28622,6 +28704,7 @@ function toggleTurbo() {
 // the one that closes a menu. The fresh engine always came up with BOOST's +2dB gone and the limiter at its start-up settings,
 // and turning BOOST off had been putting the limiter on DIFFERENT settings from start-up. Now there's one 'normal' limiter
 // setting, and BOOST's state is put back onto every new engine (see _refreshAudioEngine), so the level never moves on a swap.
+document.addEventListener('DOMContentLoaded', () => { try { const b = document.getElementById('turboBtn'); if (b) { b.classList.toggle('boost-on', _turboOn); b.style.background = _turboOn ? '' : '#555'; } } catch (e) {} }); // (the button shows BOOST's default ON from the first look at SETTINGS)
 function _applyTurboState() {
   const btn = document.getElementById('turboBtn');
   if (window.masterLimiter) {
@@ -29088,7 +29171,7 @@ function snapshotDisplay() {
     ['#beatCount', '1-2-3-4 COUNT', 'Tap to cycle through the 3 count modes: count / count with an audible click / hidden.'],
     ['#topTempoReadout', 'TEMPO', 'The current tempo in BPM. Tap to LOCK the tempo; hold for the tempo menu: NUDGE (push/pull while held), the TEMPO slider, the lock and RE-UP to restart the pattern and count.'],
     ['#leftReelWrap', 'LEFT TAPE SPOOL', 'Hold it like a vinyl record — releasing restarts from the 1. You can also drag onto it from a held SWEEP.'],
-    ['#rightReelWrap', 'RIGHT TAPE SPOOL', 'Tap to play a phrase in the current pattern\'s scale. Double-tap to reset the drums if they\'ve been offset in the DRUMS menu.'],
+    ['#rightReelWrap', 'RIGHT TAPE SPOOL · SAMPLER', 'HOLD to sample whatever is playing (up to 5 seconds, it glows red while it grabs). TAP to play the sample, once, straight away (tap again to restart it). Double-tap to reset the drums if they\'ve been offset in the DRUMS menu.'],
     ['#tapeWindow', 'TAPE WINDOW · TAPE DRAWER', 'Tap for SETTINGS. Drag DOWN for the TAPE DRAWER — every pattern is kept there automatically (12 max, the oldest drops off). Tap a tape to loop it (tap again to stop), or PLAY ALL — a rewind plays between tapes with different tempos.'],
     ['#modifyAuto', 'GRAPH MODE', 'Tap to step through: SPRING (open padlock — springs back to the centre when you let go), HOLD (closed padlock — stays where you leave it; the default), ORBIT (circles by itself — tap or drag the graph to size it and place the cursor, pinch with two fingers for an oval; HOLD this button for the lap length, 4 bars by default) and JUMP (teleports to a new spot on the beat — pinch with two fingers to draw the box it stays inside; HOLD this button for how often, 1 bar by default). In JUMP the settings switch on the beat with a tiny fade.'],
     ['#modifyGear', 'GRAPH AXES', 'Opens the GRAPH AXES menu: tick what the X-AXIS (left / right) and Y-AXIS (down / up) control — NOTES, EFFECTS, INSTRUMENTS, REVERB SIZE, DELAY TIME, FILTER, BITCRUSH, DRUM PATTERN, KEY and SCALE. Each one can be on one axis at a time. ✕ closes it.'],
