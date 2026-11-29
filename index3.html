@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-11-29 19:38:08 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-11-29 19:46:08 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -100,6 +100,9 @@ header {
    top row / header animations are frozen, and the VOL BANGER meter loop
    idles (see _volBangerLoop). All of it comes straight back on close. */
 body.menu-open #seqWrap { visibility: hidden !important; }
+/* ANY MENU OPEN = everything outside it at 15%, per direct request (body.any-menu-open — see _anyMenuWatch) */
+body > :is(header, .transport, #nameBar, #seqWrap, #slotBar, .footer, #eqMeter, #installBanner) { transition: opacity 0.15s ease; }
+html body.any-menu-open:not(#_a1):not(#_a2):not(#_a3):not(#_a4):not(#_a5):not(#_a6):not(#_a7) > :is(header, .transport, #nameBar, #seqWrap, #slotBar, .footer, #eqMeter, #installBanner) { opacity: 0.15 !important; }
 body.menu-open header *, body.menu-open .transport, body.menu-open .transport *, body.menu-open #songNameBar, body.menu-open #songNameBar * { animation-play-state: paused !important; }
 /* NIGHT CITY (mode 13): the Si•Fi logo and all the tape graphics (reels + tape window) inverted, per direct request */
 html body.night-invert #tapeReels .reel-wrap { filter: invert(1); } /* reels only — the TAPE WINDOW is left exactly as in the light modes (no invert, tint or glow), per direct request; _syncTapeTint sets the real tint inline on each reel */
@@ -1161,8 +1164,8 @@ html body.np-loading:not(.seq-playing) > .transport { filter: none; }
 /* FIRST LOAD, per direct request: while the app is just sitting there after loading (before the first PLAY), PLAY is the only
    thing in colour */
 html body:not(.seq-playing):not(.np-loading) > .transport { filter: none; } /* WHENEVER STOPPED now (was first load only), per direct request: PLAY is the only thing in colour */
-html body:not(.seq-playing):not(.np-loading) > .transport > *:not(#playBtn) { filter: grayscale(1) !important; }
-html body.np-loading:not(.seq-playing) > .transport > *:not(#randBtn) { filter: grayscale(1) !important; }
+html body:not(.seq-playing):not(.np-loading) > .transport > *:not(#playBtn):not(#saveBtn.rec-active) { filter: grayscale(1) !important; } /* (REC stays lit, exactly as it is, while a recording runs through a STOP, per direct request) */
+html body.np-loading:not(.seq-playing) > .transport > *:not(#randBtn):not(#saveBtn.rec-active) { filter: grayscale(1) !important; }
 /* (STOPPED fill at 70% opacity removed, per direct request — the fill keeps its normal opacity when stopped) */
 html body.fader-tip-hl .track-vol-bar.muted .track-vol-tip { opacity: 0.4; }
 html body .track-vol-bar.muted { background: #ccc !important; }
@@ -3161,7 +3164,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:0.6rem;color:#888;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-11-29 19:38:08 UTC</p>
+  <p id="buildTimestamp" style="font-size:0.6rem;color:#888;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-11-29 19:46:08 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -8651,8 +8654,9 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
           col.appendChild(row); });
         cols.appendChild(col); });
       mn.appendChild(cols);
-      const done = document.createElement('button'); done.type = 'button'; done.textContent = 'DONE';
-      done.style.cssText = "align-self:center;font:700 0.6rem 'DM Sans',sans-serif;letter-spacing:1px;padding:6px 14px;background:none;border:1px solid #999;color:#111;cursor:pointer;";
+      // a plain ✕ in the top-right corner closes it (DONE removed), per direct request — 20% bigger than the menu's title text, bold
+      const done = document.createElement('button'); done.type = 'button'; done.textContent = '✕'; done.setAttribute('aria-label', 'close');
+      done.style.cssText = "position:absolute;top:8px;right:10px;font:700 1.02rem/1 'DM Sans',sans-serif;padding:6px 8px;background:none;border:none;color:#111;cursor:pointer;-webkit-tap-highlight-color:transparent;";
       done.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); closeAxisMenu(); window._axisMenuOpen = false; try { playUiSound('tinyclick'); } catch (er) {} });
       mn.appendChild(done); };
     build(); document.body.appendChild(mn); window._axisMenuOpen = true;
@@ -9644,11 +9648,9 @@ function togglePlay() {
     if (window._duckGain) { window._duckGain.gain.cancelScheduledValues(ctx.currentTime); window._duckGain.gain.setTargetAtTime(1, ctx.currentTime, 0.02); } // eased back up (was an instant jump — a click whenever the pump was mid-duck on stop)
     // Auto-stop recording after half-bar delay (to capture reverb tail),
     // plus an extra fixed 2s on top before actually finishing the file.
-    // REALTIME RECORDING left stopped for 10 SECONDS with no PLAY again = the take ends, just as if REC had been pressed, per direct request
+    // (a REALTIME RECORDING carries on through STOP for as long as it likes — only REC ends it, per direct request)
     clearTimeout(window._recIdleStopT);
-    if (_recordMode === 'realtime' && !window._silentPlayToggle && _recArmed && _mediaRecorder && _mediaRecorder.state === 'recording') {
-      window._recIdleStopT = setTimeout(() => { if (!playing && _recArmed && _mediaRecorder && _mediaRecorder.state === 'recording') { try { toggleRecord(); } catch (e) {} } }, 10000);
-    }
+    // (the 10-SECOND auto-stop is gone again — only the REC button ends a recording, per direct request)
     if (_recordMode !== 'realtime' && !window._silentPlayToggle && _recArmed && _mediaRecorder && _mediaRecorder.state === 'recording') { // (REALTIME RECORDING now keeps going through STOP — only the REC button ends it, per direct request) …or ends a recording — it carries straight on through the rewind, per direct request
       _showBounceToast();
       const tailMs = (stepDuration() * 8) * 1000 + 2000; // half bar + 2s
@@ -26521,6 +26523,11 @@ document.addEventListener('pointerdown', () => {
   window._spareMadeAt = performance.now();
   try { const n = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: ctx.sampleRate }); n.resume(); window._spareCtx = n; } catch (e) { window._spareCtx = null; }
 }, { capture: true });
+// ANY MENU OPEN watcher (see the any-menu-open CSS), per direct request — every menu / overlay / picker, including the graph's
+const _ANY_MENU_IDS = ['soundPicker', 'volOverlay', 'recordMenu', 'reverbMenu', 'beatTypeMenu', 'randMenuOverlay', 'devMenuOverlay', 'tapeDrawerOverlay', 'settingsOverlay', 'bpmOverlay', 'tempoScreenOverlay', 'beatVolOverlay', 'axisMenu'];
+function _anyMenuWatch() { try { const open = _ANY_MENU_IDS.some(id => { const m = document.getElementById(id); if (!m) return false; const cs = getComputedStyle(m); return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.01; });
+  if (document.body.classList.contains('any-menu-open') !== open) document.body.classList.toggle('any-menu-open', open); } catch (e) {} }
+setInterval(_anyMenuWatch, 120);
 function _initDone() { return !!(masterGain && window._postLimiterGain); }
 function _audioRefreshDue() { if (window._audioHealPending && !_audioRefreshing && ctx && !(ctx instanceof OfflineAudioContext)) return true; if (_recArmed) return false; /* REALTIME RECORDING: the recording is wired to THIS engine — swapping engines mid-take killed the take (per direct report). The swap waits until the recording ends. */ return AUDIO_REFRESH_ON && _spareReady() && !_audioRefreshing && playing && (performance.now() - (window._lastPatternAt || 0)) > 6000 /* never piled on top of a new pattern / restart — it waits for a calm bar, per the WEIRD THING reports */ && ctx && !(ctx instanceof OfflineAudioContext) && window._ctxBornAt && ((performance.now() - window._ctxBornAt) > AUDIO_REFRESH_MS || ctx.currentTime > AUDIO_REFRESH_MS / 1000) && !window._oneShot; } // ctx.currentTime = the engine's real age, which for a swapped-in spare is older than the swap itself
 async function _refreshAudioEngine() {
