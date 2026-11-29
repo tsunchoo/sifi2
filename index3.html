@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-11-29 19:26:43 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-11-29 19:38:08 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -395,9 +395,16 @@ body.bg-beat-pulse { animation: bg-pulse var(--bg-pulse-duration, 0.15s) ease-ou
 /* LIVE mode bits: tape graphics hidden (kept as invisible tap targets, so holding a reel still opens SETTINGS) and nothing in them
    animating; and no quarter-note pulse on the LOCK asterisks */
 body.hide-tape #tapeReels { opacity: 0 !important; }
+/* CONTROLLED BY THE GRAPH, per direct request: while a setting is on a GRAPH AXIS (MODIFY / MODULATE), its buttons and sliders drop to
+   10% and can't be changed by hand until it's taken off the axis — LOCKED tracks are never under the graph, so theirs stay as normal */
+html body.gc-effects:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6):not(#_g7) .track-ctrl-row:not(:has(.lock-btn.sweep-on)) :is(.fx-btn, .shift-btn.right, .rand-btn), html body.gc-effects:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6):not(#_g7) #beatCtrlFx,
+html body.gc-inst.lock-swap:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6):not(#_g7) .track-ctrl-row:not(:has(.lock-btn.sweep-on)) .lock-btn,
+html body.gc-rsize:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6):not(#_g7) #reverbIntensityBar, html body.gc-dtime:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6):not(#_g7) #fxEchoExtraSlider, html body.gc-crush:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6):not(#_g7) #eightBitMixSlider,
+html body.gc-beat:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6):not(#_g7) .beat-type-item, html body.gc-key:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6):not(#_g7) #keyNoteSelect, html body.gc-scale:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6):not(#_g7) #keyScaleSelect { opacity: 0.1 !important; pointer-events: none !important; }
+html body.gc-inst:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6):not(#_g7) .track-ctrl-row:not(:has(.lock-btn.sweep-on)) .track-name-btn { opacity: 0.1 !important; } /* (its instrument menu / swipes are blocked in the code — a TAP still mutes) */
 /* TAPE GRAPHICS OPACITY (SETTINGS, the two sliders at the top), per direct request: both spools and the tape window — one level while stopped, one while playing */
 html body #tapeReels > #leftReelWrap, html body #tapeReels > #rightReelWrap, html body #tapeReels > #tapeWindow { opacity: 0.25; transition: opacity 0.3s ease; } /* HARD-CODED now (sliders removed): 25% stopped… */
-html body.seq-playing #tapeReels > #leftReelWrap, html body.seq-playing #tapeReels > #rightReelWrap, html body.seq-playing #tapeReels > #tapeWindow { opacity: 0.7; } /* …70% playing, per direct request */
+html body.seq-playing #tapeReels > #leftReelWrap, html body.seq-playing #tapeReels > #rightReelWrap, html body.seq-playing #tapeReels > #tapeWindow { opacity: 0.8; } /* …80% playing (was 70%), per direct request */
 /* LIVE layout: tempo twice the size, the key shown big on the left of the tempo row (placed by _placeLiveKey), count 2.5x (see _placeBeatCount) */
 #liveKey { display: none; position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; font-family: 'DM Sans', sans-serif; font-weight: 700; white-space: nowrap; color: var(--header-text-color, #111); align-items: baseline; gap: 0; }
 body.live-layout #siFiTitle { visibility: hidden !important; pointer-events: none !important; } /* LIVE: the key takes the logo's place, per direct request */
@@ -3154,7 +3161,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:0.6rem;color:#888;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-11-29 19:26:43 UTC</p>
+  <p id="buildTimestamp" style="font-size:0.6rem;color:#888;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-11-29 19:38:08 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -6532,6 +6539,7 @@ function setLockSwap(on) { document.body.classList.toggle('lock-swap', !!on); co
 // TRACK-NAME RIGHT SWIPE = BACK, per direct request: the instrument this track had before its last new-instrument swap (each swipe
 // goes one further back). Notes, fader, FX and mute stay as they are, like the swap itself.
 function trackInstrumentBack(tr) {
+  if (_graphCtlBlock('inst', tr)) return true; // (under the graph — no change, and no 'no earlier instrument' notice)
   const h = window._instHist && window._instHist[tr]; if (!h || !h.length) return false;
   const prev = h.pop(); if (!prev || !INSTRUMENTS[prev]) return false;
   const wasMuted = trackMuted[tr]; selectSound(tr, prev); if (wasMuted) { trackMuted[tr] = true; updateTrackMute(tr); }
@@ -14721,7 +14729,13 @@ function toggleBeat() {
 
 // ── Sound picker (flat list, per track) ──
 let soundPickerTrack = -1;
+// CONTROLLED BY THE GRAPH (see the gc-* CSS): is setting k (an AXIS MENU key) on a graph axis right now — for track tr, unless it's LOCKED
+window._graphCtl = (k, tr) => { try { if (!document.body.classList.contains('modify') || !window._axisMap) return false;
+  if (!(window._axisMap.x.includes(k) || window._axisMap.y.includes(k))) return false; if (tr !== undefined && trackSweep[tr]) return false; return true; } catch (e) { return false; } };
+function _graphCtlBlock(k, tr) { if (!window._graphCtl(k, tr)) return false; try { _showNotice('CONTROLLED BY THE GRAPH'); } catch (e) {} return true; }
+setInterval(() => { try { const B = document.body.classList; ['effects', 'inst', 'rsize', 'dtime', 'crush', 'beat', 'key', 'scale'].forEach(k => { const on = window._graphCtl(k); if (B.contains('gc-' + k) !== on) B.toggle('gc-' + k, on); }); } catch (e) {} }, 250);
 function openSoundPicker(tr) {
+  if (_graphCtlBlock('inst', tr)) return; // (INSTRUMENTS is on a graph axis — the graph has this track's instrument)
   soundPickerTrack = tr;
   document.getElementById('soundPickerTitle').textContent = `TRK ${tr+1} — SOUND`;
   const list = document.getElementById('soundPickerList'); list.innerHTML = '';
@@ -25963,7 +25977,7 @@ function fullReset() {
           try { _btnSwipeFx(document.getElementById(`tbtn-${_nameHoldTr}`), 1); } catch (e) {} // (the new name slides in from the left, with the swipe)
           // LOCK BUTTONS = NEW INST OFF (the button locks), per direct request: a right swipe does the NEW INSTRUMENT action instead —
           // exactly a tap on the track's asterisk button in NEW INST mode (two quick swipes = any group, like its double-tap)
-          const lb = document.getElementById(`swpbtn-${_nameHoldTr}`);
+          const lb = _graphCtlBlock('inst', _nameHoldTr) ? null : document.getElementById(`swpbtn-${_nameHoldTr}`); // (not while the graph has its instrument)
           if (lb) { document.body.classList.add('lock-swap'); try { lb.dispatchEvent(new MouseEvent('mouseup', { bubbles: false })); } finally { document.body.classList.remove('lock-swap'); } }
         }
         else if (dx < 0 && (!trackMuted[_nameHoldTr] || trackSweep[_nameHoldTr])) _toggleTrackLock(_nameHoldTr); /* (LOCK is the LEFT swipe now — swapped, per direct request) */ /* a muted track can't be LOCKED by a swipe, but a locked one can always be UNLOCKED */ // a MUTED track can't be locked OR unlocked by a swipe, per direct request // left-to-right LOCKS / UNLOCKS the track, per direct request; the old slot / RECALL swipes were removed (never worked)
