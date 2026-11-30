@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-11-29 21:52:12 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-11-30 05:52:59 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -458,7 +458,9 @@ html body.battery-saver-mode #randBtn.new-pattern .glyph { animation: none !impo
 }
 #leftReelWrap.spinning .reel { animation: reel-wobble 1.4s ease-in-out infinite; }
 #rightReelWrap.spinning .reel { animation: reel-wobble-inverted 1.4s ease-in-out infinite; }
-#rightReelWrap.sampling { filter: drop-shadow(0 0 6px #ff2a2a) drop-shadow(0 0 2px #ff2a2a); } /* SAMPLER: grabbing (held) */
+#tapeReels #rightReelWrap { transition: scale 0.15s ease-out; }
+#rightReelWrap.sampling { filter: drop-shadow(0 0 6px #ff2a2a) drop-shadow(0 0 2px #ff2a2a); }
+html body #tapeReels #rightReelWrap.sampling { scale: 1.2; } /* SAMPLER: grabbing (held) — and scaled up while held, per direct request */
 /* SAMPLER LOADED, per direct request: the right spool in the top row's ACTIVE glyph colour (the colour PLAY's stop square / lit glyphs take) */
 .reel-tint { position: absolute; inset: 0; pointer-events: none; -webkit-mask: url('tape_spool.png') center / contain no-repeat; mask: url('tape_spool.png') center / contain no-repeat; background: var(--play-hl, var(--top-row-pressed-text-color, #fff)); opacity: 0; transition: opacity 0.2s ease; }
 #rightReelWrap.sample-loaded .reel-tint { opacity: 1; }
@@ -3171,7 +3173,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:0.6rem;color:#888;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-11-29 21:52:12 UTC</p>
+  <p id="buildTimestamp" style="font-size:0.6rem;color:#888;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-11-30 05:52:59 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -23151,6 +23153,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     src.onended = () => { try { g.disconnect(); } catch (e) {} if (_sampSrc === me) _sampSrc = null; };
     // TRIGGERED: the spool flashes WHITE (like the graph cursor) and fades back to its loaded colour over a QUARTER NOTE, per direct request
     try { const tint = document.getElementById('reel2Tint'); if (tint && tint.animate) { let q = 0.5; try { q = stepDuration() * 4; } catch (e) {} const col = getComputedStyle(tint).backgroundColor;
+      if (wrap._pop) wrap._pop.cancel(); wrap._pop = wrap.animate([{ scale: '1.25' }, { scale: '1' }], { duration: Math.max(80, q * 1000), easing: 'ease-out' }); // + a POP that settles back over the same quarter note, per direct request
       if (tint._flash) tint._flash.cancel(); tint._flash = tint.animate([{ backgroundColor: '#ffffff', filter: 'drop-shadow(0 0 6px #ffffff)' }, { backgroundColor: col, filter: 'drop-shadow(0 0 0px #ffffff)' }], { duration: Math.max(80, q * 1000), easing: 'ease-out' }); } } catch (e) {}
   }
   const onRelease = () => { _spoolEngaged = false; };
