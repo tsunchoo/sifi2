@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-01 03:12:53 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-01 03:21:44 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3173,7 +3173,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-01 03:12:53 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-01 03:21:44 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -4233,9 +4233,9 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
       <div style="display:flex;flex-direction:column;gap:15px;">
         <div style="display:flex;justify-content:space-between;">
           <div style="font-size:0.6rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);">GLUE</div>
-          <div id="glueReadout" style="font-size:0.85rem;font-weight:700;color:#111;">50%</div>
+          <div id="glueReadout" style="font-size:0.85rem;font-weight:700;color:#111;">27%</div>
         </div>
-        <input autocomplete="off" type="range" id="glueSlider" min="0" max="100" value="50" oninput="setGlue(this.value)" onchange="setGlue(this.value)" class="master-vol-slider" style="width:100%;">
+        <input autocomplete="off" type="range" id="glueSlider" min="0" max="100" value="27" oninput="setGlue(this.value)" onchange="setGlue(this.value)" class="master-vol-slider" style="width:100%;">
       </div>
       <button id="batterySaverBtn" onclick="toggleBatterySaver()" style="width:100%;background:#555;color:#fff;border:none;font-family:'DM Sans',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:14px 0;cursor:pointer;">BATTERY SAVER</button>
       <!-- UPDATES moved here, below BATTERY SAVER, per direct request -->
@@ -4498,7 +4498,7 @@ document.addEventListener('touchmove', e => {
   e.preventDefault();
 }, { passive: false });
 let masterVol = 0.8; // actual master output volume — this stays the raw 0-1 slider fraction everywhere (snapshots, UI sync); the +4dB boost below is applied only where this actually reaches masterGain's AudioParam, never to this variable itself, so save/restore round-trips correctly instead of double-applying the boost
-const MASTER_OUTPUT_BOOST = Math.pow(10, 4 / 20); // +4dB on top of whatever the MAIN VOL slider is set to, per direct request
+const MASTER_OUTPUT_BOOST = Math.pow(10, 6 / 20); // +6dB (was +4dB — another +2dB into the compression, per direct request) on top of whatever the MAIN VOL slider is set to, per direct request
 // FOUND the VOLUME JUMP (per direct report): every new pattern / RECALL / slot swap / rewind / brake dipped the master and then
 // put it back to plain masterVol — WITHOUT the +4dB above — so the mix sat 4dB down until anything re-applied the full level
 // (an audio-engine refresh, a MAIN VOL touch, a session restore), when it jumped back up 4dB. Every restore now uses this.
@@ -9127,18 +9127,24 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     let x0 = Math.min(ax, bx), x1 = Math.max(ax, bx), y0 = Math.min(ay, by), y1 = Math.max(ay, by);
     if (x1 - x0 < 0.06) { const c = (x0 + x1) / 2; x0 = cl(c - 0.03); x1 = cl(c + 0.03); } if (y1 - y0 < 0.06) { const c = (y0 + y1) / 2; y0 = cl(c - 0.03); y1 = cl(c + 0.03); } // (never thinner than a sliver)
     jumpBox = { x0, y0, x1, y1 }; try { boxGuide(true); } catch (e) {} };
+  // TAP THE CURSOR ITSELF while ORBIT or JUMP is running, per direct request: it stops right where it is and the mode goes back to
+  // HOLD (locked), so it stays put once the touch ends (a drag from there moves it, as in HOLD). Elsewhere on the graph, taps work as before.
+  const onCursor = (cx, cy) => { const m = marks(); const d = m && m.querySelector('.sp-dot'); if (!d) return null; const r = d.getBoundingClientRect(); if (!r.width) return null;
+    const x = r.left + r.width / 2, y = r.top + r.height / 2; return Math.hypot(cx - x, cy - y) <= Math.max(30, r.width / 2 + 14) ? [x, y] : null; };
+  const cursorFreeze = (cx, cy) => { if (!(jumpOn || orbiting())) return false; const c = onCursor(cx, cy); if (!c) return false;
+    clearTimeout(jumpPendT); jumpPend = null; boxGrab = false; orbitGrab = false; try { setPadMode('hold'); } catch (e) {} start(c[0], c[1]); return true; };
   const jumpPendFire = () => { clearTimeout(jumpPendT); jumpPendT = 0; const p = jumpPend; jumpPend = null; if (!p || boxGrab) return; try { setPadMode('hold'); } catch (e) {} start(p.x, p.y); };
   const orbitPinch = (t0, t1) => { const m = document.getElementById('modifyPadMarks'); if (!m) return; const rc = m.getBoundingClientRect(); if (!rc.width || !rc.height) return;
     const dx = Math.abs(t0.clientX - t1.clientX) / rc.width, dy = Math.abs(t0.clientY - t1.clientY) / rc.height; orbitPinched = true;
     orbitTargetRX = Math.max(0.04, Math.min(orbitMaxX(), dx / Math.SQRT2)); orbitTargetRY = Math.max(0.04, Math.min(orbitMaxY(), dy / Math.SQRT2)); try { orbitGuide(true); } catch (e) {} }; // (never off the graph) // (graph-height units — the ring never leaves the graph)
   window.addEventListener('touchstart', e => { if (!inPad(e)) return; e.stopPropagation(); if (e.cancelable) e.preventDefault();
-    if (e.touches.length === 1 && isDouble()) { clearTimeout(jumpPendT); jumpPend = null; boxGrab = false; orbitGrab = false; try { setPadMode('hold'); } catch (er) {} padReset(); return; } // DOUBLE-TAP, in ANY mode: cursor back to the centre and the mode back to HOLD (the default, locked), per direct request
+    if (e.touches.length === 1 && isDouble()) { clearTimeout(jumpPendT); jumpPend = null; boxGrab = false; orbitGrab = false; try { setPadMode('hold'); } catch (er) {} padReset(); return; } if (e.touches.length === 1 && cursorFreeze(e.touches[0].clientX, e.touches[0].clientY)) return; // DOUBLE-TAP, in ANY mode: cursor back to the centre and the mode back to HOLD (the default, locked), per direct request
     if (jumpOn) { if (e.touches.length >= 2) { boxGrab = true; clearTimeout(jumpPendT); jumpPend = null; boxPinch(e.touches[0], e.touches[1]); return; } // JUMP: two fingers = the BOUNDING BOX
       const t0 = e.touches[0]; jumpPend = { x: t0.clientX, y: t0.clientY }; clearTimeout(jumpPendT); jumpPendT = setTimeout(jumpPendFire, 130); return; } // one finger: HOLD, once it's clearly not a pinch
     if ((orbitOff && !window._padLatch)) { try { setPadMode('hold'); } catch (er) {} } /* JUMP (teleport) or SPRING (padlock open): a touch on the graph switches to HOLD (padlock) — the cursor locks where it's put, per direct request */ if (orbiting()) { orbitGrab = true; if (e.touches.length >= 2) { orbitPinch(e.touches[0], e.touches[1]); return; } const t = e.touches[0]; orbitSize(t.clientX, t.clientY); return; } const t = e.touches[0]; start(t.clientX, t.clientY); }, { capture: true, passive: false });
   window.addEventListener('touchmove', e => { if (boxGrab) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); if (e.touches.length >= 2) boxPinch(e.touches[0], e.touches[1]); return; } if (jumpPend) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); const t = e.touches[0]; jumpPend.x = t.clientX; jumpPend.y = t.clientY; return; } if (orbitGrab) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); if (e.touches.length >= 2) { orbitPinch(e.touches[0], e.touches[1]); return; } if (orbitPinched) return; const t = e.touches[0]; orbitSize(t.clientX, t.clientY); return; } if (!held) return; e.stopPropagation(); if (e.cancelable) e.preventDefault(); const t = e.touches[0]; pos(t.clientX, t.clientY); }, { capture: true, passive: false });
   ['touchend', 'touchcancel'].forEach(t => window.addEventListener(t, e => { if (boxGrab) { e.stopPropagation(); if (!e.touches || !e.touches.length) { boxGrab = false; try { boxGuide(false); } catch (er) {} } return; } if (jumpPend) { e.stopPropagation(); jumpPendFire(); if (!e.touches || !e.touches.length) end(); return; } if (orbitGrab) { e.stopPropagation(); if (!e.touches || !e.touches.length) { orbitGrab = false; orbitPinched = false; try { orbitGuide(false); } catch (er) {} } return; } if (!held) return; e.stopPropagation(); if (!e.touches || !e.touches.length) end(); }, { capture: true }));
-  window.addEventListener('mousedown', e => { if (!inPad(e)) return; e.stopPropagation(); e.preventDefault(); if (isDouble()) { orbitGrab = false; try { setPadMode('hold'); } catch (er) {} padReset(); return; } /* (double-click: centre + HOLD, as above) */ if (jumpOn || (orbitOff && !window._padLatch)) { try { setPadMode('hold'); } catch (er) {} } /* (JUMP / SPRING → HOLD, as above) */ if (orbiting()) { orbitGrab = true; orbitSize(e.clientX, e.clientY); return; } start(e.clientX, e.clientY); }, true);
+  window.addEventListener('mousedown', e => { if (!inPad(e)) return; e.stopPropagation(); e.preventDefault(); if (isDouble()) { orbitGrab = false; try { setPadMode('hold'); } catch (er) {} padReset(); return; } /* (double-click: centre + HOLD, as above) */ if (cursorFreeze(e.clientX, e.clientY)) return; /* (cursor tapped in ORBIT / JUMP: frozen there, HOLD) */ if (jumpOn || (orbitOff && !window._padLatch)) { try { setPadMode('hold'); } catch (er) {} } /* (JUMP / SPRING → HOLD, as above) */ if (orbiting()) { orbitGrab = true; orbitSize(e.clientX, e.clientY); return; } start(e.clientX, e.clientY); }, true);
   window.addEventListener('mousemove', e => { if (orbitGrab) { orbitSize(e.clientX, e.clientY); return; } if (held) pos(e.clientX, e.clientY); }, true);
   window.addEventListener('mouseup', e => { if (orbitGrab) { e.stopPropagation(); orbitGrab = false; try { orbitGuide(false); } catch (er) {} return; } if (held) { e.stopPropagation(); end(); } }, true);
   ['click', 'dblclick'].forEach(t => window.addEventListener(t, e => { if (inPad(e)) { e.stopPropagation(); e.preventDefault(); } }, true));
@@ -23144,7 +23150,13 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     const buf = ctx.createBuffer(2, _samp.L.length, _samp.rate); buf.copyToChannel(_samp.L, 0); buf.copyToChannel(_samp.R, 1);
     const src = ctx.createBufferSource(); src.buffer = buf; const g = ctx.createGain(); const t = ctx.currentTime;
     const lv = (_samp.lvl || 1) * 0.3981; /* −8dB on playback, per direct request */ g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lv, t + 0.005); const end = t + buf.duration; g.gain.setValueAtTime(lv, Math.max(t + 0.006, end - 0.008)); g.gain.linearRampToValueAtTime(0, end); // (5ms / 8ms fades — no clicks)
-    const dest = (window.masterLimiter && window.masterLimiter.context === ctx) ? window.masterLimiter : (window._postLimiterGain || ctx.destination); // into the LIMITER, so it can't clip on top of the music
+    // ITS OWN OUTPUT LANE, per direct request — SWEEP must not touch it. The music's chain (fade → FILTER → 8-bit crush → kick duck →
+    // limiter → safety limiter) is where SWEEP does all its work, and even the limiters reacting to SWEEP's loud noise would pump the
+    // sample down. So the sample gets its own limiter and rejoins only at the STOP gate (STOP still silences it; BOOST still applies).
+    let dest = window._sampLane;
+    if (!dest || dest.context !== ctx) { dest = null; try { const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -1; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.08;
+      const out = (window._stopGate && window._stopGate.context === ctx) ? window._stopGate : ((window._postLimiterGain && window._postLimiterGain.context === ctx) ? window._postLimiterGain : ctx.destination); lim.connect(out); dest = lim; window._sampLane = lim; } catch (e) {} }
+    if (!dest) dest = (window.masterLimiter && window.masterLimiter.context === ctx) ? window.masterLimiter : (window._postLimiterGain || ctx.destination);
     src.connect(g); g.connect(dest); src.start(t); const me = { src, g }; _sampSrc = me;
     // …and the MAIN MIX DUCKS as it lands, per direct request: dips (−10dB over 10ms) and swells back over a QUARTER NOTE at the
     // tempo. (The sample joins after this point, so it isn't ducked itself. Not while SWEEP has the mix.)
@@ -27881,11 +27893,11 @@ function _scDepth() { return 1; } // GLUE is an OVERALL setting now, like MAIN V
 // GLUE (SETTINGS, under BOOST): the pump's POWER — 0 = off, 50% = the default (what used to be 100%), 25% = the original, 100% = twice the new default. It scales both
 // how DEEP each duck goes (−13dB at 50% in the top-right corner → about −30dB at 100%) and how LONG it takes to swell back
 // (an 8th note at 50%, half that at 0, 1.5x at 100%) — together that's what makes a sidechain feel weak or heavy.
-window._glue = 0.5; // default 50%, per direct request — // default 15% now it's always on (about −6dB on each kick) — was 50% when only the graph's top-right brought it in
+window._glue = 0.27; // default 27%, per direct request (was 50%) — // default 15% now it's always on (about −6dB on each kick) — was 50% when only the graph's top-right brought it in
 function setGlue(v) { v = Math.max(0, Math.min(100, +v || 0)); window._glue = v / 100; const r = document.getElementById('glueReadout'); if (r) r.textContent = Math.round(v) + '%'; const sl = document.getElementById('glueSlider'); if (sl && +sl.value !== v) sl.value = v; }
 function _scDuck(t) {
   const gs = window._scDuckGains; if (!gs || !ctx) return;
-  const gl = Math.max(0, Math.min(1, window._glue != null ? window._glue : 0.5)), pw = gl * 4; if (gl < 0.005) return; // GLUE power — RESCALED, per direct request: the old 100% (power 2) is the new 50% (the default); 100% now = power 4 (the original setting is 25%)
+  const gl = Math.max(0, Math.min(1, window._glue != null ? window._glue : 0.27)), pw = gl * 4; if (gl < 0.005) return; // GLUE power — RESCALED, per direct request: the old 100% (power 2) is the new 50% (the default); 100% now = power 4 (the original setting is 25%)
   const d = _scDepth(); if (d < 0.03) return;
   // GLUE RESHAPED, per direct report (100% wasn't extreme — each dip was deep but over in a flash, hidden under the kick): now it
   // DIPS deeper, HOLDS down and SWELLS back slower the higher it goes — 15% ≈ −6dB and quickly back; 50% ≈ −22dB, held a 16th,
