@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-01 06:26:18 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-01 06:29:58 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3175,7 +3175,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-01 06:26:18 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-01 06:29:58 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -23152,8 +23152,9 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
       flashBtnOrange('beatCtrlShift');
       markModified();
     } else {
-      // THE AMALGAM SWELL again, per direct request (the hold-to-sample SAMPLER is switched off — its code is kept below)
-      try { window._spoolSwell && window._spoolSwell(false); } catch (e) {}
+      // SAMPLER (back again, per direct request — the amalgam swell is off here; window._spoolSwell keeps it): a TAP plays the
+      // grabbed sample (straight away); a HOLD grabs a new one (see below).
+      _spoolTapPending = true;
     }
     _lastSpoolTapTime = now;
   };
@@ -23200,7 +23201,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     if (rev && !_samp.rL) { _samp.rL = _samp.L.slice().reverse(); _samp.rR = _samp.R.slice().reverse(); } // REVERSED copy (the LEFT spool), made once per grab
     const buf = ctx.createBuffer(2, _samp.L.length, _samp.rate); buf.copyToChannel(rev ? _samp.rL : _samp.L, 0); buf.copyToChannel(rev ? _samp.rR : _samp.R, 1);
     const src = ctx.createBufferSource(); src.buffer = buf; const g = ctx.createGain(); const t = ctx.currentTime;
-    const lv = (_samp.lvl || 1) * 0.7079; /* −3dB on playback, per direct request (was −5dB; −8dB before that) — the same level FORWARDS (right spool) and REVERSED (left spool) */ g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lv, t + 0.005); const end = t + buf.duration; g.gain.setValueAtTime(lv, Math.max(t + 0.006, end - 0.008)); g.gain.linearRampToValueAtTime(0, end); // (5ms / 8ms fades — no clicks)
+    const lv = (_samp.lvl || 1); /* NO reduction on playback any more, per direct request (was −3dB, −5dB, −8dB) — it plays at the level it had in the mix, FORWARDS (right spool) and REVERSED (left spool) */ g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lv, t + 0.005); const end = t + buf.duration; g.gain.setValueAtTime(lv, Math.max(t + 0.006, end - 0.008)); g.gain.linearRampToValueAtTime(0, end); // (5ms / 8ms fades — no clicks)
     // ITS OWN OUTPUT LANE, per direct request — SWEEP must not touch it. The music's chain (fade → FILTER → 8-bit crush → kick duck →
     // limiter → safety limiter) is where SWEEP does all its work, and even the limiters reacting to SWEEP's loud noise would pump the
     // sample down. So the sample gets its own limiter and rejoins only at the STOP gate (STOP still silences it; BOOST still applies).
@@ -23230,10 +23231,11 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
   wrap.addEventListener('pointerdown', e => {
     e.preventDefault();
     try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
-    _spoolTapPending = false; onEngage(); // (SAMPLER off: no hold-to-grab — was a 280ms hold timer into _sampStart)
+    _spoolTapPending = false; onEngage();
+    clearTimeout(_sampHoldT); _sampHoldT = setTimeout(() => { _sampHoldT = 0; _spoolTapPending = false; _sampStart(); }, 280); // HOLD = sample
   });
   const release = e => { onRelease(); try { wrap.releasePointerCapture(e.pointerId); } catch (err) {} const bb = document.getElementById('beatBtn'); if (bb) delete bb.dataset.spoolDragTriggered;
-    if (_sampHoldT) { clearTimeout(_sampHoldT); _sampHoldT = 0; } // (SAMPLER off)
+    if (_sampHoldT) { clearTimeout(_sampHoldT); _sampHoldT = 0; if (_spoolTapPending) { _spoolTapPending = false; _sampPlay(); } } // a TAP: play it
     else if (_sampRec) _sampStop(); }; // let go of a HOLD: that's the sample
   wrap.addEventListener('pointerup', release);
   wrap.addEventListener('pointercancel', release);
@@ -23376,20 +23378,21 @@ function setLeftSpoolRand(on) { _leftSpoolRandEnabled = on; }
   if (!spool) return;
   const wrap = spool.closest('.reel-wrap') || spool;
   wrap.style.touchAction = 'none';
-  // A TAP plays the right spool's AMALGAM SWELL BACKWARDS, per direct request; HOLDING still brakes, as always — it just engages
-  // once it's clearly a hold (280ms).
+  // SAMPLE LOADED, per direct request: a TAP plays the right spool's sample in REVERSE (straight away); HOLDING still brakes, as
+  // always — it just engages once it's clearly a hold (280ms, the same as the right spool's tap / hold split). No sample: as before.
   let holdT = 0, tapPend = false;
   wrap.addEventListener('pointerdown', e => {
     e.preventDefault();
     try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
     window._spoolPointerHeld = true;
     clearTimeout(holdT); holdT = 0; tapPend = false;
-    tapPend = true; holdT = setTimeout(() => { holdT = 0; tapPend = false; if (window._spoolPointerHeld) _leftSpoolEngage(); }, 280); // TAP vs HOLD (HOLD = the brake, as always)
+    if (window._sampLoaded && window._sampLoaded()) { tapPend = true; holdT = setTimeout(() => { holdT = 0; tapPend = false; if (window._spoolPointerHeld) _leftSpoolEngage(); }, 280); return; } // a sample loaded: TAP vs HOLD
+    _leftSpoolEngage(); // no sample: the brake straight away, as always
   });
   const release = e => {
     window._spoolPointerHeld = false;
     if (holdT) { clearTimeout(holdT); holdT = 0; }
-    if (tapPend) { tapPend = false; try { wrap.releasePointerCapture(e.pointerId); } catch (err) {} try { window._spoolSwell && window._spoolSwell(true); } catch (err) {} return; } // a TAP: the amalgam swell, BACKWARDS
+    if (tapPend) { tapPend = false; try { wrap.releasePointerCapture(e.pointerId); } catch (err) {} try { window._sampPlayRev && window._sampPlayRev(); } catch (err) {} return; } // a TAP: the sample, BACKWARDS
     _leftSpoolRelease();
     try { wrap.releasePointerCapture(e.pointerId); } catch(err) {}
     if (_leftSpoolRandEnabled) {
@@ -29293,8 +29296,8 @@ function snapshotDisplay() {
     ['#randomizeReverbIconBtn', 'REVERB + DELAY', 'Drag DOWN for new reverb settings without touching the pattern (drag again to switch it back off). Hold to open the menu: reverb MIX, SIZE and ON BEAT, plus DELAY — TIME, LEVEL and DIRTY — for every track on its DL stop.'],
     ['#beatCount', '1-2-3-4 COUNT', 'Tap to cycle through the 3 count modes: count / count with an audible click / hidden.'],
     ['#topTempoReadout', 'TEMPO', 'The current tempo in BPM. Tap to LOCK the tempo; hold for the tempo menu: NUDGE (push/pull while held), the TEMPO slider, the lock and RE-UP to restart the pattern and count.'],
-    ['#leftReelWrap', 'LEFT TAPE SPOOL', 'Hold it like a vinyl record — releasing restarts from the 1. You can also drag onto it from a held SWEEP. A TAP plays the right spool\'s swell backwards.'],
-    ['#rightReelWrap', 'RIGHT TAPE SPOOL', 'TAP for the amalgam swell (the LEFT spool plays it backwards). Double-tap to reset the drums if they\'ve been offset in the DRUMS menu.'],
+    ['#leftReelWrap', 'LEFT TAPE SPOOL', 'Hold it like a vinyl record — releasing restarts from the 1. You can also drag onto it from a held SWEEP. Once the right spool has a sample, a TAP here plays it in reverse.'],
+    ['#rightReelWrap', 'RIGHT TAPE SPOOL', 'HOLD to sample what the tonal tracks are playing — no basses, no percussion, not the DRUMS pattern (up to 5 seconds, trimmed to whole beats). TAP to play it, straight away (the LEFT spool plays it backwards). Double-tap to reset the drums if they\'ve been offset in the DRUMS menu.'],
     ['#tapeWindow', 'TAPE WINDOW · TAPE DRAWER', 'Tap for SETTINGS. Drag DOWN for the TAPE DRAWER — every pattern is kept there automatically (12 max, the oldest drops off). Tap a tape to loop it (tap again to stop), or PLAY ALL — a rewind plays between tapes with different tempos.'],
     ['#modifyAuto', 'GRAPH MODE', 'Tap to step through: SPRING (open padlock — springs back to the centre when you let go), HOLD (closed padlock — stays where you leave it; the default), ORBIT (circles by itself — tap or drag the graph to size it and place the cursor, pinch with two fingers for an oval; HOLD this button for the lap length, 4 bars by default) and JUMP (teleports to a new spot on the beat — pinch with two fingers to draw the box it stays inside; HOLD this button for how often, 1 bar by default). In JUMP the settings switch on the beat with a tiny fade.'],
     ['#modifyGear', 'GRAPH AXES', 'Opens the GRAPH AXES menu: tick what the X-AXIS (left / right) and Y-AXIS (down / up) control — NOTES, EFFECTS, INSTRUMENTS, REVERB SIZE, DELAY TIME, FILTER, BITCRUSH, DRUM PATTERN, KEY and SCALE. Each one can be on one axis at a time. ✕ closes it.'],
