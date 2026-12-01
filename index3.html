@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-01 03:21:44 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-01 04:29:09 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3173,7 +3173,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-01 03:21:44 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-01 04:29:09 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -9137,14 +9137,29 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   const orbitPinch = (t0, t1) => { const m = document.getElementById('modifyPadMarks'); if (!m) return; const rc = m.getBoundingClientRect(); if (!rc.width || !rc.height) return;
     const dx = Math.abs(t0.clientX - t1.clientX) / rc.width, dy = Math.abs(t0.clientY - t1.clientY) / rc.height; orbitPinched = true;
     orbitTargetRX = Math.max(0.04, Math.min(orbitMaxX(), dx / Math.SQRT2)); orbitTargetRY = Math.max(0.04, Math.min(orbitMaxY(), dy / Math.SQRT2)); try { orbitGuide(true); } catch (e) {} }; // (never off the graph) // (graph-height units — the ring never leaves the graph)
+  // ONE FINGER vs TWO, per direct request: in ORBIT and JUMP a single tap waits a moment (in case a second finger is on its way) and
+  // then HOLDS — on the cursor itself it freezes it where it is, anywhere else the cursor goes to the tap. TWO FINGERS set the size
+  // instead — the ORBIT's diameter / oval, or JUMP's bounding box — and the mode carries on once they lift. If the second finger lands
+  // late (after the single tap already switched to HOLD), the gesture is rescued: back to ORBIT / JUMP and on with the pinch.
+  let gestMode = null;
+  const tapPendFire = () => { clearTimeout(jumpPendT); jumpPendT = 0; const p = jumpPend; jumpPend = null; if (!p || boxGrab || orbitGrab) return; if (cursorFreeze(p.x, p.y)) return; try { setPadMode('hold'); } catch (e) {} start(p.x, p.y); };
+  const rescue = () => { if (!gestMode) return; let md = null; try { md = padMode(); } catch (e) {} if (md === gestMode) return;
+    clearTimeout(jumpPendT); jumpPend = null;
+    if (held) { held = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } pend = null; const m = marks(); if (m) m.classList.remove('sp-held', 'sp-xm', 'sp-xp', 'sp-ym', 'sp-yp'); }
+    try { setPadMode(gestMode); } catch (e) {} };
   window.addEventListener('touchstart', e => { if (!inPad(e)) return; e.stopPropagation(); if (e.cancelable) e.preventDefault();
-    if (e.touches.length === 1 && isDouble()) { clearTimeout(jumpPendT); jumpPend = null; boxGrab = false; orbitGrab = false; try { setPadMode('hold'); } catch (er) {} padReset(); return; } if (e.touches.length === 1 && cursorFreeze(e.touches[0].clientX, e.touches[0].clientY)) return; // DOUBLE-TAP, in ANY mode: cursor back to the centre and the mode back to HOLD (the default, locked), per direct request
+    if (e.touches.length === 1 && isDouble()) { clearTimeout(jumpPendT); jumpPend = null; boxGrab = false; orbitGrab = false; gestMode = null; try { setPadMode('hold'); } catch (er) {} padReset(); return; } // DOUBLE-TAP, in ANY mode: cursor back to the centre and the mode back to HOLD (the default, locked), per direct request
+    if (e.touches.length === 1) gestMode = jumpOn ? 'jump' : (orbiting() ? 'orbit' : null);
+    else rescue();
     if (jumpOn) { if (e.touches.length >= 2) { boxGrab = true; clearTimeout(jumpPendT); jumpPend = null; boxPinch(e.touches[0], e.touches[1]); return; } // JUMP: two fingers = the BOUNDING BOX
-      const t0 = e.touches[0]; jumpPend = { x: t0.clientX, y: t0.clientY }; clearTimeout(jumpPendT); jumpPendT = setTimeout(jumpPendFire, 130); return; } // one finger: HOLD, once it's clearly not a pinch
-    if ((orbitOff && !window._padLatch)) { try { setPadMode('hold'); } catch (er) {} } /* JUMP (teleport) or SPRING (padlock open): a touch on the graph switches to HOLD (padlock) — the cursor locks where it's put, per direct request */ if (orbiting()) { orbitGrab = true; if (e.touches.length >= 2) { orbitPinch(e.touches[0], e.touches[1]); return; } const t = e.touches[0]; orbitSize(t.clientX, t.clientY); return; } const t = e.touches[0]; start(t.clientX, t.clientY); }, { capture: true, passive: false });
+      const t0 = e.touches[0]; jumpPend = { x: t0.clientX, y: t0.clientY }; clearTimeout(jumpPendT); jumpPendT = setTimeout(tapPendFire, 220); return; } // one finger: HOLD, once it's clearly not a pinch
+    if (orbiting()) { if (e.touches.length >= 2) { orbitGrab = true; clearTimeout(jumpPendT); jumpPend = null; orbitPinch(e.touches[0], e.touches[1]); return; } // ORBIT: two fingers = the DIAMETER / OVAL
+      const t0 = e.touches[0]; jumpPend = { x: t0.clientX, y: t0.clientY }; clearTimeout(jumpPendT); jumpPendT = setTimeout(tapPendFire, 220); return; } // one finger: HOLD (as JUMP)
+    if (orbitOff && !window._padLatch) { try { setPadMode('hold'); } catch (er) {} } /* SPRING (padlock open): a touch on the graph switches to HOLD (padlock) — the cursor locks where it's put, per direct request */
+    if (held) return; const t = e.touches[0]; start(t.clientX, t.clientY); }, { capture: true, passive: false });
   window.addEventListener('touchmove', e => { if (boxGrab) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); if (e.touches.length >= 2) boxPinch(e.touches[0], e.touches[1]); return; } if (jumpPend) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); const t = e.touches[0]; jumpPend.x = t.clientX; jumpPend.y = t.clientY; return; } if (orbitGrab) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); if (e.touches.length >= 2) { orbitPinch(e.touches[0], e.touches[1]); return; } if (orbitPinched) return; const t = e.touches[0]; orbitSize(t.clientX, t.clientY); return; } if (!held) return; e.stopPropagation(); if (e.cancelable) e.preventDefault(); const t = e.touches[0]; pos(t.clientX, t.clientY); }, { capture: true, passive: false });
-  ['touchend', 'touchcancel'].forEach(t => window.addEventListener(t, e => { if (boxGrab) { e.stopPropagation(); if (!e.touches || !e.touches.length) { boxGrab = false; try { boxGuide(false); } catch (er) {} } return; } if (jumpPend) { e.stopPropagation(); jumpPendFire(); if (!e.touches || !e.touches.length) end(); return; } if (orbitGrab) { e.stopPropagation(); if (!e.touches || !e.touches.length) { orbitGrab = false; orbitPinched = false; try { orbitGuide(false); } catch (er) {} } return; } if (!held) return; e.stopPropagation(); if (!e.touches || !e.touches.length) end(); }, { capture: true }));
-  window.addEventListener('mousedown', e => { if (!inPad(e)) return; e.stopPropagation(); e.preventDefault(); if (isDouble()) { orbitGrab = false; try { setPadMode('hold'); } catch (er) {} padReset(); return; } /* (double-click: centre + HOLD, as above) */ if (cursorFreeze(e.clientX, e.clientY)) return; /* (cursor tapped in ORBIT / JUMP: frozen there, HOLD) */ if (jumpOn || (orbitOff && !window._padLatch)) { try { setPadMode('hold'); } catch (er) {} } /* (JUMP / SPRING → HOLD, as above) */ if (orbiting()) { orbitGrab = true; orbitSize(e.clientX, e.clientY); return; } start(e.clientX, e.clientY); }, true);
+  ['touchend', 'touchcancel'].forEach(t => window.addEventListener(t, e => { if (boxGrab) { e.stopPropagation(); if (!e.touches || !e.touches.length) { boxGrab = false; try { boxGuide(false); } catch (er) {} } return; } if (jumpPend) { e.stopPropagation(); tapPendFire(); if (!e.touches || !e.touches.length) end(); return; } if (orbitGrab) { e.stopPropagation(); if (!e.touches || !e.touches.length) { orbitGrab = false; orbitPinched = false; try { orbitGuide(false); } catch (er) {} } return; } if (!held) return; e.stopPropagation(); if (!e.touches || !e.touches.length) end(); }, { capture: true }));
+  window.addEventListener('mousedown', e => { if (!inPad(e)) return; e.stopPropagation(); e.preventDefault(); if (isDouble()) { orbitGrab = false; try { setPadMode('hold'); } catch (er) {} padReset(); return; } /* (double-click: centre + HOLD, as above) */ if (cursorFreeze(e.clientX, e.clientY)) return; /* (cursor clicked in ORBIT / JUMP: frozen there, HOLD) */ if (jumpOn || orbiting() || (orbitOff && !window._padLatch)) { try { setPadMode('hold'); } catch (er) {} } /* (ORBIT / JUMP / SPRING → HOLD at the click, as a one-finger tap) */ start(e.clientX, e.clientY); }, true);
   window.addEventListener('mousemove', e => { if (orbitGrab) { orbitSize(e.clientX, e.clientY); return; } if (held) pos(e.clientX, e.clientY); }, true);
   window.addEventListener('mouseup', e => { if (orbitGrab) { e.stopPropagation(); orbitGrab = false; try { orbitGuide(false); } catch (er) {} return; } if (held) { e.stopPropagation(); end(); } }, true);
   ['click', 'dblclick'].forEach(t => window.addEventListener(t, e => { if (inPad(e)) { e.stopPropagation(); e.preventDefault(); } }, true));
@@ -9602,6 +9617,7 @@ function updateBeatPulse() {
 // covered too; 12s at most), or straight away when PLAY is pressed.
 function _stopGateOk() { const g = window._stopGate; return g && ctx && g.context === ctx ? g : null; }
 function _stopSilenceAll() {
+  try { window._sampKill && window._sampKill(); } catch (e) {} // (a spool sample already playing is cut too — it sits past the gate so it can be played AFTER stopping)
   const g = _stopGateOk(); if (!g) return;
   const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.012);
   window._stopGateClosed = true;
@@ -23123,8 +23139,10 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     if (!ctx || ctx instanceof OfflineAudioContext || _sampRec) return;
     // WITHOUT THE DRUM PATTERN, per direct request: it listens to the six TRACKS only (each one's own output, FX and all) — not the
     // DRUMS beat engine, and not the shared reverb (the drums feed that too)
-    const taps = (trackEnvFilters || []).filter(n => n && n.context === ctx);
-    if (!taps.length) return;
+    // TONAL, NON-BASS tracks only, per direct request — no percussion, no basses (and never the drum pattern, which isn't on these taps)
+    const _sampOk = k => k && TONAL_KEYS.has(k) && !_BASS_KEYS_FOR_TRIM.has(k);
+    const taps = (trackEnvFilters || []).filter((n, i) => n && n.context === ctx && _sampOk(trackInstruments[i]));
+    if (!taps.length) { try { _showNotice('NOTHING TO SAMPLE — NO TONAL (NON-BASS) TRACKS'); } catch (e) {} return; }
     const sum = ctx.createGain(); taps.forEach(n => { try { n.connect(sum); } catch (e) {} });
     const sp = ctx.createScriptProcessor(4096, 2, 2), sink = ctx.createGain(); sink.gain.value = 0;
     const L = [], R = []; let n = 0; const max = Math.round(SAMP_MAX * ctx.sampleRate);
@@ -23155,7 +23173,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     // sample down. So the sample gets its own limiter and rejoins only at the STOP gate (STOP still silences it; BOOST still applies).
     let dest = window._sampLane;
     if (!dest || dest.context !== ctx) { dest = null; try { const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -1; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.08;
-      const out = (window._stopGate && window._stopGate.context === ctx) ? window._stopGate : ((window._postLimiterGain && window._postLimiterGain.context === ctx) ? window._postLimiterGain : ctx.destination); lim.connect(out); dest = lim; window._sampLane = lim; } catch (e) {} }
+      const out = (window._postLimiterGain && window._postLimiterGain.context === ctx) ? window._postLimiterGain : ctx.destination; lim.connect(out); dest = lim; window._sampLane = lim; } catch (e) {} } // AFTER the STOP gate, per direct request — so it still plays once playback is stopped (the gate stays shut for a second or more after STOP). STOP itself still cuts a sample that's already playing (see _sampKill).
     if (!dest) dest = (window.masterLimiter && window.masterLimiter.context === ctx) ? window.masterLimiter : (window._postLimiterGain || ctx.destination);
     src.connect(g); g.connect(dest); src.start(t); const me = { src, g }; _sampSrc = me;
     // …and the MAIN MIX DUCKS as it lands, per direct request: dips (−10dB over 10ms) and swells back over a QUARTER NOTE at the
@@ -23163,6 +23181,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     try { const fg = window._normalTrackFadeGain; if (fg && fg.context === ctx && !window._sweepGestureActive) { let q = 0.5; try { q = stepDuration() * 4; } catch (e) {} const p = fg.gain;
       p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(0.3162, t + 0.01); p.linearRampToValueAtTime(1, t + 0.01 + q); } } catch (e) {}
     src.onended = () => { try { g.disconnect(); } catch (e) {} if (_sampSrc === me) _sampSrc = null; };
+    window._sampKill = () => { const o = _sampSrc; if (!o || !ctx) return; _sampSrc = null; try { const tt = ctx.currentTime; o.g.gain.cancelScheduledValues(tt); o.g.gain.setValueAtTime(o.g.gain.value, tt); o.g.gain.linearRampToValueAtTime(0, tt + 0.012); o.src.stop(tt + 0.03); } catch (e) {} };
     // TRIGGERED: the spool flashes WHITE (like the graph cursor) and fades back to its loaded colour over a QUARTER NOTE, per direct request
     try { const tint = document.getElementById('reel2Tint'); if (tint && tint.animate) { let q = 0.5; try { q = stepDuration() * 4; } catch (e) {} const col = getComputedStyle(tint).backgroundColor;
       if (wrap._pop) wrap._pop.cancel(); wrap._pop = wrap.animate([{ scale: '1', easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' }, { scale: '1.25', offset: 0.18, easing: 'cubic-bezier(0.4, 0, 0.3, 1)' }, { scale: '1' }], { duration: Math.max(120, q * 1000) }); // + a BUBBLE: swells quickly up to 125% then settles back to normal, the whole thing over a QUARTER NOTE, per direct request
