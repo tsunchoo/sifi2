@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-01 06:11:47 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-01 06:19:00 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3175,7 +3175,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-01 06:11:47 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-01 06:19:00 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -22505,7 +22505,7 @@ function _leftSpoolEngage() {
   if (!playing || !ctx || window._spoolBraking) return;
   window._spoolBraking = true;
   clearInterval(scheduleInterval); scheduleInterval = null;
-  playUiSound('Stop');
+  // playUiSound('Stop'); // the left spool's tape-stop sound switched OFF for now, per direct request (kept — just uncomment)
   // INSTANT STOP, per direct report ("lag when it's been fine for months"): the scheduler now plans up to a second ahead (to
   // ride out screen freezes), and every note already queued in that window used to keep playing after the spool was grabbed.
   // Those queued-but-not-yet-sounding notes are cancelled now; notes already sounding still ring out, as before.
@@ -23185,7 +23185,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     if (rev && !_samp.rL) { _samp.rL = _samp.L.slice().reverse(); _samp.rR = _samp.R.slice().reverse(); } // REVERSED copy (the LEFT spool), made once per grab
     const buf = ctx.createBuffer(2, _samp.L.length, _samp.rate); buf.copyToChannel(rev ? _samp.rL : _samp.L, 0); buf.copyToChannel(rev ? _samp.rR : _samp.R, 1);
     const src = ctx.createBufferSource(); src.buffer = buf; const g = ctx.createGain(); const t = ctx.currentTime;
-    const lv = (_samp.lvl || 1) * 0.5623; /* −5dB on playback (was −8dB, then +3dB), per direct request */ g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lv, t + 0.005); const end = t + buf.duration; g.gain.setValueAtTime(lv, Math.max(t + 0.006, end - 0.008)); g.gain.linearRampToValueAtTime(0, end); // (5ms / 8ms fades — no clicks)
+    const lv = (_samp.lvl || 1) * 0.7079; /* −3dB on playback, per direct request (was −5dB; −8dB before that) — the same level FORWARDS (right spool) and REVERSED (left spool) */ g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lv, t + 0.005); const end = t + buf.duration; g.gain.setValueAtTime(lv, Math.max(t + 0.006, end - 0.008)); g.gain.linearRampToValueAtTime(0, end); // (5ms / 8ms fades — no clicks)
     // ITS OWN OUTPUT LANE, per direct request — SWEEP must not touch it. The music's chain (fade → FILTER → 8-bit crush → kick duck →
     // limiter → safety limiter) is where SWEEP does all its work, and even the limiters reacting to SWEEP's loud noise would pump the
     // sample down. So the sample gets its own limiter and rejoins only at the STOP gate (STOP still silences it; BOOST still applies).
