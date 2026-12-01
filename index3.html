@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-01 05:29:16 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-01 05:43:37 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3173,7 +3173,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-01 05:29:16 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-01 05:43:37 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -9143,13 +9143,22 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   // instead — the ORBIT's diameter / oval, or JUMP's bounding box — and the mode carries on once they lift. If the second finger lands
   // late (after the single tap already switched to HOLD), the gesture is rescued: back to ORBIT / JUMP and on with the pinch.
   let gestMode = null;
+  // DOUBLE-TAP, done properly: only two quick, clean ONE-finger taps in about the same spot count — a pinch's first finger (or a tap
+  // followed straight away by a pinch) used to count as the second tap, which reset the graph to the centre in HOLD, so re-pinching
+  // JUMP's box (or the orbit) quickly kept knocking it out of JUMP / ORBIT.
+  let tapTrack = null, lastTap = null;
+  const isDoubleTap = t => { const L = lastTap; if (!L) return false; const ok = performance.now() - L.t < 320 && Math.hypot(t.clientX - L.x, t.clientY - L.y) < 45; if (ok) lastTap = null; return ok; };
+  window.addEventListener('touchend', e => { if (e.touches && e.touches.length) return; const k = tapTrack; tapTrack = null; if (!k) return;
+    lastTap = (!k.multi && !k.moved && performance.now() - k.t < 280) ? { t: performance.now(), x: k.x, y: k.y } : null; }, true);
+  window.addEventListener('touchmove', e => { const k = tapTrack, t = e.touches && e.touches[0]; if (k && t && Math.hypot(t.clientX - k.x, t.clientY - k.y) > 14) k.moved = true; }, { capture: true, passive: true });
   const tapPendFire = () => { clearTimeout(jumpPendT); jumpPendT = 0; const p = jumpPend; jumpPend = null; if (!p || boxGrab || orbitGrab) return; if (cursorFreeze(p.x, p.y)) return; try { setPadMode('hold'); } catch (e) {} start(p.x, p.y); };
   const rescue = () => { if (!gestMode) return; let md = null; try { md = padMode(); } catch (e) {} if (md === gestMode) return;
     clearTimeout(jumpPendT); jumpPend = null;
     if (held) { held = false; if (raf) { cancelAnimationFrame(raf); raf = 0; } pend = null; const m = marks(); if (m) m.classList.remove('sp-held', 'sp-xm', 'sp-xp', 'sp-ym', 'sp-yp'); }
     try { setPadMode(gestMode); } catch (e) {} };
   window.addEventListener('touchstart', e => { if (!inPad(e)) return; e.stopPropagation(); if (e.cancelable) e.preventDefault();
-    if (e.touches.length === 1 && isDouble()) { clearTimeout(jumpPendT); jumpPend = null; boxGrab = false; orbitGrab = false; gestMode = null; try { setPadMode('hold'); } catch (er) {} padReset(); return; } // DOUBLE-TAP, in ANY mode: cursor back to the centre and the mode back to HOLD (the default, locked), per direct request
+    if (e.touches.length === 1) { const t0 = e.touches[0]; tapTrack = { t: performance.now(), x: t0.clientX, y: t0.clientY, multi: false, moved: false }; } else if (tapTrack) tapTrack.multi = true;
+    if (e.touches.length === 1 && isDoubleTap(e.touches[0])) { clearTimeout(jumpPendT); jumpPend = null; boxGrab = false; orbitGrab = false; gestMode = null; try { setPadMode('hold'); } catch (er) {} padReset(); return; } // DOUBLE-TAP, in ANY mode: cursor back to the centre and the mode back to HOLD (the default, locked), per direct request
     if (e.touches.length === 1) gestMode = jumpOn ? 'jump' : (orbiting() ? 'orbit' : null);
     else rescue();
     if (jumpOn) { if (e.touches.length >= 2) { boxGrab = true; clearTimeout(jumpPendT); jumpPend = null; boxPinch(e.touches[0], e.touches[1]); return; } // JUMP: two fingers = the BOUNDING BOX
@@ -23168,7 +23177,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     try { if (_sampSrc) { const o = _sampSrc; o.g.gain.setTargetAtTime(0, ctx.currentTime, 0.004); o.src.stop(ctx.currentTime + 0.03); } } catch (e) {}
     const buf = ctx.createBuffer(2, _samp.L.length, _samp.rate); buf.copyToChannel(_samp.L, 0); buf.copyToChannel(_samp.R, 1);
     const src = ctx.createBufferSource(); src.buffer = buf; const g = ctx.createGain(); const t = ctx.currentTime;
-    const lv = (_samp.lvl || 1) * 0.3981; /* −8dB on playback, per direct request */ g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lv, t + 0.005); const end = t + buf.duration; g.gain.setValueAtTime(lv, Math.max(t + 0.006, end - 0.008)); g.gain.linearRampToValueAtTime(0, end); // (5ms / 8ms fades — no clicks)
+    const lv = (_samp.lvl || 1) * 0.5623; /* −5dB on playback (was −8dB, then +3dB), per direct request */ g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lv, t + 0.005); const end = t + buf.duration; g.gain.setValueAtTime(lv, Math.max(t + 0.006, end - 0.008)); g.gain.linearRampToValueAtTime(0, end); // (5ms / 8ms fades — no clicks)
     // ITS OWN OUTPUT LANE, per direct request — SWEEP must not touch it. The music's chain (fade → FILTER → 8-bit crush → kick duck →
     // limiter → safety limiter) is where SWEEP does all its work, and even the limiters reacting to SWEEP's loud noise would pump the
     // sample down. So the sample gets its own limiter and rejoins only at the STOP gate (STOP still silences it; BOOST still applies).
