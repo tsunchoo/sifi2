@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-01 05:54:42 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-01 06:00:06 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3173,7 +3173,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-01 05:54:42 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-01 06:00:06 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -23188,9 +23188,14 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     if (!dest) dest = (window.masterLimiter && window.masterLimiter.context === ctx) ? window.masterLimiter : (window._postLimiterGain || ctx.destination);
     src.connect(g); g.connect(dest); src.start(t); const me = { src, g }; _sampSrc = me;
     // …and the MAIN MIX DUCKS as it lands, per direct request: dips (−10dB over 10ms) and swells back over a QUARTER NOTE at the
-    // tempo. (The sample joins after this point, so it isn't ducked itself. Not while SWEEP has the mix.)
-    try { const fg = window._normalTrackFadeGain; if (fg && fg.context === ctx && !window._sweepGestureActive) { let q = 0.5; try { q = stepDuration() * 4; } catch (e) {} const p = fg.gain;
-      p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(0.3162, t + 0.01); p.linearRampToValueAtTime(1, t + 0.01 + q); } } catch (e) {}
+    // tempo. (The sample joins after this point, so it isn't ducked itself. SWEEP is ducked too, and the music even while SWEEP is held.)
+    { let q = 0.5; try { q = stepDuration() * 4; } catch (e) {}
+      const duck = p => { p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(0.3162, t + 0.01); p.linearRampToValueAtTime(1, t + 0.01 + q); };
+      const sd = window._sampDuck;
+      if (sd && sd.context === ctx) { try { duck(sd.gain); } catch (e) {} } // ONE duck point for the music AND SWEEP (even while SWEEP is held), per direct request
+      else { // (older engine without it: the music's fade when SWEEP isn't holding it, plus SWEEP's own duck)
+        try { const fg = window._normalTrackFadeGain; if (fg && fg.context === ctx && !window._sweepGestureActive) duck(fg.gain); } catch (e) {}
+        try { const dk = window._sweepDuck; if (dk && dk.context === ctx) duck(dk.gain); } catch (e) {} } }
     src.onended = () => { try { g.disconnect(); } catch (e) {} if (_sampSrc === me) _sampSrc = null; };
     window._sampKill = () => { const o = _sampSrc; if (!o || !ctx) return; _sampSrc = null; try { const tt = ctx.currentTime; o.g.gain.cancelScheduledValues(tt); o.g.gain.setValueAtTime(o.g.gain.value, tt); o.g.gain.linearRampToValueAtTime(0, tt + 0.012); o.src.stop(tt + 0.03); } catch (e) {} };
     // TRIGGERED: the spool flashes WHITE (like the graph cursor) and fades back to its loaded colour over a QUARTER NOTE, per direct request
@@ -26638,7 +26643,7 @@ window.masterLimiter = ctx.createDynamicsCompressor(); const masterLimiter = win
     window._drumMasterRevSend = ctx.createGain(); window._drumMasterRevSend.gain.value = 1; window._drumMasterRevSend.connect(window._reverbSendBus); // drum tracks' whole-signal reverb (REVERB ON BEAT), bypassing OVERALL
     window._reverbSendBus.connect(window._reverbConv); window._reverbSendBus._sifiConvOn = true; window._reverbConv.connect(window._reverbOutGain); window._reverbOutGain.connect(window._normalTrackFadeGain);
     window._djLP = ctx.createBiquadFilter(); window._djLP.type = 'lowpass'; window._djLP.frequency.value = 20000; window._djLP.Q.value = 0.9; window._djHP = ctx.createBiquadFilter(); window._djHP.type = 'highpass'; window._djHP.frequency.value = 20; window._djHP.Q.value = 0.9; // the AXIS MENU's FILTER (open = no effect)
-    masterGain.connect(window._normalTrackFadeGain); window._normalTrackFadeGain.connect(window._djLP); window._djLP.connect(window._djHP); window._djHP.connect(makeupGain); makeupGain.connect(window._duckGain); window._duckGain.connect(masterLimiter); masterLimiter.connect(window._safetyLimiter); window._stopGate = ctx.createGain(); window._stopGate.gain.value = 1; window._safetyLimiter.connect(window._stopGate); window._stopGate.connect(window._postLimiterGain); /* STOP GATE (see _stopSilenceAll) */ _connectEightBitOutput(ctx); try { if (_turboOn) setTimeout(() => { try { _applyTurboState(); } catch (e) {} }, 0); } catch (e) {} /* BOOST on from the start (default ON) */
+    masterGain.connect(window._normalTrackFadeGain); window._normalTrackFadeGain.connect(window._djLP); window._djLP.connect(window._djHP); window._djHP.connect(makeupGain); window._sampDuck = ctx.createGain(); window._sampDuck.gain.value = 1; makeupGain.connect(window._sampDuck); window._sampDuck.connect(window._duckGain); /* SAMPLE DUCK: the right spool's sample dips everything here — music AND SWEEP (both pass through makeup) — whatever SWEEP is doing to the music's own fade, per direct request */ window._duckGain.connect(masterLimiter); masterLimiter.connect(window._safetyLimiter); window._stopGate = ctx.createGain(); window._stopGate.gain.value = 1; window._safetyLimiter.connect(window._stopGate); window._stopGate.connect(window._postLimiterGain); /* STOP GATE (see _stopSilenceAll) */ _connectEightBitOutput(ctx); try { if (_turboOn) setTimeout(() => { try { _applyTurboState(); } catch (e) {} }, 0); } catch (e) {} /* BOOST on from the start (default ON) */
     // REVERB MIX OVERALL send — a second, parallel reverb send tapping
     // every track's own fully-processed output (post FX/BLAST/pan, same
     // point that feeds masterGain), independent of and in addition to
@@ -26929,7 +26934,11 @@ async function hardResetAudioEngine() {
     // DRUMS and reverb) without touching SWEEP itself — sweepMaster stands in for the master volume it used to get from
     // masterGain. Everything after that (makeup, kick duck, limiter, output) is shared exactly as before.
     const sweepMaster = ctx.createGain(); sweepMaster.gain.value = masterVol * MASTER_OUTPUT_BOOST;
-    noise.connect(bp); bp.connect(baseGain); baseGain.connect(sweepMaster); sweepMaster.connect(window._makeupGain || masterGain);
+    noise.connect(bp); bp.connect(baseGain); baseGain.connect(sweepMaster);
+    // SWEEP's own DUCK point, per direct request: the right spool's sample ducks SWEEP too (it's past the music's fade, so the sample's
+    // usual duck never reached it). One persistent gain per audio engine, sitting at 1 unless a sample has just landed.
+    { let dk = window._sweepDuck; const out = window._makeupGain || masterGain; if (!dk || dk.context !== ctx) { try { dk = ctx.createGain(); dk.gain.value = 1; window._sweepDuck = dk; } catch (e) { dk = null; } } if (dk && dk._out !== out) { try { dk.disconnect(); } catch (e) {} try { dk.connect(out); dk._out = out; } catch (e) { dk = null; } } /* (re-pointed if the output chain was rebuilt) */
+      sweepMaster.connect(dk || window._makeupGain || masterGain); }
     noise.start(t);
     sweepNodes = { noise, bp, gain: baseGain, sweepMaster };
     window._swDepthX = 0; window._swDepthY = 0;
