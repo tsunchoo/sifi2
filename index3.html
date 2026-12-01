@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-01 06:00:06 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-01 06:08:33 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3173,7 +3173,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-01 06:00:06 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-01 06:08:33 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -11911,7 +11911,7 @@ const BIT_TRILL_FAST_FIRST = true;
 function playBitTrill(freq, durSec, isAccent, time, tr, _bass) {
   if (!ctx || !freq) return;
   const dest = getSynthConnectNode(tr);
-  const dur = Math.max(0.03, durSec), rel = 0.025, vel = (isAccent ? 0.075 : 0.06) * 1.122 * (_bass ? 1.12 : 1); // (+1dB, per direct request) (BIT BASS: +1dB more for the low end)
+  const dur = Math.max(0.03, durSec), rel = 0.025, vel = (isAccent ? 0.075 : 0.06) * 1.122 * (_bass ? 1.12 * 0.8913 : 0.7943); // (+1dB, per direct request) (BIT BASS: +1dB more for the low end) — then BIT TRILL −2dB and BIT BASS −1dB, per direct request
   const osc = ctx.createOscillator(); osc.type = 'square';
   // the segment lengths (each used twice: low, then high)
   const segs = []; { let L = 0.002, tot = 0; while (tot < dur) { segs.push(L); tot += L * 2; L *= 2; } if (!BIT_TRILL_FAST_FIRST) segs.reverse(); }
@@ -23168,9 +23168,13 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     const r = _sampRec; if (!r) return; _sampRec = null; wrap.classList.remove('sampling');
     try { r.taps.forEach(t => { try { t.disconnect(r.sum); } catch (e) {} }); r.sum.disconnect(); r.sp.disconnect(); r.sink.disconnect(); r.sp.onaudioprocess = null; } catch (e) {}
     const total = r.L.reduce((a, c) => a + c.length, 0); if (total < r.rate * 0.05) { try { _showNotice('TOO SHORT — HOLD THE SPOOL'); } catch (e) {} return; }
-    const join = parts => { const o = new Float32Array(total); let i = 0; parts.forEach(c => { o.set(c, i); i += c.length; }); return o; };
+    // ROUNDED BACK TO WHOLE QUARTER NOTES, per direct request: the grab is trimmed down to the nearest whole number of quarter notes at the
+    // tempo (never less than one — a grab shorter than a quarter is padded with silence up to it), so it plays back in time
+    let qn = Math.round(r.rate * 0.5); try { qn = Math.max(1, Math.round(stepDuration() * 4 * r.rate)); } catch (e) {}
+    const len = Math.max(1, Math.floor(total / qn)) * qn;
+    const join = parts => { const o = new Float32Array(len); let i = 0; for (const c of parts) { if (i >= len) break; const k = Math.min(c.length, len - i); o.set(k === c.length ? c : c.subarray(0, k), i); i += k; } return o; };
     _samp = { L: join(r.L), R: join(r.R), rate: r.rate, lvl: r.lvl || 1 }; wrap.classList.add('sample-loaded'); // (the spool takes the ACTIVE glyph colour while a sample is loaded)
-    try { _showNotice('SAMPLE ' + (total / r.rate).toFixed(1) + 's — TAP THE SPOOL TO PLAY'); } catch (e) {}
+    try { const nq = len / qn; _showNotice('SAMPLE ' + nq + (nq === 1 ? ' BEAT' : ' BEATS') + ' — TAP THE SPOOL TO PLAY'); } catch (e) {}
   }
   function _sampPlay() {
     if (!_samp) { try { _showNotice('HOLD THE SPOOL TO SAMPLE'); } catch (e) {} return; }
