@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-01 06:08:33 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-01 06:11:47 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -463,9 +463,11 @@ html body.battery-saver-mode #randBtn.new-pattern .glyph { animation: none !impo
 html body #tapeReels #rightReelWrap.sampling { scale: 1.2; } /* SAMPLER: grabbing (held) — and scaled up while held, per direct request */
 /* SAMPLER LOADED, per direct request: the right spool in the top row's ACTIVE glyph colour (the colour PLAY's stop square / lit glyphs take) */
 .reel-tint { position: absolute; inset: 0; pointer-events: none; -webkit-mask: url('tape_spool.png') center / contain no-repeat; mask: url('tape_spool.png') center / contain no-repeat; background: var(--play-hl, var(--top-row-pressed-text-color, #fff)); opacity: 0; transition: opacity 0.2s ease; }
-#rightReelWrap.sample-loaded .reel-tint { opacity: 1; }
+#rightReelWrap.sample-loaded .reel-tint, #leftReelWrap.sample-loaded .reel-tint { opacity: 1; } /* (the LEFT spool too — it plays the sample in REVERSE, per direct request) */
+#leftReelWrap.spinning .reel-tint { animation: reel-wobble 1.4s ease-in-out infinite; } #leftReelWrap.spinning-reverse .reel-tint { animation: reel-wobble-fast 0.6s ease-in-out infinite; }
+#leftReelWrap { position: relative; }
 #rightReelWrap.spinning .reel-tint { animation: reel-wobble-inverted 1.4s ease-in-out infinite; } #rightReelWrap.spinning-reverse .reel-tint { animation: reel-wobble-fast-inverted 0.6s ease-in-out infinite; }
-html body.night-invert #tapeReels #rightReelWrap .reel-tint { filter: invert(1); } /* (NIGHT inverts the spools — this keeps the colour true) */
+html body.night-invert #tapeReels #rightReelWrap .reel-tint, html body.night-invert #tapeReels #leftReelWrap .reel-tint { filter: invert(1); } /* (NIGHT inverts the spools — this keeps the colour true) */
 #leftReelWrap.spinning-reverse .reel { animation: reel-wobble-fast 0.6s ease-in-out infinite; }
 #rightReelWrap.spinning-reverse .reel { animation: reel-wobble-fast-inverted 0.6s ease-in-out infinite; }
 .reel-wrap.spinning-reverse { animation: spin-reverse 1s linear infinite; transform-origin: center; }
@@ -3173,7 +3175,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-01 06:08:33 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-01 06:11:47 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -3242,7 +3244,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
   <div id="beatCount" class="beat-count-hidden" onclick="_cycleBeatCountMode()" style="position:absolute;left:6px;top:0;font-family:'DM Sans',sans-serif;font-size:2.016rem;font-weight:700;line-height:1;color:var(--header-text-color,#111);font-variant-numeric:tabular-nums;width:1.2em;text-align:center;padding:4px 0 4px 0;cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;z-index:3;">-</div>
   <div id="tapeReels" class="tape-reels">
     <div class="reel-wrap" id="leftReelWrap" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;">
-      <img class="reel" id="reel1" src="tape_spool.png" alt="" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;pointer-events:none;">
+      <img class="reel" id="reel1" src="tape_spool.png" alt="" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;pointer-events:none;"><span id="reel1Tint" class="reel-tint" aria-hidden="true"></span>
     </div>
     <div id="tapeWindow" class="tape-window"><span id="tapeWindowGlow" class="tw-glow" aria-hidden="true"></span><div class="tw-clip"><img id="tapeWindowImg" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKMAAABjCAYAAAD3hLA0AAAURElEQVR42u1dyY8c13n/fe9VVe+zcIaLqH2xFpMQcshmwEDGAA3EhwBGcjWCAD7wkAQ5+A9QEh98jHNyeAtsI7EBIUAQJ5ANw2YgwqYtSyFpWQtFkeI2+9I93dNL1Xvfl8N7Vd3DReZYtlxdrgcQM+QMu7+H+vW3/L6N6o2WYMrP8aNHcXTxCD7zmc/g5HPPodpswhoLANCBhjUWJokh1iIM9L7/m/jfA4B40EV3bw9xkiAKQ9SrVYRhhMRaGE7AsYFhBhuDYX8AAKjWa5hpNqHDCADAbO8rZ5IkMMZkfw+CAEopxHGMOI5hrfsZW/ca1jCMSZAkBkHo5H7rvfdw/v8uIbEGoQ4QhiGu37qFIpygCJdo7+5CVav43Of/DJ899dkegM8BOPcrvlwTwO91u51nWq3ZKwBuAXi+2+38HVv7aVKqSUQ9AOdardl/9u/T+w0/o08D+OG777yNL37xi1hfWcHc/DyGcYy9gaAopxBgHI1G2Fi5iW996xvotLevzM4dOvcRXi4F2uRrfNBqzb7yW7qeAbDa7XZw+q//Bq++eg5kRhiNhhjF9kM18bQdVYhLCMEkCd59+wqGw9EzKNjpdTtf+epX/wn/9R8vYzTso96YxWiUgNmCi6MYiwFGEYY1hNWVNaysrjW9qS3KqXa7vT/93ne/h431DdSqDVgRgBSIFEBSgjFvJ4wIG5truPDGBQBYKhAYT/3r179evXTpEgIdoloPICwAAUwCltJM50szKkIAjZ2tNv73hz9Er9s5XZQHtLa68qX/fPllrK2uIqwoMAuEGGwZbCwCoRKMubqEUqBAI06GuHrtfezt9YuiGZd+8P0fLF157woAoFatQYTBArBw0VzjgphpYec/Abi9vIKtra1C+IxbmxsvffOb38DOziaqgQYLOxPtj1YKTKoEY56OBYFFUK81sbG2irfeehsFCGKWLl36+dJPf/YaRgmjUqmA2WtDSQAADIEpqZ0cKkcQwjBEZ7eLc6++OvVBzM721ktf+9q/YGNjHUEI6Eq073ExLFAgWqdgYHS+ozEJ3rt8GVubG9McxCzdun176fWfngeSGFGlsu+HRARFGgwLojKAyZnL6MxXFAaohiHW19ewubk5tZqx2+186ZXv/A9u3rgFXYnch8zyHYC0gJhSM+b2aEIYBtje2sLy8sq0kt/V7e2dU9/57+8gHu0hUqHXfgxhC8UCEQELg1lBpCS983UJIihSsIaRWEGn3cHlt9+dVr/x1Gs/e636xoXXEYUVUKDBPoIm5UzyJK3DJRjzd1gYLAIdBhgMR/jJaz9Bb3f6yO+tzfXTL3/729hY34CqBiCtJtwRgSVAeTpHaQWtSmonh9pRQcR9HfT7WL29gr3+1JHf1Q+uXz/1izffRBRVEIYViKduiBRI6X0BixQo+wIUpIRsn9uoFfqjPlaWl7GzszNtPuOpH//ofPXK+1dRq1cAYUd0e7I79Q+VUmDLIJJCAbI41I73o7RSiMIqtjs7uHH95lTdYWX59ulXvvdd7OxsIwpDWGuRuoQiYzAyM0RU0fRIsXhGEYZlRiUIYQZ93LhxE1MUUVevXr166r23fjH2gy15MCoQBSAiiAhs8dLSBaR2vJNPirC7t4d33nl7miLqU+fP/7h689YtRFEFbAESBlgBrEBQAGtYa0CiACaIUJHKGYsBxkl6g0WglMZwEOPm9RvoTklEvba6cvrcuXPY3tlBtVYBi4BIAyAANPYXqQISgYKrqy0zMLn0GQUizlQrRUjYYn1zDb1ebxo0Y/XatWunrly+DAC+KEIgRCDCOIBRhEAHUATAUzol6Z1XMEJcjjrQYGa0N3ewvdOeBp/x1Pnz56sfXL/mXQ3KgjIRuasgwmlMZMFMCcY8XcKbKiICSGU1f91BH+tra7mXf3tr8/T5H/8IGxtbaNVasMaCAK/pnQ9MiqDEmeuUzSEiQJVmOpc+o4jvDQFDKYX+Xg/vX7mae/k3NjaWrl+/DgAIo3Cfts++SqopObsvEUGXxbX5O6kj78y1+35np51G1Hk21c3Ll99rXv/gxl1gHDMEDOszMez5RmaGYQsrpZnOHxhBGSA1ubytNRZra+t5p3eW3njjdWzu7CDQ4T0/ZKQUtNLZh80Kg1NHkssAJnfBy+SxAoRBCGMtenudXHcLdjrt0xcvvol+t4tqpZr5wERqnHXxJtrRPYRIB1AoVl66MGAkIoAZ8LybAFCaEChCv9PFYDjMrWbc3tpaunHrBoxNUK1VYX10rIigfcWOZZuZZ1fLKFBKOUCWAUweb6IctSPOY9RKwxiD7U4b7RwXTHzwwfXmxsoKAFepLuzAZqzN6hi10hljMEnpMKRQGrI4ZlrY+VdEgCYwgNgk6Ha6aO+0cxu8XLx4Ae3dsXxMTnZXDOGzLqmG9LwjMzt+kaXkGfPL8bgHQzzWFoPREJ12J7fBy09ffw27uzsIowCifPUR8zjNl3KNpPbROFrr0mfM45msduYJn0sFAZIkwcbGZi7lXl9bPb1y8zYG/RGiMByPtyNAyPVFizDYWogItFLOV1TKdQj670sw5kkhioABwGuOtEckUAHiOMby8nI+g5ft7aXObhuBDlGpVGATAQkgRL6w1uWjRRHYl8dNuiZFKpIoHLUjkDuoHkESx7id07rG9fWN5t5uF6QFYRR5+oZB7EbeKaJxRRKl/dI0QWFx6TPm1Uyn/dOE8UNM4gTrGxtA/ojv5s2bt9DudjwZoJFNL/EBmSJ4QI5dj/QrERWOayyGZvT+E3lfKn1GYRiClMJebw+7u+28Ed9Lb166iOFwCK3IDcCfTO2RApR2JttfyFgLtmPO0SOzBGOuwJgGLYEHo/gARrmU4CgeQZhzpRl3trdOv3P5HfT39kBKgdNKMRlrRoiAREBKZR+4lHMUkZJnzLPfyIYz/4rTqQtmhEE8QJwkufIZ+4P+0ubmJgb92AFMTcBKuVI467Mt7sPm/WFybatpBkbpMprO1yXucOzTJvc0uk6GAyRxkiuZ4zhpDvsDGJt4bc6u52Ws7kGTJWQgMKVVO+73GLJvXmMJxrxQO3dQHSIAkStq2esN0e12cyVzu93G3l4PgQ4RhBPt6/ewumlXIOBGRjNc5kVN9MaUYMzJoTuI37TxXfsHOxgO0B8M8kXrrK2j52mdIIjAFhByplrBmWkWcZFzSnJnD40KxzEWymec1B6KFAgCCIEFSEyM0XCYK3lXllfRH44QKQ2lCIYNSBiTis65H9hH69BElffk1yKcQow3kQ8hfols6qPlSeTmyq2bYGtg4dJ9RAJWPppmV3mUAjEDYMqnAlAM3z1IhRlgWwwwimA0Gt31741KFQRXUDBK4jyJvHT91k1Yy9BwtI7TcJ7fIcr2u/AddCKL+/BNjj1BQbRj8Qa27PMlCUaAJI7R6/ZyI9fubvt0u72NeDj2Y5l93zewH4RKQRFgWGAtOysgtL9Zq/QZp+fYOMZwr58feaxd6u72ECejTOuR/wPxtYxZbpBhMS4nS9GqlSpcsURQZBCKQtZjvNvZzY1cbG3TeLeC/P5r5d0JaGDkd2DzHROextPvXJXSOGgrzfRUnJTC6+/tPfD/6bS3f8OakRH72kUtcIMHPKDkACPGiqYZCw1GsQlCOpjy77S3v9Db2/vKR3nfTnv7969du/rlXvfeFebGGCTDAawxYB+ZWDYHAiKAcbtqaaanAY0EZgMbj2Dsg62p0Fq/M9OaufIRI6f27MzM+83W7D1/PBqNMBg4HzagIIum08gfeMCtVywQVRwzXWwwTmqj5MF4xmZr9mcf9b1mZ+euALgvoOM4xmC0n2oiCgCRrCPwwexaWc84NWeygcmYB9OM9zOtv86TmAT2DnlEUnqHD3S/sgdmWsDoywKd//hgpu/XQdv9MkBbyxMm2cuYVnP/TpBtv6Nm2vpMRnjH/r37ndbM7Ed3VX8JoJkZMuEXKvgiCSUA9AP7jBnhXWZgpuTT5vuLgzDMjUyj4RBx7HnGtDiW3KRaEXtA4JcZmOnQihMKY9D7+NKBv0y7xnGCUWz3+bUshN/1U2wwWj+rJqpgZvFQbuSKohCVSHs3gvc9CDnA8M+yb3qKDikF4wOX2frH2wKz22nfP7BSClFU8YEV72sdOAi1k80WKsE4DWAkWDdrApWo8vG+94eAJIii8e9pBfITIw7akK9KzTg9R4jvaknIg9941xxuIrfthQB1ACLbTg6IKsGYc5/Rp8l0FKHRzE+nahCGiCoV6CBIQ+LMVzxIbEyKUKShEoWndqx1V6w2armRqVarolFvZLSTCIPZL608SDYQBE3FGY1XaNJb8zgFE1Wr+ZEr0Bm/yOxVArv9LiSCUOlMUwiRX+/LWVAGRYAVJGKBA/KSpWb8LZ8wilCr1fMTWHmTbKwFGwvtW09pcoYOAAZgrAGTZL6vZQtj7YFy2CUY83JBrVCpVtBs5QeMlShCFFZgjUFiLUCSVW1PMjvppDHxvS/pZLWgoI+tEGaaiDL/yzW4w6+uYLBlaK0RBvlJB4Zh2Gs2m02KAqf+hMDMboYOXOcfKcqGzaerOBTc75Ait/q3QCa6MJqRrfWzafzfvY9lresjUUGIZitP0XRwtjXTRBhWxrsBSfmtV878GmPGfiIpPyzUfcDcz4pV5V0YMNLEulvJJi4or4Ui1OuNXGnGVmv2TLVaRaD0xFJKpw1TIjvdiKWVdqD0i4ms34JAgSrBmF/1ODnuwz1UYbcloFqJoLXq5Ujasw8dOw6lQ9gkgZVxPwsplXGHqSZMvwJAoAOEBdx0UBzNODGt1k3nckfgNgTUa3WEUXQ2RyL3Fo8sohqGwISvmwYy7lLuzyQ4WQQEAZMp1CzvYvmMUFnRAE2kJIQZOgrQmp3FzMzcmTzJ/PAjj0JXNGAtlF+/5qq/98sPP86ExQ20knTgU/GwWDyOgBQ5P4wElhmBUpibnQWAPGlGHH/oOFrNeQBAbCabs2QCgOMgRVFqAQTMxep9KRwYDQT76lMn5tHMz80BQJ58RiwuLmAmjfB5UnDKTPJkVU62oCjbxFFG07k9euLB0YT/WI0iPPzoo7mTt9Fs9lqtltuLzXZ/OdjEt1mmJQUhu9HJlksw5pve8UvBU2KY2SKqVvH444/nTt5Ws3n20OIhBDoEJwPnXsBmNE5KdNNEuRmLG6NMqpgtCsUYMJ9203luzk3xcpqj3mji8OHF3Ml8aGHxzOOPPYFaowIjan/Q4j9cjle0sH6LKrN1I1AEJRhzG0373K3COB3oFoRrNJp1zDmfMW/n7AvPvYBms5GZY1JjKieleNLhToF26zlSyocfcFxLCcaP+xLaLwf3Jo10kMUF9XoDMzMzvRyK3XviycexML8A0oLEJlnYTCAYY7NKbvHbHFwg40bjpRmaEoy5O67nOHX8td+5FwUBDs3NoVavnc2j1A8/9ggajSaS2ICtgVaBy09bA3jCPtWO2TJ0sQAIlm0JxlxCUQCC9ZPXFYQFJu4jIIVGawbz8wtn8ij34uJib+7IIYRRgMRHzdoHLyBkeeh0v7R7YBrEAlUuP5+Gy6RBjIZWQLNRB3JGeKenXq+fPXb0KOr1Ojgx2bZU0vvXauwruPUA5bJqJ78+Y7YDRrmSLBGLWqOBE588AeSM8E7PzMzcmZMnX0S93kASu4DELT53RbXqPn3RqdkuwZjD48r11TgDQ4SYLZqNBp59/rk8i3725Cc/iSML96ae7qX90hw8lxmYfB7LnGVgtCLowE2Wr9VrOHb0SJ5F7z37iWd7xx95FNVqCGMYQUD31YCT9ZoKBE4MODElGPN0tHKZCg0HxFCHUJKg2mhiZnY217IvHj589rGnHkO93sAoGe7LuAQ62GemGeJz1L7UrJxcOwWaUgwQKByan8ehhUO9PMs6P79w5sUTL6I1MwMT+1YD3w3oCmsdzzgeEOUH0qc5a1VOlMjfRYjc+lu2MMYgqlTw0PFjqFWrZ3Mu+tnnX3gec61ZGJu4PmqhLC2YakFNCprUvvW+3rEswZgvIPoCAmEopWFNgjCs4OlnnkWzNXsm5+L3nnziKRx/5FEEOoQQZ7WKkzu074yqmblQQCwMGN3gCOs77CyGQ4NapY4TJ04MAXw/7/LPH5rvHT5yDLV6hNEodiS3UuO1vjRhml3Jd/YpLAfM59VMC0OJy8A0Gg2cPHni+wCGeZe92Wy+8oef+gPMzM5iOBiAYVylN+QuTaiUckPoFQFcLL6xGGbaR9OkNKAJSRJj8chhnDz54plpkL/Vmv3bv/j8n68+8ugjDnjWAMq6Xdm0/54pl6oUfAtCOWsnX9SOTnuLBTaxMDbBQw8/DABvTskVVp986ul/eOrJZwAASRJDpbSOOPPsNKICkQCkIUIgpaGCoARjns5kX7FhRlSpIQoqAPDEFF2jXatV0ai6CbuBVtBBCKUZRAKGBfsiYkkreIBCFUwU4mPF1kBr37DECVqNOqIowNbWxhMLC4cP9Fo7O1sO4ADm5hewvraKOI4R+dHHvV43m8ft/L0G5uYX7kaWfx2tgwfaLXPt6vt/8uV//DIWjx3F8vKy/5AJgjCASAJrDUgpMBHEABCGjAmeEox5OcZaaK0ABcT9ARYfOoznXngOCwuH2weObO8A1pGjx34lme4F0A9/37mLTz79BD7x5NO4fXMFxjIAvme07IhwZFqSChJRU73RmnqyKtQKYahAOsTWxgb+6I8/hYuXfo7dTnt+ZnYuA+TubjuLvN10BoLAbSVNZ2oDrj4yJZsF4uol76OCZmbm7vnv6XtNvp8iwv02rfrz93/1l1946dv/9u/oDfdQiSJXFMEMFtdaIQhBJBAZV4AHBfEbC3GLeqOOKKpALKNSraPVauHChQuYBOKHAec3cX7F9/rq40899dLMoVl0b/ZRqdaglAIbhmHj+1501l5hRdwEtoKc/wf9KVWY8tyREQAAAABJRU5ErkJggg==" alt="" style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:100%;height:100%;display:block;"></div></div>
     <div class="reel-wrap" id="rightReelWrap" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;">
@@ -23173,14 +23175,15 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     let qn = Math.round(r.rate * 0.5); try { qn = Math.max(1, Math.round(stepDuration() * 4 * r.rate)); } catch (e) {}
     const len = Math.max(1, Math.floor(total / qn)) * qn;
     const join = parts => { const o = new Float32Array(len); let i = 0; for (const c of parts) { if (i >= len) break; const k = Math.min(c.length, len - i); o.set(k === c.length ? c : c.subarray(0, k), i); i += k; } return o; };
-    _samp = { L: join(r.L), R: join(r.R), rate: r.rate, lvl: r.lvl || 1 }; wrap.classList.add('sample-loaded'); // (the spool takes the ACTIVE glyph colour while a sample is loaded)
+    _samp = { L: join(r.L), R: join(r.R), rate: r.rate, lvl: r.lvl || 1 }; wrap.classList.add('sample-loaded'); { const lw = document.getElementById('leftReelWrap'); if (lw) lw.classList.add('sample-loaded'); } // (the spool takes the ACTIVE glyph colour while a sample is loaded)
     try { const nq = len / qn; _showNotice('SAMPLE ' + nq + (nq === 1 ? ' BEAT' : ' BEATS') + ' — TAP THE SPOOL TO PLAY'); } catch (e) {}
   }
-  function _sampPlay() {
-    if (!_samp) { try { _showNotice('HOLD THE SPOOL TO SAMPLE'); } catch (e) {} return; }
+  function _sampPlay(rev) {
+    if (!_samp) { try { _showNotice('HOLD THE RIGHT SPOOL TO SAMPLE'); } catch (e) {} return; }
     if (!ctx || ctx instanceof OfflineAudioContext) return; try { if (ctx.state !== 'running') ctx.resume(); } catch (e) {}
     try { if (_sampSrc) { const o = _sampSrc; o.g.gain.setTargetAtTime(0, ctx.currentTime, 0.004); o.src.stop(ctx.currentTime + 0.03); } } catch (e) {}
-    const buf = ctx.createBuffer(2, _samp.L.length, _samp.rate); buf.copyToChannel(_samp.L, 0); buf.copyToChannel(_samp.R, 1);
+    if (rev && !_samp.rL) { _samp.rL = _samp.L.slice().reverse(); _samp.rR = _samp.R.slice().reverse(); } // REVERSED copy (the LEFT spool), made once per grab
+    const buf = ctx.createBuffer(2, _samp.L.length, _samp.rate); buf.copyToChannel(rev ? _samp.rL : _samp.L, 0); buf.copyToChannel(rev ? _samp.rR : _samp.R, 1);
     const src = ctx.createBufferSource(); src.buffer = buf; const g = ctx.createGain(); const t = ctx.currentTime;
     const lv = (_samp.lvl || 1) * 0.5623; /* −5dB on playback (was −8dB, then +3dB), per direct request */ g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lv, t + 0.005); const end = t + buf.duration; g.gain.setValueAtTime(lv, Math.max(t + 0.006, end - 0.008)); g.gain.linearRampToValueAtTime(0, end); // (5ms / 8ms fades — no clicks)
     // ITS OWN OUTPUT LANE, per direct request — SWEEP must not touch it. The music's chain (fade → FILTER → 8-bit crush → kick duck →
@@ -23203,10 +23206,11 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     src.onended = () => { try { g.disconnect(); } catch (e) {} if (_sampSrc === me) _sampSrc = null; };
     window._sampKill = () => { const o = _sampSrc; if (!o || !ctx) return; _sampSrc = null; try { const tt = ctx.currentTime; o.g.gain.cancelScheduledValues(tt); o.g.gain.setValueAtTime(o.g.gain.value, tt); o.g.gain.linearRampToValueAtTime(0, tt + 0.012); o.src.stop(tt + 0.03); } catch (e) {} };
     // TRIGGERED: the spool flashes WHITE (like the graph cursor) and fades back to its loaded colour over a QUARTER NOTE, per direct request
-    try { const tint = document.getElementById('reel2Tint'); if (tint && tint.animate) { let q = 0.5; try { q = stepDuration() * 4; } catch (e) {} const col = getComputedStyle(tint).backgroundColor;
+    try { const tint = document.getElementById(rev ? 'reel1Tint' : 'reel2Tint'), wrap = rev ? document.getElementById('leftReelWrap') : wrapR; if (tint && wrap && tint.animate) { let q = 0.5; try { q = stepDuration() * 4; } catch (e) {} const col = getComputedStyle(tint).backgroundColor;
       if (wrap._pop) wrap._pop.cancel(); wrap._pop = wrap.animate([{ scale: '1', easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' }, { scale: '1.25', offset: 0.18, easing: 'cubic-bezier(0.4, 0, 0.3, 1)' }, { scale: '1' }], { duration: Math.max(120, q * 1000) }); // + a BUBBLE: swells quickly up to 125% then settles back to normal, the whole thing over a QUARTER NOTE, per direct request
       if (tint._flash) tint._flash.cancel(); tint._flash = tint.animate([{ backgroundColor: '#ffffff', filter: 'drop-shadow(0 0 6px #ffffff)' }, { backgroundColor: col, filter: 'drop-shadow(0 0 0px #ffffff)' }], { duration: Math.max(80, q * 1000), easing: 'ease-out' }); } } catch (e) {}
   }
+  const wrapR = wrap; window._sampLoaded = () => !!_samp; window._sampPlayRev = () => _sampPlay(true); // (the LEFT spool plays it backwards)
   const onRelease = () => { _spoolEngaged = false; };
   wrap.addEventListener('pointerdown', e => {
     e.preventDefault();
@@ -23358,14 +23362,21 @@ function setLeftSpoolRand(on) { _leftSpoolRandEnabled = on; }
   if (!spool) return;
   const wrap = spool.closest('.reel-wrap') || spool;
   wrap.style.touchAction = 'none';
+  // SAMPLE LOADED, per direct request: a TAP plays the right spool's sample in REVERSE (straight away); HOLDING still brakes, as
+  // always — it just engages once it's clearly a hold (280ms, the same as the right spool's tap / hold split). No sample: as before.
+  let holdT = 0, tapPend = false;
   wrap.addEventListener('pointerdown', e => {
     e.preventDefault();
     try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
     window._spoolPointerHeld = true;
+    clearTimeout(holdT); holdT = 0; tapPend = false;
+    if (window._sampLoaded && window._sampLoaded()) { tapPend = true; holdT = setTimeout(() => { holdT = 0; tapPend = false; if (window._spoolPointerHeld) _leftSpoolEngage(); }, 280); return; }
     _leftSpoolEngage();
   });
   const release = e => {
     window._spoolPointerHeld = false;
+    if (holdT) { clearTimeout(holdT); holdT = 0; }
+    if (tapPend) { tapPend = false; try { wrap.releasePointerCapture(e.pointerId); } catch (err) {} try { window._sampPlayRev && window._sampPlayRev(); } catch (err) {} return; } // a TAP: the sample, backwards
     _leftSpoolRelease();
     try { wrap.releasePointerCapture(e.pointerId); } catch(err) {}
     if (_leftSpoolRandEnabled) {
@@ -29269,7 +29280,7 @@ function snapshotDisplay() {
     ['#randomizeReverbIconBtn', 'REVERB + DELAY', 'Drag DOWN for new reverb settings without touching the pattern (drag again to switch it back off). Hold to open the menu: reverb MIX, SIZE and ON BEAT, plus DELAY — TIME, LEVEL and DIRTY — for every track on its DL stop.'],
     ['#beatCount', '1-2-3-4 COUNT', 'Tap to cycle through the 3 count modes: count / count with an audible click / hidden.'],
     ['#topTempoReadout', 'TEMPO', 'The current tempo in BPM. Tap to LOCK the tempo; hold for the tempo menu: NUDGE (push/pull while held), the TEMPO slider, the lock and RE-UP to restart the pattern and count.'],
-    ['#leftReelWrap', 'LEFT TAPE SPOOL', 'Hold it like a vinyl record — releasing restarts from the 1. You can also drag onto it from a held SWEEP.'],
+    ['#leftReelWrap', 'LEFT TAPE SPOOL', 'Hold it like a vinyl record — releasing restarts from the 1. You can also drag onto it from a held SWEEP. Once the right spool has a sample, a TAP here plays it in reverse.'],
     ['#rightReelWrap', 'RIGHT TAPE SPOOL · SAMPLER', 'HOLD to sample what the tracks are playing — not the DRUMS pattern (up to 5 seconds, it glows red while it grabs). TAP to play the sample, once, straight away (tap again to restart it). Double-tap to reset the drums if they\'ve been offset in the DRUMS menu.'],
     ['#tapeWindow', 'TAPE WINDOW · TAPE DRAWER', 'Tap for SETTINGS. Drag DOWN for the TAPE DRAWER — every pattern is kept there automatically (12 max, the oldest drops off). Tap a tape to loop it (tap again to stop), or PLAY ALL — a rewind plays between tapes with different tempos.'],
     ['#modifyAuto', 'GRAPH MODE', 'Tap to step through: SPRING (open padlock — springs back to the centre when you let go), HOLD (closed padlock — stays where you leave it; the default), ORBIT (circles by itself — tap or drag the graph to size it and place the cursor, pinch with two fingers for an oval; HOLD this button for the lap length, 4 bars by default) and JUMP (teleports to a new spot on the beat — pinch with two fingers to draw the box it stays inside; HOLD this button for how often, 1 bar by default). In JUMP the settings switch on the beat with a tiny fade.'],
