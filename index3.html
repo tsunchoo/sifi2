@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 05:29:07 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 05:33:19 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3187,7 +3187,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 05:29:07 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 05:33:19 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7264,7 +7264,7 @@ function _playSampNote(tr, isAccent, time, stepIdx) {
   const dest = getSynthConnectNode(tr); if (!dest) return; const ac = dest.context;
   if (!S.bufs) S.bufs = new Map(); let buf = S.bufs.get(ac); if (!buf) { buf = ac.createBuffer(2, S.len, S.rate); buf.copyToChannel(S.L, 0); buf.copyToChannel(S.R, 1); S.bufs.set(ac, buf); }
   const pv = _sampVoice[tr]; if (pv && pv.ac === ac) { try { pv.g.gain.cancelScheduledValues(time); pv.g.gain.setValueAtTime(pv.g.gain.value, time); pv.g.gain.linearRampToValueAtTime(0, time + 0.006); pv.src.stop(time + 0.012); } catch (e) {} } // a new note CUTS the last one
-  const src = ac.createBufferSource(); src.buffer = buf; const g = ac.createGain(); const lv = (S.lvl || 1) * (isAccent ? 1 : 0.6) * 1.585; /* +4dB on every sample, per direct request */
+  const src = ac.createBufferSource(); src.buffer = buf; const g = ac.createGain(); const lv = (S.lvl || 1) * (isAccent ? 1 : 0.6) * 1.259; /* +2dB on every sample (was +4, halved per direct request) */
   let dur = buf.duration; try { const L = stepIdx != null && trackLegatoLen[tr] && trackLegatoLen[tr][stepIdx]; if (L) dur = Math.min(buf.duration, L * stepDuration()); } catch (e) {}
   g.gain.setValueAtTime(0, time); g.gain.linearRampToValueAtTime(lv, time + 0.004); g.gain.setValueAtTime(lv, Math.max(time + 0.005, time + dur - 0.008)); g.gain.linearRampToValueAtTime(0, time + dur);
   src.connect(g); g.connect(dest); src.start(time); src.stop(time + dur + 0.02); const me = { src, g, ac }; _sampVoice[tr] = me;
@@ -23567,7 +23567,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(stream => { try { window._micStreams.add(stream); } catch (e) {}
       if (R0.cancelled || _sampRec !== R0) { try { window._micRelease(); } catch (e) {} return; }
-      try { if (ctx.state !== 'running') ctx.resume(); } catch (e) {} try { _stopGateOpen(); } catch (e) {}
+      try { if (ctx.state !== 'running') ctx.resume(); } catch (e) {} /* (the STOP gate stays CLOSED while the mic listens — opening it here let the music's tails (reverb / delay) back out of the speaker and into the take, per direct report) */
       // iPHONE FIX, per direct report (the sample wasn't coming from the mic): Safari can feed SILENCE from the mic into Web Audio (sample-
       // rate / audio-session quirks). So the mic is recorded by the phone's own RECORDER (MediaRecorder) — the same thing a voice memo
       // uses — and decoded when you let go. (The old Web Audio way stays as the fallback where there's no recorder.)
