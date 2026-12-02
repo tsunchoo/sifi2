@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 02:00:25 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 02:04:32 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -466,7 +466,7 @@ html body #tapeReels #rightReelWrap.sampling { scale: 1.2; } /* SAMPLER: grabbin
 #rightReelWrap.sample-loaded .reel-tint, #leftReelWrap.sample-loaded .reel-tint { opacity: 1; } /* (the LEFT spool too — it plays the sample in REVERSE, per direct request) */
 #leftReelWrap.spinning .reel-tint { animation: reel-wobble 1.4s ease-in-out infinite; } #leftReelWrap.spinning-reverse .reel-tint { animation: reel-wobble-fast 0.6s ease-in-out infinite; }
 #leftReelWrap { position: relative; }
-html body.vinyl-on > :is(header, .transport, #seqWrap, #slotBar, .footer, #eqMeter) { opacity: 0.15 !important; pointer-events: none !important; } html body.vinyl-on #modifyGear { opacity: 0.2 !important; pointer-events: none !important; } html body.vinyl-on #nameEq, html body.vinyl-on #modifyGridCv, html body.vinyl-on #modifyPadMarks :is(.sp-xlab, .sp-ylab, .sp-count, .sp-tint, .sp-glow, .sp-top, .sp-bot, .sp-h, .sp-v) { visibility: hidden !important; } #vinylDisc { position: absolute; inset: 2%; pointer-events: none; z-index: 0; } #vinylArm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: visible; filter: drop-shadow(0 1.5px 1.5px rgba(0,0,0,0.45)); } html body:not(.vinyl-on) #vinylArm { display: none; } #vinylDisc svg { display: block; transform-origin: 50% 50%; will-change: transform; } #vinylDisc .vd-sheen { position: absolute; inset: 1.5%; border-radius: 50%; background: conic-gradient(from 20deg, transparent 0deg, rgba(255,255,255,0.07) 25deg, transparent 55deg, transparent 180deg, rgba(255,255,255,0.05) 210deg, transparent 240deg); pointer-events: none; } html body.vinyl-on #modifyPadMarks .sp-dot { z-index: 2; color: #f2f2f2 !important; } /* (the needle shows up white on the black record) */ /* VINYL: everything else suspended, per direct request */
+html body.vinyl-on > :is(header, .transport, #seqWrap, #slotBar, .footer, #eqMeter) { opacity: 0.15 !important; pointer-events: none !important; } html body.vinyl-on #modifyGear { opacity: 0.2 !important; pointer-events: none !important; } html body.vinyl-on #nameEq, html body.vinyl-on #modifyGridCv, html body.vinyl-on #modifyPadMarks :is(.sp-xlab, .sp-ylab, .sp-count, .sp-tint, .sp-glow, .sp-top, .sp-bot, .sp-h, .sp-v) { visibility: hidden !important; } html body.vinyl-on.vinyl-on > #nameBar { filter: none !important; } /* VINYL is PLAYING (the record): the graph keeps its colour even though the sequencer is stopped — STOPPED greys everything out */ #vinylDisc { position: absolute; inset: 2%; pointer-events: none; z-index: 0; } #vinylArm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: hidden; filter: drop-shadow(0 1.5px 1.5px rgba(0,0,0,0.45)); } html body:not(.vinyl-on) #vinylArm { display: none; } #vinylDisc svg { display: block; transform-origin: 50% 50%; will-change: transform; } #vinylDisc .vd-sheen { position: absolute; inset: 1.5%; border-radius: 50%; background: conic-gradient(from 20deg, transparent 0deg, rgba(255,255,255,0.07) 25deg, transparent 55deg, transparent 180deg, rgba(255,255,255,0.05) 210deg, transparent 240deg); pointer-events: none; } html body.vinyl-on #modifyPadMarks .sp-dot { z-index: 2; color: #f2f2f2 !important; } /* (the needle shows up white on the black record) */ /* VINYL: everything else suspended, per direct request */
 html body.four-track #trackwrap-4, html body.four-track #trackwrap-5 { display: none !important; }
 html body.four-track:not(.modulate-mode) .slot-bar { display: flex !important; } /* 4-TRACK: the SAVE SLOTS right under the 4 tracks (even in PERFORMANCE MODE), per direct request */
 html body.four-track #seqWrap .track-row { padding-top: var(--four-pad, 0px); padding-bottom: var(--four-pad, 0px); box-sizing: content-box; }
@@ -3185,7 +3185,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 02:00:25 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 02:04:32 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -8944,10 +8944,10 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
         const tgt = Math.max(-VINYL_MAX, Math.min(VINYL_MAX, vinylGrab.w / w0)); vin.rt += (tgt - vin.rt) * (1 - Math.exp(-dt / 0.03)); }
       else if (vin.rel) { const k = Math.min(1, (now - vin.rel.t0) / vin.rel.ms), e = 1 - Math.pow(1 - k, 2); vin.rt = vin.rel.r0 + (1 - vin.rel.r0) * e; if (k >= 1) { vin.rt = 1; vin.rel = null; } } // let go: the MOTOR has it back at FULL SPEED within one QUARTER NOTE, per direct request (easing in, so a flick still carries a little momentum)
       else vin.rt += (1 - vin.rt) * (1 - Math.exp(-dt / 0.08));
-      vinylA = -Math.PI / 2 + 2 * Math.PI * (vin.p / vin.len); // the needle IS the playhead
+      vinylA = Math.PI + 2 * Math.PI * (vin.p / vin.len); // the needle IS the playhead — the bar's 1 at 9 O'CLOCK now, per direct request
     } else vinylA += w0 * dt * 0.15; // (still pressing the record: a slow turn)
     const r = vinylR(); try { if (document.body.classList.contains('modify')) showDot([0.5 + r * Math.cos(vinylA), 0.5 + r * Math.sin(vinylA)]); } catch (e) {}
-    try { const sv = vinylSpinEl || (vinylSpinEl = document.querySelector('#vinylDisc .vd-spin')); if (sv && sv.isConnected) sv.style.transform = `rotate(${((vinylA + Math.PI / 2) * 180 / Math.PI).toFixed(2)}deg)`; else vinylSpinEl = null; } catch (e) {} // the RECORD turns with the needle
+    try { const sv = vinylSpinEl || (vinylSpinEl = document.querySelector('#vinylDisc .vd-spin')); if (sv && sv.isConnected) sv.style.transform = `rotate(${((vinylA - Math.PI) * 180 / Math.PI).toFixed(2)}deg)`; else vinylSpinEl = null; } catch (e) {} // the RECORD turns with the needle
     vinylRaf = requestAnimationFrame(vinylTick);
   }
   async function vinylBounce(tok) {
@@ -8976,12 +8976,13 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     // THE TONE ARM, per direct request: fixed (it doesn't turn), its stylus resting on the groove at the spot where the bar's FIRST
     // DOWNBEAT passes — the top (12 o'clock), where the needle is every time the record comes round to the 1
     { let ta = document.getElementById('vinylArm'); if (!ta) { ta = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); ta.id = 'vinylArm'; ta.setAttribute('aria-hidden', 'true'); ta.setAttribute('viewBox', '0 0 100 100'); m.appendChild(ta); }
-      const sy = (50 - vinylR() * 100).toFixed(2); // the stylus: on the needle's groove, at the top
-      ta.innerHTML = `<g stroke-linecap="round" stroke-linejoin="round"><circle cx="88" cy="31" r="6.2" fill="#2a2a2a" stroke="#777" stroke-width="0.6"/><circle cx="88" cy="31" r="3.6" fill="#b9b9b9" stroke="#555" stroke-width="0.5"/>`
-        + `<rect x="89.6" y="35.2" width="5.2" height="7" rx="1.2" transform="rotate(-38 92.2 38.7)" fill="#9a9a9a" stroke="#444" stroke-width="0.5"/>`
-        + `<path d="M88 31 L 66 ${(+sy + 6).toFixed(2)} L 55.5 ${(+sy + 0.8).toFixed(2)}" fill="none" stroke="#444" stroke-width="2.6"/><path d="M88 31 L 66 ${(+sy + 6).toFixed(2)} L 55.5 ${(+sy + 0.8).toFixed(2)}" fill="none" stroke="#d0d0d0" stroke-width="1.5"/>`
-        + `<rect x="49" y="${(+sy - 2.4).toFixed(2)}" width="7.6" height="4.4" rx="0.8" transform="rotate(-20 52.8 ${sy})" fill="#c8c8c8" stroke="#444" stroke-width="0.5"/><circle cx="50" cy="${sy}" r="0.9" fill="#f2f2f2"/></g>`; } // (the pivot sits below the VINYL / MODE buttons)
-    let bc = [170, 100, 166]; try { const c1 = _anyRgba(getComputedStyle(document.getElementById('nameBar')).backgroundColor); const c2 = _anyRgba(_currentBarColor); bc = ((c1 && (c1[3] === undefined || c1[3] > 0.5)) ? c1 : (c2 || bc)).slice(0, 3); } catch (e) {} // (the bar's own colour — or the pattern's colour when the bar is see-through)
+      const sx = +(50 - vinylR() * 100).toFixed(2); // the stylus: on the needle's groove at 9 O'CLOCK (where the 1 passes)
+      // no base (it'd be off the record anyway) — just the arm, coming up out of the BOTTOM-LEFT corner, and a long HEADSHELL
+      const hx = sx + 2.2, hy = 50 + 15; // where the arm meets the headshell
+      ta.innerHTML = `<g stroke-linecap="round" stroke-linejoin="round"><path d="M-6 108 L ${hx} ${hy}" fill="none" stroke="#444" stroke-width="2.8"/><path d="M-6 108 L ${hx} ${hy}" fill="none" stroke="#d0d0d0" stroke-width="1.6"/>`
+        + `<path d="M ${hx - 2.6} ${hy + 0.9} L ${sx - 2.6} ${50 + 1.4} L ${sx + 2.2} ${50 - 1.8} L ${hx + 3.4} ${hy - 0.6} Z" fill="#c8c8c8" stroke="#444" stroke-width="0.5"/><path d="M ${hx - 0.4} ${hy - 2} L ${sx + 0.2} ${50 + 1.6}" stroke="#8a8a8a" stroke-width="0.4" fill="none"/>`
+        + `<circle cx="${sx}" cy="50" r="0.9" fill="#f2f2f2"/></g>`; }
+    let bc = [170, 100, 166]; try { const c1 = _anyRgba(getComputedStyle(document.getElementById('nameBar')).backgroundColor); const c2 = _anyRgba(_currentBarColor); bc = (c2 || ((c1 && (c1[3] === undefined || c1[3] > 0.5)) ? c1 : bc)).slice(0, 3); } catch (e) {} // the song name bar's DEFAULT colour (the pattern's own colour), per direct request — not whatever the bar is showing in MODULATE (a display mode can grey it out)
     const lum = c => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; let ic = bc.map(v => 255 - v); if (Math.abs(lum(bc) - lum(ic)) < 0.35) ic = lum(bc) > 0.5 ? [17, 17, 17] : [245, 245, 245]; // (the INVERSE colour — or black / white when the inverse is too close to read, e.g. a mid grey)
     const lab = `rgb(${bc.join(',')})`, inv = `rgb(${ic.join(',')})`;
     const nm = String(window._currentSpecies || (typeof _currentSpecies !== 'undefined' ? _currentSpecies : '') || 'SI FI').trim();
