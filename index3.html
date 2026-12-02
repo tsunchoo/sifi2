@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 05:35:12 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 05:49:16 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -460,8 +460,8 @@ html body.battery-saver-mode #randBtn.new-pattern .glyph { animation: none !impo
 #leftReelWrap.spinning .reel { animation: reel-wobble 1.4s ease-in-out infinite; }
 #rightReelWrap.spinning .reel { animation: reel-wobble-inverted 1.4s ease-in-out infinite; }
 #tapeReels #rightReelWrap { transition: scale 0.15s ease-out; }
-#rightReelWrap.sampling { filter: drop-shadow(0 0 6px #ff2a2a) drop-shadow(0 0 2px #ff2a2a); }
-html body #tapeReels #rightReelWrap.sampling { scale: 1.2; } /* SAMPLER: grabbing (held) — and scaled up while held, per direct request */
+#rightReelWrap.sampling, #leftReelWrap.sampling { filter: drop-shadow(0 0 6px #ff2a2a) drop-shadow(0 0 2px #ff2a2a); }
+html body #tapeReels #rightReelWrap.sampling, html body #tapeReels #leftReelWrap.sampling { scale: 1.2; } /* SAMPLER: grabbing (held) — and scaled up while held, per direct request */
 /* SAMPLER LOADED, per direct request: the right spool in the top row's ACTIVE glyph colour (the colour PLAY's stop square / lit glyphs take) */
 .reel-tint { position: absolute; inset: 0; pointer-events: none; -webkit-mask: url('tape_spool.png') center / contain no-repeat; mask: url('tape_spool.png') center / contain no-repeat; background: var(--play-hl, var(--top-row-pressed-text-color, #fff)); opacity: 0; transition: opacity 0.2s ease; }
 #rightReelWrap.sample-loaded .reel-tint, #leftReelWrap.sample-loaded .reel-tint { opacity: 1; } /* (the LEFT spool too — it plays the sample in REVERSE, per direct request) */
@@ -3187,7 +3187,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 05:35:12 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 05:49:16 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7216,7 +7216,8 @@ function _sampAddTrack(S) {
   { const fl = Math.max(1, Math.min(Math.floor(S.len / 4), Math.round(0.004 * (S.rate || 48000)))); S = Object.assign({}, S, { L: Float32Array.from(S.L), R: Float32Array.from(S.R) }); // MICRO-FADES front and back (4ms), per direct request — no clicks
     for (let i = 0; i < fl; i++) { const g = i / fl, e = S.len - 1 - i; S.L[i] *= g; S.R[i] *= g; if (e >= 0) { S.L[e] *= g; S.R[e] *= g; } } }
   const n = ++_sampCount, key = 'samp' + n; window._sampBufs[n] = Object.assign({}, S, { n, at: Date.now() });
-  INSTRUMENTS[key] = { name: 'SAMPLE ' + n, soft: null, accent: null, group: 'sample' }; _sampDbPut(window._sampBufs[n]);
+  { const SB = window._sampBufs[n], kind = S.kind === 'mic' ? 'mic' : 'trk', C = (window._sampKindN = window._sampKindN || { mic: 0, trk: 0 }); SB.kind = kind; SB.name = (kind === 'mic' ? 'MIC ' : 'SAMPLED ') + (++C[kind]); } // MIC (n) for mic takes, SAMPLED (n) for the tracks, per direct request
+  INSTRUMENTS[key] = { name: window._sampBufs[n].name, soft: null, accent: null, group: 'sample' }; _sampDbPut(window._sampBufs[n]);
   try { if (autoShiftStops[tr]) autoShiftStops[tr](); } catch (e) {} try { if (trackChink[tr]) _setChink(tr, false); } catch (e) {}
   const prev = trackInstruments[tr]; try { _setInstrVolOffset(tr, prev, key); } catch (e) {}
   trackInstruments[tr] = key; try { _trackInstrumentTouched[tr] = true; } catch (e) {}
@@ -7224,7 +7225,7 @@ function _sampAddTrack(S) {
   grid[tr].fill(0); grid[tr][0] = 2; trackLegatoLen[tr] = { 0: _sampSteps(tr) }; try { delete trackPitchOverride[tr]; } catch (e) {} // ONE NOTE on the 1, as long as the sample
   try { const tb = document.getElementById(`tbtn-${tr}`); if (tb) tb.textContent = INSTRUMENTS[key].name; } catch (e) {}
   try { _sampColor(); setTrackNameColor(tr, key); } catch (e) {} try { redrawTrackCells(tr); } catch (e) {} try { updateLegatoVisuals(); } catch (e) {} try { _syncMusicBus(); } catch (e) {} try { markModified(); } catch (e) {}
-  try { _showNotice(`SAMPLE ${n} — ON TRACK ${tr + 1}`); } catch (e) {}
+  try { _showNotice(`${INSTRUMENTS[key].name} — ON TRACK ${tr + 1}`); } catch (e) {}
   return tr;
 }
 // SWIPE RIGHT ON A SAMPLE TRACK = DELETE THAT SAMPLE, per direct request: the track becomes an EMPTY SAMPLE slot (silent, notes cleared) and the
@@ -7250,21 +7251,22 @@ function _sampGC() { if (window._autosaveDeclinedPending || window._autosaveRest
 // in the phone's browser database (IndexedDB — room for plenty of audio, unlike the session save), and loaded back in at startup, before a
 // RESTORE puts the tracks back. Ones no longer used by the saved session (tracks, slots, tapes) are cleared out of it.
 function _sampDB() { if (!window._sampDbP) window._sampDbP = new Promise((res, rej) => { try { const r = indexedDB.open('sifiSamples', 1); r.onupgradeneeded = () => { try { r.result.createObjectStore('s', { keyPath: 'n' }); } catch (e) {} }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); return window._sampDbP; }
-function _sampDbPut(S) { try { _sampDB().then(db => { try { db.transaction('s', 'readwrite').objectStore('s').put({ n: S.n, L: S.L, R: S.R, rate: S.rate, lvl: S.lvl, len: S.len, at: S.at }); } catch (e) {} }).catch(() => {}); } catch (e) {} }
+function _sampDbPut(S) { try { _sampDB().then(db => { try { db.transaction('s', 'readwrite').objectStore('s').put({ n: S.n, L: S.L, R: S.R, rate: S.rate, lvl: S.lvl, len: S.len, at: S.at, kind: S.kind, name: S.name }); } catch (e) {} }).catch(() => {}); } catch (e) {} }
 function _sampDbDel(n) { try { _sampDB().then(db => { try { db.transaction('s', 'readwrite').objectStore('s').delete(n); } catch (e) {} }).catch(() => {}); } catch (e) {} }
 window._sampLoadP = (() => { try { if (!window.indexedDB) return Promise.resolve(); } catch (e) { return Promise.resolve(); }
   let saved = ''; try { saved = localStorage.getItem('_sifiAutosave') || ''; } catch (e) {}
   return _sampDB().then(db => new Promise(res => { try { const q = db.transaction('s', 'readonly').objectStore('s').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); } catch (e) { res([]); } })).then(list => {
     list.forEach(o => { if (!o || !o.n) return; if (saved.indexOf('"samp' + o.n + '"') < 0) { _sampDbDel(o.n); return; } // (not in the saved session any more)
-      window._sampBufs[o.n] = { L: o.L, R: o.R, rate: o.rate, lvl: o.lvl || 1, len: o.len, n: o.n, at: o.at };
-      INSTRUMENTS['samp' + o.n] = { name: 'SAMPLE ' + o.n, soft: null, accent: null, group: 'sample' }; if (o.n > _sampCount) _sampCount = o.n; });
+      const kind = o.kind === 'trk' ? 'trk' : 'mic', nm = o.name || ((kind === 'mic' ? 'MIC ' : 'SAMPLED ') + o.n); window._sampBufs[o.n] = { L: o.L, R: o.R, rate: o.rate, lvl: o.lvl || 1, len: o.len, n: o.n, at: o.at, kind, name: nm };
+      { const C = (window._sampKindN = window._sampKindN || { mic: 0, trk: 0 }), m = /(\d+)$/.exec(nm); if (m && +m[1] > C[kind]) C[kind] = +m[1]; } // (the numbering carries on from the saved ones)
+      INSTRUMENTS['samp' + o.n] = { name: nm, soft: null, accent: null, group: 'sample' }; if (o.n > _sampCount) _sampCount = o.n; });
   }).catch(() => {}); })();
 function _playSampNote(tr, isAccent, time, stepIdx) {
   const S = _sampOf(tr); if (!S) return;
   const dest = getSynthConnectNode(tr); if (!dest) return; const ac = dest.context;
   if (!S.bufs) S.bufs = new Map(); let buf = S.bufs.get(ac); if (!buf) { buf = ac.createBuffer(2, S.len, S.rate); buf.copyToChannel(S.L, 0); buf.copyToChannel(S.R, 1); S.bufs.set(ac, buf); }
   const pv = _sampVoice[tr]; if (pv && pv.ac === ac) { try { pv.g.gain.cancelScheduledValues(time); pv.g.gain.setValueAtTime(pv.g.gain.value, time); pv.g.gain.linearRampToValueAtTime(0, time + 0.006); pv.src.stop(time + 0.012); } catch (e) {} } // a new note CUTS the last one
-  const src = ac.createBufferSource(); src.buffer = buf; const g = ac.createGain(); const lv = (S.lvl || 1) * (isAccent ? 1 : 0.6) * 1.259; /* +2dB on every sample (was +4, halved per direct request) */
+  const src = ac.createBufferSource(); src.buffer = buf; const g = ac.createGain(); const lv = (S.lvl || 1) * (isAccent ? 1 : 0.6) ; /* NO boost (the +2dB was taken off, per direct request) */
   let dur = buf.duration; try { const L = stepIdx != null && trackLegatoLen[tr] && trackLegatoLen[tr][stepIdx]; if (L) dur = Math.min(buf.duration, L * stepDuration()); } catch (e) {}
   g.gain.setValueAtTime(0, time); g.gain.linearRampToValueAtTime(lv, time + 0.004); g.gain.setValueAtTime(lv, Math.max(time + 0.005, time + dur - 0.008)); g.gain.linearRampToValueAtTime(0, time + dur);
   src.connect(g); g.connect(dest); src.start(time); src.stop(time + dur + 0.02); const me = { src, g, ac }; _sampVoice[tr] = me;
@@ -7853,7 +7855,7 @@ function scheduler() {
     // Apply pending slot swap before audio is scheduled so step 0 plays from the new pattern
     if ((step === 0 || step === 4 || step === 8 || step === 12) && _pendingSlot >= 0) {
       const pi = _pendingSlot; _pendingSlot = -1;
-      const snap = slots[pi];
+      const snap = slots[pi]; window._flapHalfAt = performance.now(); // (a SAVE SLOT: the name comes together in half the time)
       _recallSnapB = snapshotState(); // capture what's about to be replaced, so RECALL can revert to it
       const now = ctx.currentTime;
       // Brief master gain dip to mask FX node reconnection clicks
@@ -18334,6 +18336,7 @@ function _setSongNameDisplay(text) {
   text = text || '';
   _SONG_NAME_SCROLL_STYLES.forEach(c => nd.classList.remove(c));
   const run = ++_flapRun;
+  const _half = window._flapHalfAt && performance.now() - window._flapHalfAt < 1500; window._flapHalfAt = 0; const _fk = _half ? 0.5 : 1; // SAVE SLOTS: the split-flap comes together in HALF the time, per direct request
   nd.dataset.full = text;
   const chars = [...text];
   nd.textContent = '';
@@ -18347,11 +18350,11 @@ function _setSongNameDisplay(text) {
     // lock widths at the REAL letters' sizes (one layout read), then start flicking
     spans.forEach((sp, i) => { if (chars[i] !== ' ') sp.style.width = sp.getBoundingClientRect().width + 'px'; });
     const t0 = performance.now(); let last = 0;
-    const doneAt = spans.map((_, i) => FLAP_MIN_MS + i * FLAP_STAGGER_MS);
+    const doneAt = spans.map((_, i) => (FLAP_MIN_MS + i * FLAP_STAGGER_MS) * _fk);
     const frame = now => {
       if (run !== _flapRun) return;
       const el = now - t0;
-      if (now - last >= FLAP_TICK_MS) {
+      if (now - last >= FLAP_TICK_MS * _fk) {
         last = now;
         spans.forEach((sp, i) => {
           if (chars[i] === ' ' || sp._done) return;
@@ -21564,6 +21567,7 @@ function slotPress(i) {
     // Not playing — switch immediately
     _pendingSlot = -1;
     _recallSnapB = snapshotState(); // capture what's about to be replaced, so RECALL can revert to it
+    window._flapHalfAt = performance.now(); // (a SAVE SLOT: the name comes together in half the time)
     restoreState(slots[i]);
     if (!slots[i].graph) try { const ps = slots[i].padState, wm = slots[i].wasModulating; setTimeout(() => { try { if (wm && window._setOrbitAuto) window._setOrbitAuto(false); window._padSetState && window._padSetState(ps); } catch (e) {} }, 0); } catch (e) {} // the GRAPH CURSOR back where it was — and a slot saved WHILE MODULATING comes back frozen at that moment, AUTO off, per direct request
     activeSlot = i;
@@ -23549,17 +23553,18 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
   function _sampResume(r) { if (r && r.wasPlaying && typeof playing !== 'undefined' && !playing) { setTimeout(() => { /* (after a MIC take: a moment's pause first, so Bluetooth is back in full quality before the music comes back in) */ try { if (!playing) { window._silentPlayToggle = true; togglePlay(); window._silentPlayToggle = false; } } catch (e) { window._silentPlayToggle = false; } }, (r && r.tracks) ? 30 : 900); } }
   // the TRACKS way (the original): taps the tonal, non-bass tracks — used when the splash page's SPOOL SAMPLER is set to TRACKS
   function _sampStartTracks() {
-    const _sampOk = k => k && TONAL_KEYS.has(k) && !_BASS_KEYS_FOR_TRIM.has(k);
-    const taps = (trackEnvFilters || []).filter((n, i) => n && n.context === ctx && _sampOk(trackInstruments[i]));
-    if (!taps.length) { try { _showNotice('NOTHING TO SAMPLE — NO TONAL (NON-BASS) TRACKS'); } catch (e) {} return; }
+    // the LEFT SPOOL now, per direct request: ALL the tracks that are sounding (not muted) — the drum pattern isn't a track, so it's not in it
+    if (typeof playing !== 'undefined' && !playing) { try { _showNotice('PRESS PLAY FIRST — THE LEFT SPOOL SAMPLES THE TRACKS'); } catch (e) {} return; }
+    const taps = (trackEnvFilters || []).filter((n, i) => n && n.context === ctx && trackInstruments[i] && !trackMuted[i] && !(window._fourTrack && window._ftHidden && window._ftHidden.includes(i)));
+    if (!taps.length) { try { _showNotice('NOTHING TO SAMPLE — NO TRACKS PLAYING'); } catch (e) {} return; }
     const sum = ctx.createGain(); taps.forEach(n => { try { n.connect(sum); } catch (e) {} });
     const sp = ctx.createScriptProcessor(4096, 2, 2), sink = ctx.createGain(); sink.gain.value = 0;
-    const R0 = { pending: false, L: [], R: [], rate: ctx.sampleRate, lvl: 1, n: 0, tracks: true, sum, taps, sp, sink }; const max = Math.round(SAMP_MAX * ctx.sampleRate);
+    const R0 = { pending: false, L: [], R: [], rate: ctx.sampleRate, lvl: 1, n: 0, tracks: true, sum, taps, sp, sink }; const max = Math.round(_sampMaxNow() * ctx.sampleRate);
     sp.onaudioprocess = ev => { if (R0.n >= max) return; const a = ev.inputBuffer.getChannelData(0), b = ev.inputBuffer.numberOfChannels > 1 ? ev.inputBuffer.getChannelData(1) : a;
-      const k = Math.min(a.length, max - R0.n); R0.L.push(a.slice(0, k)); R0.R.push(b.slice(0, k)); R0.n += k; if (R0.n >= max) setTimeout(_sampStop, 0); };
+      const k = Math.min(a.length, max - R0.n); R0.L.push(a.slice(0, k)); R0.R.push(b.slice(0, k)); R0.n += k; if (R0.n >= max) { R0.maxed = true; setTimeout(_sampStop, 0); } };
     sum.connect(sp); sp.connect(sink); sink.connect(ctx.destination);
-    try { R0.lvl = (masterGain ? masterGain.gain.value : 1) * (window._makeupGain ? window._makeupGain.gain.value : 1); } catch (e) {} // (played back at the level they had in the mix)
-    _sampRec = R0; wrap.classList.add('sampling'); try { _showNotice('SAMPLING…'); } catch (e) {}
+    /* (lvl 1: it's taken BEFORE the main volume, and the SAMPLE track plays back through the same main volume) */
+    const lw = document.getElementById('leftReelWrap'); R0.wrapEl = lw; _sampRec = R0; if (lw) lw.classList.add('sampling'); try { _showNotice('SAMPLING THE TRACKS…'); } catch (e) {}
   }
   function _sampStart() {
     if (!ctx || ctx instanceof OfflineAudioContext || _sampRec) return;
@@ -23598,7 +23603,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     }).catch(e => { console.warn('mic', e); try { window._micRelease(); } catch (er) {} if (_sampRec === R0) { _sampRec = null; wrap.classList.remove('sampling'); } try { _showNotice('MIC NOT ALLOWED — CHECK SETTINGS > SAFARI > MICROPHONE'); } catch (er) {} _sampResume(R0); });
   }
   function _sampStop() {
-    const r = _sampRec; if (!r) return; _sampRec = null; wrap.classList.remove('sampling');
+    const r = _sampRec; if (!r) return; _sampRec = null; wrap.classList.remove('sampling'); try { if (r.wrapEl) r.wrapEl.classList.remove('sampling'); } catch (e) {}
     if (r.pending) { r.cancelled = true; try { window._micRelease(); } catch (e) {} try { _showNotice('HOLD THE SPOOL UNTIL THE BEEP, THEN MAKE YOUR SOUND'); } catch (e) {} _sampResume(r); return; } // (let go before the mic was ready)
     if (r.rec) { clearTimeout(r.maxT); // the RECORDER take: stop it, decode it, then the same as any other take
       r.rec.onstop = () => { try { window._micRelease(); } catch (e) {} _sampResume(r); // (Bluetooth back to full quality)
@@ -23630,7 +23635,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     let qn = Math.round(r.rate * 0.5); try { qn = Math.max(1, Math.round(stepDuration() * 4 * r.rate)); } catch (e) {}
     const len = Math.min(qn * 4, Math.max(1, Math.floor(total / qn)) * qn); /* (never more than ONE BAR) */
     const join = parts => { const o = new Float32Array(len); let i = 0; for (const c of parts) { if (i >= len) break; const k = Math.min(c.length, len - i); o.set(k === c.length ? c : c.subarray(0, k), i); i += k; } return o; };
-    { const L = join(r.L), R = join(r.R); _sampAddTrack({ L, R, rate: r.rate, lvl: r.lvl || 1, len: L.length }); } _samp = null; if (false) wrap.classList.add('sample-loaded'); // → a new SAMPLE TRACK (the spools don't play it any more — track only, per direct request) { const lw = document.getElementById('leftReelWrap'); if (lw) lw.classList.add('sample-loaded'); } // (the spool takes the ACTIVE glyph colour while a sample is loaded)
+    { const L = join(r.L), R = join(r.R); _sampAddTrack({ L, R, rate: r.rate, lvl: r.lvl || 1, len: L.length, kind: r.mic ? 'mic' : 'trk' }); } _samp = null; if (false) wrap.classList.add('sample-loaded'); // → a new SAMPLE TRACK (the spools don't play it any more — track only, per direct request) { const lw = document.getElementById('leftReelWrap'); if (lw) lw.classList.add('sample-loaded'); } // (the spool takes the ACTIVE glyph colour while a sample is loaded)
     if (false) try { const nq = len / qn; _showNotice('SAMPLE ' + nq + (nq === 1 ? ' BEAT' : ' BEATS') + ' — TAP THE SPOOL TO PLAY'); } catch (e) {}
   }
   function _sampPlay(rev) {
@@ -23665,6 +23670,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
       if (wrap._pop) wrap._pop.cancel(); wrap._pop = wrap.animate([{ scale: '1', easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' }, { scale: '1.25', offset: 0.18, easing: 'cubic-bezier(0.4, 0, 0.3, 1)' }, { scale: '1' }], { duration: Math.max(120, q * 1000) }); // + a BUBBLE: swells quickly up to 125% then settles back to normal, the whole thing over a QUARTER NOTE, per direct request
       if (tint._flash) tint._flash.cancel(); tint._flash = tint.animate([{ backgroundColor: '#ffffff', filter: 'drop-shadow(0 0 6px #ffffff)' }, { backgroundColor: col, filter: 'drop-shadow(0 0 0px #ffffff)' }], { duration: Math.max(80, q * 1000), easing: 'ease-out' }); } } catch (e) {}
   }
+  window._sampTracksStart = () => { if (!ctx || ctx instanceof OfflineAudioContext || _sampRec) return; _sampStartTracks(); }; window._sampTracksStop = () => { if (_sampRec && _sampRec.tracks) _sampStop(); }; // (the LEFT spool)
   const wrapR = wrap; window._sampLoaded = () => !!_samp; window._sampPlayRev = () => _sampPlay(true); // (the LEFT spool plays it backwards)
   const onRelease = () => { _spoolEngaged = false; };
   wrap.addEventListener('pointerdown', e => {
@@ -23825,12 +23831,16 @@ function setLeftSpoolRand(on) { _leftSpoolRandEnabled = on; }
     try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
     window._spoolPointerHeld = true;
     clearTimeout(holdT); holdT = 0; tapPend = false;
+    // THE LEFT SPOOL SAMPLES THE TRACKS now, per direct request: HOLD it to record whatever the tracks are playing (up to a bar) onto a
+    // new SAMPLE track, let go to finish. Its STOP (the brake) is on ice for now — kept below, just not reached from here.
+    if (window._sampTracksStart) { window._leftSampling = true; window._sampTracksStart(); return; }
     if (window._sampLoaded && window._sampLoaded()) { tapPend = true; holdT = setTimeout(() => { holdT = 0; tapPend = false; if (window._spoolPointerHeld) _leftSpoolEngage(); }, 280); return; } // a sample loaded: TAP vs HOLD
     _leftSpoolEngage(); // no sample: the brake straight away, as always
   });
   const release = e => {
     window._spoolPointerHeld = false;
     if (holdT) { clearTimeout(holdT); holdT = 0; }
+    if (window._leftSampling) { window._leftSampling = false; try { wrap.releasePointerCapture(e.pointerId); } catch (err) {} try { window._sampTracksStop && window._sampTracksStop(); } catch (err) {} return; } // let go: the take is finished
     if (tapPend) { tapPend = false; try { wrap.releasePointerCapture(e.pointerId); } catch (err) {} try { window._sampPlayRev && window._sampPlayRev(); } catch (err) {} return; } // a TAP: the sample, BACKWARDS
     _leftSpoolRelease();
     try { wrap.releasePointerCapture(e.pointerId); } catch(err) {}
