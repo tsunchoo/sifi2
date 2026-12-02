@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 05:49:16 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 05:59:27 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3187,7 +3187,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 05:49:16 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 05:59:27 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -6849,6 +6849,7 @@ function _echoDirtyWire(delay, gain) {
   try { delay.disconnect(); } catch (e) {} try { d.mk.disconnect(); } catch (e) {}
   if (want) { delay.connect(d.hp); d.mk.connect(gain); } else delay.connect(gain);
   d.on = want; d.wired = true;
+  if (delay._taps && delay._taps.on) { try { delay.connect(delay._taps.d2); } catch (e) {} } // (the MIC track's extra echoes stay hooked on)
 }
 function _setEchoDirty(on) {
   window._echoDirty = !!on; const cb = document.getElementById('fxEchoDirtyToggle'); if (cb) cb.checked = !!on;
@@ -6870,9 +6871,21 @@ function _syncFxEcho(tr) {
   else if (!on && n.echoConn) { try { n.envGain.disconnect(n.echoDelay); } catch (e) {} n.echoConn = false; }
   n.echoDelay.delayTime.value = _fxEchoTime(); // plain values, no smoothing ramps (cheaper; a tempo change just jumps)
   _setEchoGain(n.echoGain, window._fxEchoLevel * _echoTrim(tr)); // the input tap does the switching now (level = FX ECHO LEVEL slider)
+  _syncMicEchoTaps(tr);
+}
+// MIC SAMPLE TRACKS: DL gives THREE echoes, each quieter than the last, per direct request — the 1st echo is the usual one, then two more
+// taps one and two echo-times later (−5dB, then −10dB below it). Built only for a MIC track that's on DL; unhooked otherwise.
+function _isMicSampTrack(tr) { try { const S = _sampOf(tr); return !!(S && S.kind === 'mic'); } catch (e) { return false; } }
+function _syncMicEchoTaps(tr) {
+  const n = trackFxNodes[tr]; if (!n || !n.echoDelay || !ctx) return; const D = n.echoDelay, want = !!n.echoConn && _isMicSampTrack(tr);
+  if (want && !D._taps) { const d2 = ctx.createDelay(2), g2 = ctx.createGain(), d3 = ctx.createDelay(2), g3 = ctx.createGain(); g2.gain.value = 0.56; g3.gain.value = 0.32;
+    d2.connect(g2); g2.connect(n.echoGain); d2.connect(d3); d3.connect(g3); g3.connect(n.echoGain); D._taps = { d2, d3, on: false }; }
+  const T = D._taps; if (!T) return;
+  if (want) { const d = D.delayTime.value; if (Math.abs(T.d2.delayTime.value - d) > 0.0005) { T.d2.delayTime.value = d; T.d3.delayTime.value = d; } if (!T.on) { try { D.connect(T.d2); } catch (e) {} T.on = true; } }
+  else if (T.on) { try { D.disconnect(T.d2); } catch (e) {} T.on = false; }
 }
 // the echo follows tempo changes (TEMPO, nudges, tape tempos) — a cheap check, only touches tracks with FX on
-setInterval(() => { if (!ctx) return; const sd = _fxEchoTime(); for (let t = 0; t < NUM_TRACKS; t++) { const n = trackFxNodes[t]; if (n && n.echoConn && Math.abs(n.echoDelay.delayTime.value - sd) > 0.001) n.echoDelay.delayTime.value = sd; if (n && n.echoConn) { const lv = window._fxEchoLevel * _echoTrim(t); if (Math.abs(n.echoGain.gain.value - lv) > 0.001) _setEchoGain(n.echoGain, lv); } } }, 500); // (+ the level, so an instrument swap picks up its own DELAY trim)
+setInterval(() => { if (!ctx) return; const sd = _fxEchoTime(); for (let t = 0; t < NUM_TRACKS; t++) { const n = trackFxNodes[t]; if (n && n.echoConn && Math.abs(n.echoDelay.delayTime.value - sd) > 0.001) n.echoDelay.delayTime.value = sd; if (n && n.echoConn) { const lv = window._fxEchoLevel * _echoTrim(t); if (Math.abs(n.echoGain.gain.value - lv) > 0.001) _setEchoGain(n.echoGain, lv); } if (n && (n.echoConn || (n.echoDelay && n.echoDelay._taps && n.echoDelay._taps.on))) _syncMicEchoTaps(t); } }, 500); // (+ the level, so an instrument swap picks up its own DELAY trim)
 // FX BUTTON GLYPHS, per direct request: FX = off, EN = FX1 (the envelope — CHK), DS = FX2 (distortion — BLAST), DL = DELAY
 function _fxGlyph(tr) { return trackChink[tr] ? 'EN' : trackPump[tr] ? 'DS' : _fxEchoOn(tr) ? 'DL' : 'FX'; }
 function _beatFxGlyph() { try { return _beatChoke ? 'EN' : _beatPump ? 'DS' : _beatEchoOn() ? 'DL' : 'FX'; } catch (e) { return 'FX'; } }
@@ -23590,9 +23603,13 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
             g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.22, t + 0.005); g.gain.setValueAtTime(0.22, t + 0.06); g.gain.linearRampToValueAtTime(0, t + 0.075);
             o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.09); o.onended = () => { try { g.disconnect(); } catch (e) {} }; } catch (e) {}
           Object.assign(R0, { stream, rec, chunks, mime: rec.mimeType || mime });
+          // NEVER THE BEEP IN THE TAKE, per direct report: the recording waits for the beep to have actually LEFT the speaker — its 90ms plus the
+          // phone's output delay (much longer on Bluetooth) plus a margin — instead of a fixed 160ms. (And _sampFinish cuts out any beep left anyway.)
+          let _lat = 0.1; try { _lat = Math.max(0.03, (ctx.outputLatency || 0) + (ctx.baseLatency || 0)) || 0.1; if (!ctx.outputLatency) _lat = Math.max(_lat, 0.12); } catch (e) {}
+          const _beepWait = Math.round(Math.min(650, 100 + _lat * 1000 + 80));
           setTimeout(() => { if (R0.cancelled || _sampRec !== R0) { try { window._micRelease(); } catch (e) {} return; }
             try { rec.start(); } catch (e) {} R0.pending = false; R0.t0 = performance.now(); try { _showNotice('RECORDING — MAKE YOUR SOUND'); } catch (e) {}
-            R0.maxT = setTimeout(() => { if (_sampRec === R0) { R0.maxed = true; _sampStop(); } }, _sampMaxNow() * 1000); }, 160);
+            R0.maxT = setTimeout(() => { if (_sampRec === R0) { R0.maxed = true; _sampStop(); } }, _sampMaxNow() * 1000); }, _beepWait);
           return; } }
       const src = ctx.createMediaStreamSource(stream), sp = ctx.createScriptProcessor(4096, 2, 2), sink = ctx.createGain(); sink.gain.value = 0;
       const max = Math.round(_sampMaxNow() * ctx.sampleRate);
@@ -23620,6 +23637,12 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     if (r.mic) { // the LAST 150ms off — that's your finger letting go of the spool (it was the loudest thing in a quiet take, so it became the sample)
       const cat = parts => { const n = parts.reduce((a, c) => a + c.length, 0), o = new Float32Array(n); let i = 0; parts.forEach(c => { o.set(c, i); i += c.length; }); return o; };
       const L0 = cat(r.L), R0 = cat(r.R), cut = r.maxed ? 0 : Math.round(r.rate * 0.15); if (L0.length > cut + r.rate * 0.06) { r.L = [L0.slice(0, L0.length - cut)]; r.R = [R0.slice(0, R0.length - cut)]; } }
+    if (r.mic) { // ANY BEEP LEFT AT THE FRONT IS CUT OUT: the first half second is checked in 10ms pieces for the beep's 1320Hz tone (Goertzel); the take
+      // starts after the last piece that's mostly beep
+      if (r.L.length === 1) try { const L0 = r.L[0], R0b = r.R[0], N = Math.max(64, Math.round(r.rate * 0.01)), lim = Math.min(L0.length, Math.round(r.rate * 0.6)), w = 2 * Math.PI * 1320 / r.rate, cw = 2 * Math.cos(w); let cutAt = 0;
+        for (let st = 0; st + N <= lim; st += N) { let s1 = 0, s2 = 0, en = 0; for (let i = st; i < st + N; i++) { const x = (L0[i] + R0b[i]) * 0.5; en += x * x; const s0 = x + cw * s1 - s2; s2 = s1; s1 = s0; }
+          const pw = (s1 * s1 + s2 * s2 - cw * s1 * s2) * 2 / N; if (en > N * 1e-7 && pw > en * 0.5) cutAt = st + N; }
+        if (cutAt > 0 && cutAt < L0.length - r.rate * 0.05) { const pad = Math.round(r.rate * 0.015); r.L = [L0.slice(cutAt + pad)]; r.R = [R0b.slice(cutAt + pad)]; } } catch (e) {} }
     if (r.mic) { let pk = 0; r.L.forEach(c => { for (let i = 0; i < c.length; i++) { const v = Math.abs(c[i]); if (v > pk) pk = v; } }); r.R.forEach(c => { for (let i = 0; i < c.length; i++) { const v = Math.abs(c[i]); if (v > pk) pk = v; } });
       if (pk > 0.0005) { const g = 0.8 / pk; r.L.forEach(c => { for (let i = 0; i < c.length; i++) c[i] *= g; }); r.R.forEach(c => { for (let i = 0; i < c.length; i++) c[i] *= g; }); } } // (the mic take brought up to a healthy level)
     // SILENCE OFF THE FRONT, per direct request: the take starts where the sound does (the first moment it's above about −30dB of the
