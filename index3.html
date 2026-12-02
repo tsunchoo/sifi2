@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 05:07:49 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 05:13:30 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3187,7 +3187,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 05:07:49 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 05:13:30 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7200,11 +7200,17 @@ function _sampColor() {
   } catch (e) { return '#24b3a6'; } }
 function _sampAddTrack(S) {
   const top = NUM_TRACKS, ok = tr => !trackSweep[tr] && !(window._fourTrack && window._ftHidden && window._ftHidden.includes(tr)); // (never a set-aside track in 4-TRACK MODE)
-  let cands = []; for (let tr = 0; tr < top; tr++) { const k = trackInstruments[tr]; if (!ok(tr) || _isSampKey(k) || TONAL_KEYS.has(k)) continue; let own = false; try { own = _isBeatOwnedTrack(tr); } catch (e) {} if (own) continue; cands.push(tr); }
-  cands.sort((a, b) => ((grid[b].some(v => v > 0) && !trackMuted[b]) ? 0 : 1) - ((grid[a].some(v => v > 0) && !trackMuted[a]) ? 0 : 1)); // (muted / empty percussion tracks go first)
+  // UP TO SIX SAMPLES, per direct request: PERCUSSION tracks first, then the drum pattern's own tracks, then TONAL tracks, and the BASS
+  // last of all — every unlocked track can end up a SAMPLE track. Only once they're ALL samples is the oldest one replaced.
+  // ORDER, per direct request: PERCUSSION tracks → DRUM (kit) tracks → COMP instruments → LEAD instruments → the BASS. A new recording always
+  // goes on a track that isn't a sample yet — the oldest sample is only replaced once all six are samples.
+  const tier = tr => { const k = trackInstruments[tr], g = INSTRUMENTS[k] && INSTRUMENTS[k].group; if (_BASS_KEYS_FOR_TRIM.has(k)) return 4; if (TONAL_KEYS.has(k)) return LEAD_INSTRUMENT_KEYS.has(k) ? 3 : 2; return g === 'kit' ? 1 : 0; };
+  const idle = tr => (grid[tr].some(v => v > 0) && !trackMuted[tr]) ? 1 : 0; // (muted / empty ones first within each group)
+  let cands = []; for (let tr = 0; tr < top; tr++) { if (!ok(tr) || _isSampKey(trackInstruments[tr])) continue; cands.push(tr); }
+  cands.sort((a, b) => (tier(a) - tier(b)) || (idle(a) - idle(b)) || (b - a));
   let tr = cands.length ? cands[0] : -1;
   if (tr < 0) { let old = -1, on = Infinity; for (let t = 0; t < top; t++) { const k = trackInstruments[t]; if (ok(t) && _isSampKey(k) && +k.slice(4) < on) { on = +k.slice(4); old = t; } } tr = old; } // all used: the OLDEST sample track
-  if (tr < 0) { try { _showNotice('NO FREE PERCUSSION TRACK FOR THE SAMPLE'); } catch (e) {} return -1; }
+  if (tr < 0) { try { _showNotice('NO FREE TRACK FOR THE SAMPLE (THEY\'RE ALL LOCKED)'); } catch (e) {} return -1; }
   const n = ++_sampCount, key = 'samp' + n; window._sampBufs[n] = Object.assign({}, S, { n, at: Date.now() });
   INSTRUMENTS[key] = { name: 'SAMPLE ' + n, soft: null, accent: null, group: 'sample' };
   try { if (autoShiftStops[tr]) autoShiftStops[tr](); } catch (e) {} try { if (trackChink[tr]) _setChink(tr, false); } catch (e) {}
@@ -8684,7 +8690,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     // when a jump lands ON a beat — the cheap ones (FILTER, BITCRUSH, DELAY TIME, NOTES, EFFECTS) still follow every jump
     // INSTRUMENTS
     const ai = axOf('inst', X0, Y0);
-    if (B.inst && !padLight) for (let tr = 0; tr < NUM_TRACKS; tr++) { if (trackSweep[tr] || !B.inst[tr] || _isSampKey(B.inst[tr]) || _isSampKey(trackInstruments[tr])) continue; // (SAMPLE tracks: never swapped by the graph)
+    if (B.inst && !padLight) for (let tr = 0; tr < NUM_TRACKS; tr++) { if (trackSweep[tr] || !B.inst[tr]) continue; // (SAMPLE tracks are modulated too now, per direct request — their INSTRUMENTS choices are the OTHER samples in memory)
       let want = B.inst[tr]; const z = ai === null ? 0 : Math.max(-3, Math.min(3, Math.round(ai * 3)));
       if (z) { const L = pad.instPick && pad.instPick[tr]; if (L && L.length) want = L[(z < 0 ? -z - 1 : z + 2) % L.length]; }
       if (want && trackInstruments[tr] !== want && INSTRUMENTS[want]) { selectSound(tr, want); try { redrawTrackCells(tr, true); } catch (e) {} } }
@@ -8844,11 +8850,11 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     for (let tr = 0; tr < NUM_TRACKS; tr++) {
       for (let st = 0; st < NUM_STEPS; st++) (base.grid[tr][st] > 0 ? notes : empties).push([tr, st]);
       (base.rev[tr] ? effOn : effOff).push([tr, 'R']); (fxOn(base.fx[tr]) ? effOn : effOff).push([tr, 'FX']);
-      if (!trackSweep[tr]) (base.auto[tr] ? effOn : effOff).push([tr, 'AUTO']); // AUTO NOTES (the track's + on AUTO) is one more effect, like R and the FX stops, per direct request
+      if (!trackSweep[tr] && !_isSampKey(base.inst[tr])) (base.auto[tr] ? effOn : effOff).push([tr, 'AUTO']); // (not on SAMPLE tracks — they're filled by hand) // AUTO NOTES (the track's + on AUTO) is one more effect, like R and the FX stops, per direct request
       pick.push(RAND_FX[Math.floor(Math.random() * RAND_FX.length)]); // this track's random effect when one gets added
     }
     const chk = shuffle([...Array(NUM_TRACKS).keys()]); // the order tracks go onto FX1 (CHK) as EFFECTS is pulled towards LESS
-    const instPick = []; for (let tr = 0; tr < NUM_TRACKS; tr++) { const k = base.inst[tr], c = instCat(k); instPick.push(k ? shuffle(INSTRUMENT_KEYS.filter(o => o !== k && instCat(o) === c && !base.inst.some((u, t) => t !== tr && u === o))).slice(0, 6) : []); } // INSTRUMENTS axis: each track's own 6 alternatives (same kind of sound), fixed for this pattern
+    const instPick = []; for (let tr = 0; tr < NUM_TRACKS; tr++) { const k = base.inst[tr], c = instCat(k); if (_isSampKey(k)) { instPick.push(shuffle(Object.keys(window._sampBufs || {}).map(n => 'samp' + n).filter(o => o !== k && INSTRUMENTS[o])).slice(0, 6)); continue; } /* a SAMPLE track: swaps between the other recordings */ instPick.push(k ? shuffle(INSTRUMENT_KEYS.filter(o => o !== k && instCat(o) === c && !base.inst.some((u, t) => t !== tr && u === o))).slice(0, 6) : []); } // INSTRUMENTS axis: each track's own 6 alternatives (same kind of sound), fixed for this pattern
     return { instPick, base, name: nameNow(), notes: shuffle(notes), empties: shuffle(empties), effOn: shuffle(effOn), effOnN: effOn.length, removed: 0, effOff: shuffle(effOff), pick, chk, x: 0.5, y: 0.5 };
   }
   // DRUMS' own FX in the pad too, per direct request — 0 off, 1 FX1 (CHK), 2 FX2 (BLAST), 3 DELAY (as the DRUMS FX button)
@@ -29749,7 +29755,7 @@ function snapshotDisplay() {
     ['#beatCount', '1-2-3-4 COUNT', 'Tap to cycle through the 3 count modes: count / count with an audible click / hidden.'],
     ['#topTempoReadout', 'TEMPO', 'The current tempo in BPM. Tap to LOCK the tempo; hold for the tempo menu: NUDGE (push/pull while held), the TEMPO slider, the lock and RE-UP to restart the pattern and count.'],
     ['#leftReelWrap', 'LEFT TAPE SPOOL', 'Hold it like a vinyl record — releasing restarts from the 1. You can also drag onto it from a held SWEEP.'],
-    ['#rightReelWrap', 'RIGHT TAPE SPOOL', 'HOLD to record from the MIC — playback pauses while it listens (up to 5 seconds, trimmed to whole beats). Each recording becomes its own SAMPLE track, on a percussion track (the oldest sample is replaced when they\'re used up), with a note on the 1 — tap in more, each the sample\'s length. A new pattern lets them go. Double-tap to reset the drums if they\'ve been offset in the DRUMS menu.'],
+    ['#rightReelWrap', 'RIGHT TAPE SPOOL', 'HOLD to record from the MIC — playback pauses while it listens (up to 5 seconds, trimmed to whole beats). Each recording becomes its own SAMPLE track — percussion tracks first, then drum tracks, comp instruments, lead instruments and the bass last, up to six (then the oldest sample is replaced), with a note on the 1 — tap in more, each the sample\'s length. A new pattern lets them go. Double-tap to reset the drums if they\'ve been offset in the DRUMS menu.'],
     ['#tapeWindow', 'TAPE WINDOW · TAPE DRAWER', 'Tap for SETTINGS. Drag DOWN for the TAPE DRAWER — every pattern is kept there automatically (12 max, the oldest drops off). Tap a tape to loop it (tap again to stop), or PLAY ALL — a rewind plays between tapes with different tempos.'],
     ['#modifyVinyl', 'VINYL', 'Tap to press a record of what\'s playing, modulation and all — from the next downbeat, for one ORBIT lap, four JUMPs, one bar in HOLD, or 4 bars in SPRING. Then the graph is the record (one turn = the whole pressing) and the cursor its needle: spin it forwards or backwards, hold it to stop it, let go and it\'s back up to speed within a quarter note. Everything else waits while it\'s on. Tap outside the graph to leave.'],
     ['#modifyAuto', 'GRAPH MODE', 'Tap to step through: SPRING (the circle — springs back to the centre when you let go), HOLD (the anchor — stays where you leave it; the default), ORBIT (circles by itself — tap or drag the graph to size it and place the cursor, pinch with two fingers for an oval; HOLD this button for the lap length, 4 bars by default) and JUMP (teleports to a new spot on the beat — pinch with two fingers to draw the box it stays inside; HOLD this button for how often, 1 bar by default). In JUMP the settings switch on the beat with a tiny fade.'],
