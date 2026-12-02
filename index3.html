@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 01:33:18 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 01:41:50 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -466,10 +466,11 @@ html body #tapeReels #rightReelWrap.sampling { scale: 1.2; } /* SAMPLER: grabbin
 #rightReelWrap.sample-loaded .reel-tint, #leftReelWrap.sample-loaded .reel-tint { opacity: 1; } /* (the LEFT spool too — it plays the sample in REVERSE, per direct request) */
 #leftReelWrap.spinning .reel-tint { animation: reel-wobble 1.4s ease-in-out infinite; } #leftReelWrap.spinning-reverse .reel-tint { animation: reel-wobble-fast 0.6s ease-in-out infinite; }
 #leftReelWrap { position: relative; }
-html body.vinyl-on > :is(header, .transport, #seqWrap, #slotBar, .footer, #eqMeter) { opacity: 0.15 !important; pointer-events: none !important; } html body.vinyl-on #modifyGear { opacity: 0.2 !important; pointer-events: none !important; } /* VINYL: everything else suspended, per direct request */
+html body.vinyl-on > :is(header, .transport, #seqWrap, #slotBar, .footer, #eqMeter) { opacity: 0.15 !important; pointer-events: none !important; } html body.vinyl-on #modifyGear { opacity: 0.2 !important; pointer-events: none !important; } html body.vinyl-on #nameEq, html body.vinyl-on #modifyGridCv, html body.vinyl-on #modifyPadMarks :is(.sp-xlab, .sp-ylab, .sp-count, .sp-tint, .sp-glow, .sp-top, .sp-bot, .sp-h, .sp-v) { visibility: hidden !important; } #vinylDisc { position: absolute; inset: 2%; pointer-events: none; z-index: 0; } #vinylDisc svg { display: block; transform-origin: 50% 50%; will-change: transform; } #vinylDisc .vd-sheen { position: absolute; inset: 1.5%; border-radius: 50%; background: conic-gradient(from 20deg, transparent 0deg, rgba(255,255,255,0.07) 25deg, transparent 55deg, transparent 180deg, rgba(255,255,255,0.05) 210deg, transparent 240deg); pointer-events: none; } html body.vinyl-on #modifyPadMarks .sp-dot { z-index: 2; color: #f2f2f2 !important; } /* (the needle shows up white on the black record) */ /* VINYL: everything else suspended, per direct request */
 html body.four-track #trackwrap-4, html body.four-track #trackwrap-5 { display: none !important; }
 html body.four-track:not(.modulate-mode) .slot-bar { display: flex !important; } /* 4-TRACK: the SAVE SLOTS right under the 4 tracks (even in PERFORMANCE MODE), per direct request */
-html body.four-track #seqWrap .track-row { padding-top: var(--four-pad, 0px); padding-bottom: var(--four-pad, 0px); box-sizing: content-box; } /* …and what's left of the 6 tracks' height spaces out the note rows, above and below (see _fourTrackLayout) */ /* 4-TRACK MODE: the bottom two tracks are gone, per direct request */
+html body.four-track #seqWrap .track-row { padding-top: var(--four-pad, 0px); padding-bottom: var(--four-pad, 0px); box-sizing: content-box; }
+html body.four-track.four-stretch #seqWrap .step-cell { aspect-ratio: auto !important; height: var(--sk-cell-h, auto); } html body.four-track.four-stretch #seqWrap .step-cell::after { scale: 1 var(--sk-sy, 1); } /* STRETCH MODE: the spare height goes INTO the note rows — the markers stretch taller, per direct request */ /* …and what's left of the 6 tracks' height spaces out the note rows, above and below (see _fourTrackLayout) */ /* 4-TRACK MODE: the bottom two tracks are gone, per direct request */
 #rightReelWrap.spinning .reel-tint { animation: reel-wobble-inverted 1.4s ease-in-out infinite; } #rightReelWrap.spinning-reverse .reel-tint { animation: reel-wobble-fast-inverted 0.6s ease-in-out infinite; }
 html body.night-invert #tapeReels #rightReelWrap .reel-tint, html body.night-invert #tapeReels #leftReelWrap .reel-tint { filter: invert(1); } /* (NIGHT inverts the spools — this keeps the colour true) */
 #leftReelWrap.spinning-reverse .reel { animation: reel-wobble-fast 0.6s ease-in-out infinite; }
@@ -3179,7 +3180,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 01:33:18 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 01:41:50 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -4236,6 +4237,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 
       <button id="turboBtn" onclick="toggleTurbo()" style="width:100%;background:#555;color:#fff;border:none;font-family:'DM Sans',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:14px 0;cursor:pointer;">BOOST</button>
       <button id="fourTrackBtn" onclick="toggleFourTrack()" style="width:100%;background:#555;color:#fff;border:none;font-family:'DM Sans',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:14px 0;cursor:pointer;">4-TRACK MODE: OFF</button>
+      <button id="stretchBtn" onclick="toggleStretchMode()" style="width:100%;background:#555;color:#fff;border:none;font-family:'DM Sans',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:14px 0;cursor:pointer;">STRETCH MODE: OFF</button>
       <!-- GLUE, per direct request: how hard the SIDECHAIN pump (kicks ducking the music) hits — 50% = the original setting -->
       <div style="display:flex;flex-direction:column;gap:15px;">
         <div style="display:flex;justify-content:space-between;">
@@ -8921,7 +8923,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   // drives it — FORWARDS or BACKWARDS, faster, slower, held still (silent) — like a real record, so the pitch follows the speed.
   // Let go and the "motor" brings it back to normal speed with a little momentum. Leaving VINYL throws the bounce away and puts the
   // app back as it was (playing again if it was playing). The graph's axes aren't touched.
-  let vin = null, vinTok = 0;
+  let vin = null, vinTok = 0, vinylSpinEl = null;
   const VINYL_MAX = 4;
   const vinylR = () => Math.min(0.385, orbitMaxX(), orbitMaxY());
   function vinylTick(now) {
@@ -8936,11 +8938,14 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
       vinylA = -Math.PI / 2 + 2 * Math.PI * (vin.p / vin.len); // the needle IS the playhead
     } else vinylA += w0 * dt * 0.15; // (still pressing the record: a slow turn)
     const r = vinylR(); try { if (document.body.classList.contains('modify')) showDot([0.5 + r * Math.cos(vinylA), 0.5 + r * Math.sin(vinylA)]); } catch (e) {}
+    try { const sv = vinylSpinEl || (vinylSpinEl = document.querySelector('#vinylDisc .vd-spin')); if (sv && sv.isConnected) sv.style.transform = `rotate(${((vinylA + Math.PI / 2) * 180 / Math.PI).toFixed(2)}deg)`; else vinylSpinEl = null; } catch (e) {} // the RECORD turns with the needle
     vinylRaf = requestAnimationFrame(vinylTick);
   }
   async function vinylBounce(tok) {
+    // the pattern AS IT WAS, before any modulation, per direct request: the graph's changes are put back for the bounce, then re-applied
+    let saved = null; try { saved = pad ? window._padGetState() : null; if (saved) restore(); } catch (e) {}
     let st = null; try { st = _capturePlaybackState(); } catch (e) {}
-    const buf = await _renderOfflineLoop(_connectFullMix, [st, st], 0); // two bars — the SECOND is kept, so its start carries the first bar's tails (a seamless loop)
+    let buf = null; try { buf = await _renderOfflineLoop(_connectFullMix, [st, st], 0); } finally { try { if (saved) window._padSetState(saved); } catch (e) {} } // two bars — the SECOND is kept, so its start carries the first bar's tails (a seamless loop)
     if (tok !== vinTok || !vinylOn || !buf) return;
     const sr = buf.sampleRate, len = Math.max(1, Math.round(NUM_STEPS * stepDuration() * sr)), off = Math.min(len, buf.length - len);
     const L = buf.getChannelData(0).slice(off, off + len), R = (buf.numberOfChannels > 1 ? buf.getChannelData(1) : buf.getChannelData(0)).slice(off, off + len);
@@ -8954,7 +8959,21 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
       v.p = p; v.r = r; };
     sp.connect(out); out.connect(ctx.destination); vin = v;
   }
-  function vinylStart() { if (vinylOn) return; vinylOn = true; vinylGrab = null; vinylLast = 0; const tok = ++vinTok;
+  // THE RECORD, per direct request: a black disc with grooves, its LABEL in the song name bar's colour with the song's initials as a
+  // 'logo' (in the inverse colour) and a few dummy lines of text under it — it turns with the needle. (The EQ display is hidden.)
+  function vinylDisc(on) {
+    const m = marks(); let d = document.getElementById('vinylDisc');
+    if (!on) { if (d) d.remove(); return; } if (!m) return;
+    let bc = [170, 100, 166]; try { const c1 = _anyRgba(getComputedStyle(document.getElementById('nameBar')).backgroundColor); const c2 = _anyRgba(_currentBarColor); bc = ((c1 && (c1[3] === undefined || c1[3] > 0.5)) ? c1 : (c2 || bc)).slice(0, 3); } catch (e) {} // (the bar's own colour — or the pattern's colour when the bar is see-through)
+    const lum = c => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; let ic = bc.map(v => 255 - v); if (Math.abs(lum(bc) - lum(ic)) < 0.35) ic = lum(bc) > 0.5 ? [17, 17, 17] : [245, 245, 245]; // (the INVERSE colour — or black / white when the inverse is too close to read, e.g. a mid grey)
+    const lab = `rgb(${bc.join(',')})`, inv = `rgb(${ic.join(',')})`;
+    const nm = String(window._currentSpecies || (typeof _currentSpecies !== 'undefined' ? _currentSpecies : '') || 'SI FI').trim();
+    const ab = (nm.split(/\s+/).filter(w => w && !/^[IVXLC]+$/.test(w)).map(w => w[0]).join('').slice(0, 3) || 'SF').toUpperCase();
+    let g = ''; for (let r = 21; r <= 46.5; r += 1.35) g += `<circle cx="50" cy="50" r="${r.toFixed(2)}" fill="none" stroke="#262626" stroke-width="${(r % 4.05 < 1.35 ? 0.55 : 0.3).toFixed(2)}"/>`;
+    if (!d) { d = document.createElement('div'); d.id = 'vinylDisc'; d.setAttribute('aria-hidden', 'true'); m.insertBefore(d, m.firstChild); }
+    d.innerHTML = `<svg class="vd-spin" viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="48.5" fill="#0d0d0d"/>${g}<circle cx="50" cy="50" r="17.5" fill="${lab}"/><circle cx="50" cy="50" r="16.2" fill="none" stroke="${inv}" stroke-width="0.35" opacity="0.5"/><text x="50" y="47.2" text-anchor="middle" font-family="DM Sans, sans-serif" font-weight="800" font-size="${ab.length > 2 ? 7.2 : 9}" letter-spacing="0.4" fill="${inv}">${ab}</text><rect x="43" y="51.4" width="14" height="1.3" rx="0.4" fill="${inv}" opacity="0.75"/><rect x="45" y="54" width="10" height="1.1" rx="0.4" fill="${inv}" opacity="0.6"/><rect x="41.5" y="56.4" width="7" height="1.1" rx="0.4" fill="${inv}" opacity="0.6"/><rect x="50.5" y="56.4" width="8" height="1.1" rx="0.4" fill="${inv}" opacity="0.6"/><rect x="46" y="58.8" width="8" height="1" rx="0.4" fill="${inv}" opacity="0.45"/><circle cx="50" cy="50" r="1.3" fill="#0d0d0d"/></svg><div class="vd-sheen"></div>`;
+  }
+  function vinylStart() { if (vinylOn) return; vinylOn = true; vinylSpinEl = null; try { vinylDisc(true); } catch (e) {} vinylGrab = null; vinylLast = 0; const tok = ++vinTok;
     window._vinylWasPlaying = typeof playing !== 'undefined' && playing;
     if (window._vinylWasPlaying) { window._silentPlayToggle = true; try { togglePlay(); } catch (e) {} window._silentPlayToggle = false; } // the sequencer stops (quietly)
     document.body.classList.add('vinyl-on'); try { _showNotice('VINYL — PRESSING THE RECORD…'); } catch (e) {}
@@ -8963,7 +8982,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
       vinylBounce(tok).then(() => { if (tok === vinTok && vin) { try { _showNotice('VINYL — DRAG THE NEEDLE (EITHER WAY)'); } catch (e) {} } }).catch(e => { console.error('VINYL bounce failed', e); try { _showNotice('VINYL — COULDN\'T PRESS THE RECORD'); } catch (er) {} }); }, 60); }
   function vinylStop() { if (!vinylOn && !vin) return; vinylOn = false; vinTok++; vinylGrab = null; if (vinylRaf) { cancelAnimationFrame(vinylRaf); vinylRaf = 0; }
     const v = vin; vin = null; if (v) { try { const t = ctx.currentTime; v.out.gain.setValueAtTime(v.out.gain.value, t); v.out.gain.linearRampToValueAtTime(0, t + 0.03); } catch (e) {} setTimeout(() => { try { v.sp.onaudioprocess = null; v.sp.disconnect(); v.out.disconnect(); } catch (e) {} }, 80); } // (the bounce is thrown away)
-    document.body.classList.remove('vinyl-on');
+    document.body.classList.remove('vinyl-on'); try { vinylDisc(false); } catch (e) {}
     if (window._vinylWasPlaying && typeof playing !== 'undefined' && !playing) { window._vinylWasPlaying = false; setTimeout(() => { try { if (!playing) togglePlay(); } catch (e) {} }, 90); } // back as it was
     try { if (document.body.classList.contains('modify')) showDot(pad ? [pad.x, pad.y] : null); } catch (e) {} }
   const vinylAngleAt = (cx, cy) => { const m = marks(); if (!m) return null; const rc = m.getBoundingClientRect(); if (!rc.width || !rc.height) return null; return Math.atan2((cy - rc.top) / rc.height - 0.5, (cx - rc.left) / rc.width - 0.5); };
@@ -28925,20 +28944,28 @@ function _fourTrackLayout() {
   const b = document.body; if (!b.classList.contains('four-track')) { b.style.removeProperty('--four-pad'); return; }
   if (b.classList.contains('modulate-mode')) return; // (no tracks shown in MODULATE)
   const t0 = document.getElementById('trackwrap-0'), t1 = document.getElementById('trackwrap-1'), sb = document.getElementById('slotBar'); if (!t0 || !t1 || !sb) return;
-  const cur = parseFloat(b.style.getPropertyValue('--four-pad')) || 0;
-  const pitch = (t1.getBoundingClientRect().top - t0.getBoundingClientRect().top) - 2 * cur; if (!(pitch > 0)) return; // one track + its gap, without the padding
+  const cur = parseFloat(b.style.getPropertyValue('--four-pad')) || 0, curX = parseFloat(b.style.getPropertyValue('--sk-extra')) || 0;
+  const pitch = (t1.getBoundingClientRect().top - t0.getBoundingClientRect().top) - 2 * cur - curX; if (!(pitch > 0)) return; // one track + its gap, without the padding / stretch
   const sr = sb.getBoundingClientRect(), sh = sr.height + (parseFloat(getComputedStyle(sb).marginTop) || 0);
-  const pad = Math.max(0, (2 * pitch - sh) / 8);
+  const extra = Math.max(0, (2 * pitch - sh) / 4); // per track
+  const stretch = b.classList.contains('four-stretch');
+  const pad = stretch ? 0 : extra / 2, x = stretch ? extra : 0;
   if (Math.abs(pad - cur) > 0.5) b.style.setProperty('--four-pad', pad.toFixed(1) + 'px');
+  if (Math.abs(x - curX) > 0.5 || (stretch && !b.style.getPropertyValue('--sk-cell-h'))) { const c = document.querySelector('#trackwrap-0 .step-cell'); const cw = c ? c.getBoundingClientRect().width : 0;
+    if (stretch && cw > 0) { b.style.setProperty('--sk-extra', x.toFixed(1)); b.style.setProperty('--sk-cell-h', (cw + x).toFixed(1) + 'px'); b.style.setProperty('--sk-sy', ((cw + x) / cw).toFixed(3)); }
+    else { b.style.removeProperty('--sk-extra'); b.style.removeProperty('--sk-cell-h'); b.style.removeProperty('--sk-sy'); } }
 }
 setInterval(() => { try { _fourTrackLayout(); } catch (e) {} }, 700); window.addEventListener('resize', () => { try { _fourTrackLayout(); } catch (e) {} });
+window._stretchMode = (() => { try { return localStorage.getItem('sifiStretch') === '1'; } catch (e) { return false; } })();
+function _applyStretchMode() { document.body.classList.toggle('four-stretch', !!window._stretchMode); const b = document.getElementById('stretchBtn'); if (b) { b.textContent = 'STRETCH MODE: ' + (window._stretchMode ? 'ON' : 'OFF'); b.style.background = window._stretchMode ? '#111' : '#555'; } try { _fourTrackLayout(); requestAnimationFrame(() => { try { _fourTrackLayout(); } catch (e) {} }); } catch (e) {} }
+function toggleStretchMode() { window._stretchMode = !window._stretchMode; try { localStorage.setItem('sifiStretch', window._stretchMode ? '1' : '0'); } catch (e) {} _applyStretchMode(); if (window._stretchMode && !window._fourTrack) { try { _showNotice('STRETCH MODE — WORKS IN 4-TRACK MODE'); } catch (e) {} } }
 function toggleFourTrack() {
   window._fourTrack = !window._fourTrack; try { localStorage.setItem('sifi4Track', window._fourTrack ? '1' : '0'); } catch (e) {}
   _applyFourTrack(); try { markModified(); } catch (e) {}
   try { _showNotice(window._fourTrack ? '4-TRACK MODE — RAND (+) FOR A 4-TRACK PATTERN' : '6 TRACKS — RAND (+) TO FILL THEM'); } catch (e) {}
 }
 setInterval(() => { if (!window._fourTrack) return; try { for (let tr = 4; tr < NUM_TRACKS; tr++) { if (grid[tr] && grid[tr].some(v => v > 0)) { grid[tr] = grid[tr].map(() => 0); try { redrawTrackCells(tr); } catch (e) {} } if (autoShiftStops[tr]) { try { autoShiftStops[tr](); } catch (e) {} } } } catch (e) {} }, 400); // (anything that later writes notes onto tracks 5 / 6 is cleared — they're silent regardless)
-try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { try { _applyFourTrack(); } catch (e) {} }); else setTimeout(() => { try { _applyFourTrack(); } catch (e) {} }, 0); } catch (e) {}
+try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { try { _applyStretchMode(); _applyFourTrack(); } catch (e) {} }); else setTimeout(() => { try { _applyStretchMode(); _applyFourTrack(); } catch (e) {} }, 0); } catch (e) {}
 function toggleTurbo() {
   _turboOn = !_turboOn;
   _applyTurboState();
