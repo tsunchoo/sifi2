@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 02:04:32 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 02:17:44 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3185,7 +3185,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 02:04:32 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 02:17:44 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -8977,12 +8977,24 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     // DOWNBEAT passes — the top (12 o'clock), where the needle is every time the record comes round to the 1
     { let ta = document.getElementById('vinylArm'); if (!ta) { ta = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); ta.id = 'vinylArm'; ta.setAttribute('aria-hidden', 'true'); ta.setAttribute('viewBox', '0 0 100 100'); m.appendChild(ta); }
       const sx = +(50 - vinylR() * 100).toFixed(2); // the stylus: on the needle's groove at 9 O'CLOCK (where the 1 passes)
-      // no base (it'd be off the record anyway) — just the arm, coming up out of the BOTTOM-LEFT corner, and a long HEADSHELL
-      const hx = sx + 2.2, hy = 50 + 15; // where the arm meets the headshell
-      ta.innerHTML = `<g stroke-linecap="round" stroke-linejoin="round"><path d="M-6 108 L ${hx} ${hy}" fill="none" stroke="#444" stroke-width="2.8"/><path d="M-6 108 L ${hx} ${hy}" fill="none" stroke="#d0d0d0" stroke-width="1.6"/>`
-        + `<path d="M ${hx - 2.6} ${hy + 0.9} L ${sx - 2.6} ${50 + 1.4} L ${sx + 2.2} ${50 - 1.8} L ${hx + 3.4} ${hy - 0.6} Z" fill="#c8c8c8" stroke="#444" stroke-width="0.5"/><path d="M ${hx - 0.4} ${hy - 2} L ${sx + 0.2} ${50 + 1.6}" stroke="#8a8a8a" stroke-width="0.4" fill="none"/>`
-        + `<circle cx="${sx}" cy="50" r="0.9" fill="#f2f2f2"/></g>`; }
-    let bc = [170, 100, 166]; try { const c1 = _anyRgba(getComputedStyle(document.getElementById('nameBar')).backgroundColor); const c2 = _anyRgba(_currentBarColor); bc = (c2 || ((c1 && (c1[3] === undefined || c1[3] > 0.5)) ? c1 : bc)).slice(0, 3); } catch (e) {} // the song name bar's DEFAULT colour (the pattern's own colour), per direct request — not whatever the bar is showing in MODULATE (a display mode can grey it out)
+      // modelled on the reference photo, per direct request: no base (off the record) — a CHROME tube curving up out of the bottom,
+      // into a long dark HEADSHELL (the cartridge, with its grille) standing on the groove at 9 o'clock, and a little silver finger lift
+      const tube = `M 40 106 C 31 92, ${sx + 9} 80, ${sx + 1.2} 64.5`;
+      let grille = ''; for (let gy = 0; gy < 3; gy++) for (let gx = 0; gx < 3; gx++) grille += `<rect x="${(sx - 2.55 + gx * 1.85).toFixed(2)}" y="${(51.2 + gy * 1.75).toFixed(2)}" width="1.25" height="1.15" fill="#1c1c1c"/>`;
+      ta.innerHTML = `<defs><linearGradient id="vaChrome" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8d8d8d"/><stop offset="0.45" stop-color="#f4f4f4"/><stop offset="1" stop-color="#9a9a9a"/></linearGradient></defs>`
+        + `<g stroke-linecap="round" stroke-linejoin="round"><path d="${tube}" fill="none" stroke="#3a3a3a" stroke-width="3.3"/><path d="${tube}" fill="none" stroke="#cfcfcf" stroke-width="2.3"/><path d="${tube}" fill="none" stroke="#ffffff" stroke-width="0.6" opacity="0.8" transform="translate(-0.5 0)"/>`
+        + `<rect x="${(sx - 0.9).toFixed(2)}" y="61.5" width="3.2" height="4.2" rx="0.6" fill="url(#vaChrome)" stroke="#444" stroke-width="0.35"/>` // (the collar where the tube meets the headshell)
+        + `<g transform="rotate(-4 ${sx} 55)"><path d="M ${sx - 4.4} 52 L ${sx - 11} 50.6" stroke="#bdbdbd" stroke-width="0.9" fill="none"/>` // finger lift
+        + `<rect x="${(sx - 3.9).toFixed(2)}" y="46.2" width="7.8" height="16.2" rx="1" fill="#3b3b3b" stroke="#1a1a1a" stroke-width="0.5"/><rect x="${(sx - 3.2).toFixed(2)}" y="47" width="6.4" height="2.6" rx="0.5" fill="#555"/>`
+        + `<rect x="${(sx - 3).toFixed(2)}" y="50.6" width="6" height="6.4" rx="0.4" fill="#6a6a6a"/>${grille}<rect x="${(sx - 2.6).toFixed(2)}" y="58.3" width="5.2" height="3.2" rx="0.5" fill="#2a2a2a"/></g>`
+        + `<circle cx="${sx}" cy="50" r="0.7" fill="#f2f2f2" opacity="0.9"/></g>`; }
+    let bc = [170, 100, 166];
+    try { // the label: the TOP ROW BUTTONS' colour, SATURATED 15% more, per direct request (falls back to the pattern's colour)
+      const tv = getComputedStyle(document.documentElement).getPropertyValue('--neutral-top').trim() || getComputedStyle(document.body).getPropertyValue('--neutral-top').trim();
+      let c = tv ? _anyRgba(tv) : null; if (!c) { const rb = document.getElementById('randBtn'); if (rb) c = _anyRgba(getComputedStyle(rb).backgroundColor); }
+      if (!c || (c[3] !== undefined && c[3] < 0.5)) c = _anyRgba(_currentBarColor);
+      if (c) { let sat = 1; try { sat = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top-row-saturation')) || 1; } catch (e) {}
+        const [h, s0, l] = _rgbHsl(c.slice(0, 3)); bc = _hslRgb(h, Math.min(1, s0 * sat * 1.15), l); } } catch (e) {}
     const lum = c => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; let ic = bc.map(v => 255 - v); if (Math.abs(lum(bc) - lum(ic)) < 0.35) ic = lum(bc) > 0.5 ? [17, 17, 17] : [245, 245, 245]; // (the INVERSE colour — or black / white when the inverse is too close to read, e.g. a mid grey)
     const lab = `rgb(${bc.join(',')})`, inv = `rgb(${ic.join(',')})`;
     const nm = String(window._currentSpecies || (typeof _currentSpecies !== 'undefined' ? _currentSpecies : '') || 'SI FI').trim();
