@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 05:33:19 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 05:35:12 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3187,7 +3187,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 05:33:19 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 05:35:12 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -23516,7 +23516,11 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
   // 5 seconds. Let go: that's the sample. TAP: plays it, once, straight away — over the top of whatever's playing (a fresh tap
   // restarts it). Nothing runs while it isn't being held, so it costs nothing the rest of the time.
   let _spoolTapPending = false, _sampHoldT = 0, _samp = null, _sampRec = null, _sampSrc = null;
-  const SAMP_MAX = 5;
+  const SAMP_MAX_BASE = 5;
+  // A FULL BAR if it's held long enough, per direct request: the longest take is one bar at the tempo + room for the silence trimmed off the
+  // front (1s) + the 150ms let-go trim — and a take that runs to the end is then exactly ONE BAR (never one beat short after the trims)
+  const _sampBarSec = () => { try { return stepDuration() * 16; } catch (e) { return 2; } };
+  let SAMP_MAX = SAMP_MAX_BASE; const _sampMaxNow = () => (SAMP_MAX = Math.max(1, _sampBarSec() + 1.15));
   // THE MICROPHONE, per direct request: holding the spool now records from the phone's MIC (the first time, the phone asks for
   // permission). Playback pauses while it listens — so the speaker isn't recorded back in — and carries on when you let go.
   window._sampMic = true; // the spool records from the MIC — the TRACKS option is gone, per direct request (kept in code only) // (sifiSampMic2: a fresh start at MIC — the first version of the switch was easy to flip by mistake) // SPOOL SAMPLER source — MIC (default) or TRACKS — set on the splash page, REMEMBERED, per direct request
@@ -23583,12 +23587,12 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
           Object.assign(R0, { stream, rec, chunks, mime: rec.mimeType || mime });
           setTimeout(() => { if (R0.cancelled || _sampRec !== R0) { try { window._micRelease(); } catch (e) {} return; }
             try { rec.start(); } catch (e) {} R0.pending = false; R0.t0 = performance.now(); try { _showNotice('RECORDING — MAKE YOUR SOUND'); } catch (e) {}
-            R0.maxT = setTimeout(() => { if (_sampRec === R0) _sampStop(); }, SAMP_MAX * 1000); }, 160);
+            R0.maxT = setTimeout(() => { if (_sampRec === R0) { R0.maxed = true; _sampStop(); } }, _sampMaxNow() * 1000); }, 160);
           return; } }
       const src = ctx.createMediaStreamSource(stream), sp = ctx.createScriptProcessor(4096, 2, 2), sink = ctx.createGain(); sink.gain.value = 0;
-      const max = Math.round(SAMP_MAX * ctx.sampleRate);
+      const max = Math.round(_sampMaxNow() * ctx.sampleRate);
       sp.onaudioprocess = ev => { if (R0.n >= max || R0.cancelled) return; const a = ev.inputBuffer.getChannelData(0), b = ev.inputBuffer.numberOfChannels > 1 ? ev.inputBuffer.getChannelData(1) : a;
-        const k = Math.min(a.length, max - R0.n); R0.L.push(a.slice(0, k)); R0.R.push(b.slice(0, k)); R0.n += k; if (R0.n >= max) setTimeout(_sampStop, 0); };
+        const k = Math.min(a.length, max - R0.n); R0.L.push(a.slice(0, k)); R0.R.push(b.slice(0, k)); R0.n += k; if (R0.n >= max) { R0.maxed = true; setTimeout(_sampStop, 0); } };
       src.connect(sp); sp.connect(sink); sink.connect(ctx.destination);
       Object.assign(R0, { pending: false, stream, src, sp, sink }); try { _showNotice('RECORDING FROM THE MIC…'); } catch (e) {}
     }).catch(e => { console.warn('mic', e); try { window._micRelease(); } catch (er) {} if (_sampRec === R0) { _sampRec = null; wrap.classList.remove('sampling'); } try { _showNotice('MIC NOT ALLOWED — CHECK SETTINGS > SAFARI > MICROPHONE'); } catch (er) {} _sampResume(R0); });
@@ -23601,7 +23605,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
         const blob = new Blob(r.chunks, { type: r.mime || 'audio/mp4' }); try { _showNotice('MIC — …'); } catch (e) {}
         blob.arrayBuffer().then(ab => new Promise((ok, bad) => { try { const pr = ctx.decodeAudioData(ab, ok, bad); if (pr && pr.then) pr.then(ok, bad); } catch (e) { bad(e); } })).then(buf => {
           const L = buf.getChannelData(0).slice(), R = (buf.numberOfChannels > 1 ? buf.getChannelData(1) : buf.getChannelData(0)).slice();
-          _sampFinish({ L: [L], R: [R], rate: buf.sampleRate, lvl: 1, mic: true }); }).catch(e => { console.warn('mic decode', e); try { _showNotice('COULDN\'T READ THE MIC RECORDING — TRY AGAIN'); } catch (er) {} }); };
+          _sampFinish({ L: [L], R: [R], rate: buf.sampleRate, lvl: 1, mic: true, maxed: !!r.maxed }); }).catch(e => { console.warn('mic decode', e); try { _showNotice('COULDN\'T READ THE MIC RECORDING — TRY AGAIN'); } catch (er) {} }); };
       try { r.rec.stop(); } catch (e) { try { r.rec.onstop(); } catch (er) {} } return; }
     if (r.tracks) { try { r.taps.forEach(t => { try { t.disconnect(r.sum); } catch (e) {} }); r.sum.disconnect(); r.sp.disconnect(); r.sink.disconnect(); r.sp.onaudioprocess = null; } catch (e) {} }
     else { try { r.src.disconnect(); r.sp.disconnect(); r.sink.disconnect(); r.sp.onaudioprocess = null; } catch (e) {} try { window._micRelease(); } catch (e) {} } // (the mic is switched straight off again)
@@ -23610,7 +23614,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
   function _sampFinish(r) { // (every take ends up here: the mic one brought up to level, trimmed to whole beats, onto its own SAMPLE track)
     if (r.mic) { // the LAST 150ms off — that's your finger letting go of the spool (it was the loudest thing in a quiet take, so it became the sample)
       const cat = parts => { const n = parts.reduce((a, c) => a + c.length, 0), o = new Float32Array(n); let i = 0; parts.forEach(c => { o.set(c, i); i += c.length; }); return o; };
-      const L0 = cat(r.L), R0 = cat(r.R), cut = Math.round(r.rate * 0.15); if (L0.length > cut + r.rate * 0.06) { r.L = [L0.slice(0, L0.length - cut)]; r.R = [R0.slice(0, R0.length - cut)]; } }
+      const L0 = cat(r.L), R0 = cat(r.R), cut = r.maxed ? 0 : Math.round(r.rate * 0.15); if (L0.length > cut + r.rate * 0.06) { r.L = [L0.slice(0, L0.length - cut)]; r.R = [R0.slice(0, R0.length - cut)]; } }
     if (r.mic) { let pk = 0; r.L.forEach(c => { for (let i = 0; i < c.length; i++) { const v = Math.abs(c[i]); if (v > pk) pk = v; } }); r.R.forEach(c => { for (let i = 0; i < c.length; i++) { const v = Math.abs(c[i]); if (v > pk) pk = v; } });
       if (pk > 0.0005) { const g = 0.8 / pk; r.L.forEach(c => { for (let i = 0; i < c.length; i++) c[i] *= g; }); r.R.forEach(c => { for (let i = 0; i < c.length; i++) c[i] *= g; }); } } // (the mic take brought up to a healthy level)
     // SILENCE OFF THE FRONT, per direct request: the take starts where the sound does (the first moment it's above about −30dB of the
@@ -23624,7 +23628,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     // ROUNDED BACK TO WHOLE QUARTER NOTES, per direct request: the grab is trimmed down to the nearest whole number of quarter notes at the
     // tempo (never less than one — a grab shorter than a quarter is padded with silence up to it), so it plays back in time
     let qn = Math.round(r.rate * 0.5); try { qn = Math.max(1, Math.round(stepDuration() * 4 * r.rate)); } catch (e) {}
-    const len = Math.max(1, Math.floor(total / qn)) * qn;
+    const len = Math.min(qn * 4, Math.max(1, Math.floor(total / qn)) * qn); /* (never more than ONE BAR) */
     const join = parts => { const o = new Float32Array(len); let i = 0; for (const c of parts) { if (i >= len) break; const k = Math.min(c.length, len - i); o.set(k === c.length ? c : c.subarray(0, k), i); i += k; } return o; };
     { const L = join(r.L), R = join(r.R); _sampAddTrack({ L, R, rate: r.rate, lvl: r.lvl || 1, len: L.length }); } _samp = null; if (false) wrap.classList.add('sample-loaded'); // → a new SAMPLE TRACK (the spools don't play it any more — track only, per direct request) { const lw = document.getElementById('leftReelWrap'); if (lw) lw.classList.add('sample-loaded'); } // (the spool takes the ACTIVE glyph colour while a sample is loaded)
     if (false) try { const nq = len / qn; _showNotice('SAMPLE ' + nq + (nq === 1 ? ' BEAT' : ' BEATS') + ' — TAP THE SPOOL TO PLAY'); } catch (e) {}
