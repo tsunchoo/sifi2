@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 04:43:47 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 04:58:38 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -468,7 +468,7 @@ html body #tapeReels #rightReelWrap.sampling { scale: 1.2; } /* SAMPLER: grabbin
 #leftReelWrap.spinning .reel-tint { animation: reel-wobble 1.4s ease-in-out infinite; } #leftReelWrap.spinning-reverse .reel-tint { animation: reel-wobble-fast 0.6s ease-in-out infinite; }
 #leftReelWrap { position: relative; }
 html body.vinyl-on > :is(header, #seqWrap, #slotBar, .footer, #eqMeter) { pointer-events: none !important; filter: none !important; } /* (the TOP ROW stays live in VINYL, per direct request) */ html body.vinyl-on #modifyGear { pointer-events: none !important; } /* VINYL: the rest of the app can't be touched (a tap there leaves VINYL) — but it's NOT dimmed or greyed any more, per direct request */ html body.vinyl-on #nameEq, html body.vinyl-on #modifyGridCv, html body.vinyl-on #modifyPadMarks :is(.sp-xlab, .sp-ylab, .sp-count, .sp-tint, .sp-glow, .sp-top, .sp-bot, .sp-h, .sp-v) { visibility: hidden !important; } html body.vinyl-on.vinyl-on > #nameBar { filter: none !important; } /* VINYL is PLAYING (the record): the graph keeps its colour even though the sequencer is stopped — STOPPED greys everything out */ #vinylDisc { position: absolute; inset: 2%; pointer-events: none; z-index: 1; } #vinylGlow { position: absolute; inset: 0; pointer-events: none; z-index: 0; } html body:not(.vinyl-on) #vinylGlow { display: none; } #vinylArm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: hidden; filter: drop-shadow(0 1.5px 1.5px rgba(0,0,0,0.45)); } html body:not(.vinyl-on) #vinylArm { display: none; } #vinylDisc svg { display: block; transform-origin: 50% 50%; will-change: transform; } #vinylDisc .vd-sheen { position: absolute; inset: 1.5%; border-radius: 50%; background: conic-gradient(from 20deg, transparent 0deg, rgba(255,255,255,0.07) 25deg, transparent 55deg, transparent 180deg, rgba(255,255,255,0.05) 210deg, transparent 240deg); pointer-events: none; } html body.vinyl-on #modifyPadMarks .sp-dot { z-index: 2; color: #f2f2f2 !important; transition: opacity 0.15s ease-out; } html body.vinyl-on:not(.vinyl-touch) #modifyPadMarks .sp-dot { opacity: 0 !important; } /* VINYL: the needle cursor only shows while the record's being touched, per direct request */ /* (the needle shows up white on the black record) */ /* VINYL: everything else suspended, per direct request */
-html body.four-track #trackwrap-4, html body.four-track #trackwrap-5 { display: none !important; }
+html body.four-track #seqWrap .track-wrap.ft-hidden { display: none !important; } /* 4-TRACK MODE: the two tracks set aside (see _ftPickHidden) are hidden — and silent — but REMEMBERED */
 html body.four-track:not(.modulate-mode) .slot-bar { display: flex !important; } /* 4-TRACK: the SAVE SLOTS right under the 4 tracks (even in PERFORMANCE MODE), per direct request */
 html body.four-track #seqWrap .track-row { padding-top: var(--four-pad, 0px); padding-bottom: var(--four-pad, 0px); box-sizing: content-box; }
 html body.four-track.four-stretch #seqWrap .step-cell { aspect-ratio: auto !important; height: var(--sk-cell-h, auto); } html body.four-track.four-stretch #seqWrap .step-cell::after { scale: 1 var(--sk-sy, 1); } /* STRETCH MODE: the spare height goes INTO the note rows — the markers stretch taller, per direct request */ /* …and what's left of the 6 tracks' height spaces out the note rows, above and below (see _fourTrackLayout) */ /* 4-TRACK MODE: the bottom two tracks are gone, per direct request */
@@ -3187,7 +3187,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 04:43:47 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 04:58:38 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -3195,7 +3195,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
     <div id="loadingStatus" style="margin-top:8px;font-size:0.85rem;color:#f17d21;font-family:'DM Sans',sans-serif;letter-spacing:1px;"></div>
   </div>
   <div id="loadingNote" style="font-size:0.7rem;color:#111;font-weight:700;letter-spacing:0.5px;font-family:'DM Sans',sans-serif;margin-top:8px;max-width:220px;line-height:1.3;">BEST WITH HEADPHONES/SPEAKERS, MAKE SURE SILENT MODE IS OFF</div>
-  <span id="splashMicToggle" role="button" style="display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:8px 12px;border:2px solid #111;border-radius:4px;font-size:0.68rem;color:#111;font-weight:700;letter-spacing:1px;font-family:'DM Sans',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;">SPOOL SAMPLER: <b id="splashMicVal">MIC</b></span>
+  <span id="splashMicToggle" style="display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:16px;font-family:'DM Sans',sans-serif;-webkit-tap-highlight-color:transparent;"><span style="font-size:0.6rem;color:#111;font-weight:700;letter-spacing:1px;">TAPE SPOOL SAMPLES FROM</span><span style="display:inline-flex;border:2px solid #111;border-radius:4px;overflow:hidden;"><span class="smt-opt" data-v="1" role="button" style="padding:7px 14px;font-size:0.68rem;font-weight:700;letter-spacing:1px;cursor:pointer;">MIC</span><span class="smt-opt" data-v="0" role="button" style="padding:7px 14px;font-size:0.68rem;font-weight:700;letter-spacing:1px;cursor:pointer;border-left:2px solid #111;">TRACKS</span></span><b id="splashMicVal" style="display:none;"></b></span>
 </button>
 
 <!-- Sound picker: flat list for one track at a time -->
@@ -7200,7 +7200,7 @@ function _sampColor() {
     const lum = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255; document.documentElement.style.setProperty('--lane-color-sample', col); document.documentElement.style.setProperty('--lane-color-sample-text', lum > 0.55 ? '#111' : '#fff'); return col;
   } catch (e) { return '#24b3a6'; } }
 function _sampAddTrack(S) {
-  const top = window._fourTrack ? 4 : NUM_TRACKS, ok = tr => tr < top && !trackSweep[tr];
+  const top = NUM_TRACKS, ok = tr => !trackSweep[tr] && !(window._fourTrack && window._ftHidden && window._ftHidden.includes(tr)); // (never a set-aside track in 4-TRACK MODE)
   let cands = []; for (let tr = 0; tr < top; tr++) { const k = trackInstruments[tr]; if (!ok(tr) || _isSampKey(k) || TONAL_KEYS.has(k)) continue; let own = false; try { own = _isBeatOwnedTrack(tr); } catch (e) {} if (own) continue; cands.push(tr); }
   cands.sort((a, b) => ((grid[b].some(v => v > 0) && !trackMuted[b]) ? 0 : 1) - ((grid[a].some(v => v > 0) && !trackMuted[a]) ? 0 : 1)); // (muted / empty percussion tracks go first)
   let tr = cands.length ? cands[0] : -1;
@@ -8007,7 +8007,7 @@ function fireStepAudio(step, t) {
     _markKickBassDuck(step, t);
     for (let tr = 0; tr < NUM_TRACKS; tr++) {
       if (trackMuted[tr]) continue;
-      if (window._fourTrack && tr >= 4) continue; // 4-TRACK MODE: tracks 5 and 6 never sound
+      if (window._fourTrack && window._ftHidden && window._ftHidden.includes(tr)) continue; // 4-TRACK MODE: the two set-aside tracks never sound
       const _renderThisTrack = !_renderTapTracks || _renderTapTracks.has(tr);
       const gs = (step - trackOffset[tr] + NUM_STEPS) % NUM_STEPS;
       const rawVal = (window._padMute && window._padMute[tr * NUM_STEPS + gs]) ? 0 : grid[tr][gs]; // MODIFY pad: muted (not removed) notes
@@ -19996,7 +19996,7 @@ function randAll(mode, opts) {
   // into the extra tracks instead (see the k = pool[poolIdx++] || ...
   // fallback below) rather than leaving any of them empty.
   const _emptyTrackIndices = new Set();
-  if (window._fourTrack) { _emptyTrackIndices.add(4); _emptyTrackIndices.add(5); } // 4-TRACK MODE: tracks 5 and 6 left empty
+  if (window._fourTrack) { window._ftHidden = [4, 5]; try { _ftApplyClasses(); } catch (e) {} _emptyTrackIndices.add(4); _emptyTrackIndices.add(5); } // 4-TRACK MODE: a NEW pattern puts tracks 5 and 6 aside, empty (what was set aside before is let go)
   // NEVER any empty tracks now, at any INTENSITY, per direct request — all
   // 6 tracks always get notes. (Old low-intensity silencing kept below but
   // disabled.)
@@ -21062,6 +21062,7 @@ function _applySnapExtras(snap) {
     try { if (typeof S.swing === 'number') setSwingVal(S.swing); } catch (e) {}
   }
   if (snap.graph && window._graphApply) { try { window._graphApply(snap.graph); } catch (e) {} }
+  if (typeof snap.fourTrack === 'boolean') { try { window._fourTrack = snap.fourTrack; window._ftHidden = Array.isArray(snap.ftHidden) && snap.ftHidden.length === 2 ? snap.ftHidden.slice() : [4, 5]; localStorage.setItem('sifi4Track', snap.fourTrack ? '1' : '0'); _applyFourTrack(); } catch (e) {} }
 }
 function snapshotState() {
   return {
@@ -21108,6 +21109,7 @@ function snapshotState() {
     // FULL RECALL, per direct request: the GRAPH (whether it's on, its mode, axes, cursor, orbit shape / length, jump timing / box)
     // and the sound settings that shape what was playing (8-BIT MIX, DELAY TIME + LEVEL, DRUMS FX, SWING) travel with slots / A/B / tapes
     graph: (() => { try { return window._graphSnap ? window._graphSnap() : null; } catch (e) { return null; } })(),
+    fourTrack: !!window._fourTrack, ftHidden: (window._ftHidden || [4, 5]).slice(), // 4 / 6 TRACKS (and which two are set aside) — A/B, slots and tapes bring it back, per direct request
     sound: (() => { try { const el = id => document.getElementById(id); return { eight: window._eightBitMix || 0, dtime: el('fxEchoExtraSlider') ? +el('fxEchoExtraSlider').value : null, dlevel: el('fxEchoLevelSlider') ? +el('fxEchoLevelSlider').value : null,
       drums: (typeof _beatChoke !== 'undefined') ? (_beatChoke ? 1 : _beatPump ? 2 : _beatFx ? 3 : 0) : null, swing: (typeof swingVal === 'number') ? swingVal : null }; } catch (e) { return null; } })(),
     // Full color palette — TOP ROW, TRACK BUTTONS, HIGHLIGHT, HIGHLIGHT 2,
@@ -23477,15 +23479,21 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
   const SAMP_MAX = 5;
   // THE MICROPHONE, per direct request: holding the spool now records from the phone's MIC (the first time, the phone asks for
   // permission). Playback pauses while it listens — so the speaker isn't recorded back in — and carries on when you let go.
-  window._sampMic = (() => { try { const v = localStorage.getItem('sifiSampMic'); return v === null ? true : v === '1'; } catch (e) { return true; } })(); // SPOOL SAMPLER source — MIC (default) or TRACKS — set on the splash page, REMEMBERED, per direct request
-  { const sync = () => { const v = document.getElementById('splashMicVal'); if (v) v.textContent = window._sampMic ? 'MIC' : 'TRACKS'; };
+  window._sampMic = (() => { try { const v = localStorage.getItem('sifiSampMic2'); return v === null ? true : v === '1'; } catch (e) { return true; } })(); // (sifiSampMic2: a fresh start at MIC — the first version of the switch was easy to flip by mistake) // SPOOL SAMPLER source — MIC (default) or TRACKS — set on the splash page, REMEMBERED, per direct request
+  { // the splash page's choice: two clear options, MIC / TRACKS — the chosen one solid, per direct request (it read like a mic-permission button)
+    const sync = () => { document.querySelectorAll('#splashMicToggle .smt-opt').forEach(o => { const on = (o.dataset.v === '1') === !!window._sampMic; o.style.background = on ? '#111' : 'transparent'; o.style.color = on ? '#f5f0e8' : '#111'; }); };
     const wire = () => { const t = document.getElementById('splashMicToggle'); if (!t || t._w) return; t._w = true; sync();
-      const flip = e => { e.stopPropagation(); e.preventDefault(); window._sampMic = !window._sampMic; try { localStorage.setItem('sifiSampMic', window._sampMic ? '1' : '0'); } catch (er) {} sync(); };
-      t.addEventListener('click', flip); ['pointerdown', 'pointerup', 'touchstart', 'mousedown', 'mouseup'].forEach(k => t.addEventListener(k, e => e.stopPropagation()));
-      t.addEventListener('touchend', flip, { passive: false }); };
+      const pick = e => { e.stopPropagation(); e.preventDefault(); const o = e.target.closest && e.target.closest('.smt-opt'); if (!o) return; window._sampMic = o.dataset.v === '1'; try { localStorage.setItem('sifiSampMic2', window._sampMic ? '1' : '0'); } catch (er) {} sync(); };
+      t.addEventListener('click', pick); ['pointerdown', 'pointerup', 'touchstart', 'mousedown', 'mouseup'].forEach(k => t.addEventListener(k, e => e.stopPropagation()));
+      t.addEventListener('touchend', pick, { passive: false }); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire(); }
   // MIC chosen: permission is asked for right there on the splash tap (switched straight off again — it's only opened while the spool is held)
-  window._splashMicAsk = () => { if (!window._sampMic || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+  // BLUETOOTH, per direct report: opening the mic makes iOS switch Bluetooth headphones / speakers to their low-quality 'hands-free' mode (or to
+  // the phone's speaker). So the mic is NOT opened at start-up any more (permission is asked on the first hold instead), and the audio
+  // session is put back to PLAYBACK the moment the mic is closed (Safari 16.4+: navigator.audioSession), so Bluetooth goes back to full quality.
+  window._audioSessionPlayback = () => { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} };
+  try { window._audioSessionPlayback(); } catch (e) {}
+  window._splashMicAsk = () => { return; /* (switched off — see above) */ if (!window._sampMic || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(st => { st.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); }).catch(() => {}); };
   function _sampResume(r) { if (r && r.wasPlaying && typeof playing !== 'undefined' && !playing) { setTimeout(() => { try { if (!playing) { window._silentPlayToggle = true; togglePlay(); window._silentPlayToggle = false; } } catch (e) { window._silentPlayToggle = false; } }, 30); } }
   // the TRACKS way (the original): taps the tonal, non-bass tracks — used when the splash page's SPOOL SAMPLER is set to TRACKS
@@ -23509,24 +23517,43 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     const R0 = { pending: true, cancelled: false, L: [], R: [], rate: ctx.sampleRate, lvl: 1, wasPlaying: typeof playing !== 'undefined' && playing, n: 0 };
     _sampRec = R0; wrap.classList.add('sampling'); try { _showNotice('MIC…'); } catch (e) {}
     if (R0.wasPlaying) { window._silentPlayToggle = true; try { togglePlay(); } catch (e) {} window._silentPlayToggle = false; try { _stopSilenceAll(); } catch (e) {} } // (playback paused while it listens)
+    try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(stream => {
-      if (R0.cancelled || _sampRec !== R0) { stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); return; }
+      if (R0.cancelled || _sampRec !== R0) { stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); try { window._audioSessionPlayback(); } catch (e) {} return; }
       try { if (ctx.state !== 'running') ctx.resume(); } catch (e) {} try { _stopGateOpen(); } catch (e) {}
+      // iPHONE FIX, per direct report (the sample wasn't coming from the mic): Safari can feed SILENCE from the mic into Web Audio (sample-
+      // rate / audio-session quirks). So the mic is recorded by the phone's own RECORDER (MediaRecorder) — the same thing a voice memo
+      // uses — and decoded when you let go. (The old Web Audio way stays as the fallback where there's no recorder.)
+      if (typeof MediaRecorder !== 'undefined') {
+        let mime = ''; try { mime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'].find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || ''; } catch (e) {}
+        let rec = null; try { rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); } catch (e) { rec = null; }
+        if (rec) { const chunks = []; rec.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); }; try { rec.start(); } catch (e) {}
+          Object.assign(R0, { pending: false, stream, rec, chunks, mime: rec.mimeType || mime, t0: performance.now() }); try { _showNotice('RECORDING FROM THE MIC…'); } catch (e) {}
+          R0.maxT = setTimeout(() => { if (_sampRec === R0) _sampStop(); }, SAMP_MAX * 1000); return; } }
       const src = ctx.createMediaStreamSource(stream), sp = ctx.createScriptProcessor(4096, 2, 2), sink = ctx.createGain(); sink.gain.value = 0;
       const max = Math.round(SAMP_MAX * ctx.sampleRate);
       sp.onaudioprocess = ev => { if (R0.n >= max || R0.cancelled) return; const a = ev.inputBuffer.getChannelData(0), b = ev.inputBuffer.numberOfChannels > 1 ? ev.inputBuffer.getChannelData(1) : a;
         const k = Math.min(a.length, max - R0.n); R0.L.push(a.slice(0, k)); R0.R.push(b.slice(0, k)); R0.n += k; if (R0.n >= max) setTimeout(_sampStop, 0); };
       src.connect(sp); sp.connect(sink); sink.connect(ctx.destination);
       Object.assign(R0, { pending: false, stream, src, sp, sink }); try { _showNotice('RECORDING FROM THE MIC…'); } catch (e) {}
-    }).catch(e => { console.warn('mic', e); if (_sampRec === R0) { _sampRec = null; wrap.classList.remove('sampling'); } try { _showNotice('MIC NOT ALLOWED — CHECK SETTINGS > SAFARI > MICROPHONE'); } catch (er) {} _sampResume(R0); });
+    }).catch(e => { console.warn('mic', e); try { window._audioSessionPlayback(); } catch (er) {} if (_sampRec === R0) { _sampRec = null; wrap.classList.remove('sampling'); } try { _showNotice('MIC NOT ALLOWED — CHECK SETTINGS > SAFARI > MICROPHONE'); } catch (er) {} _sampResume(R0); });
   }
   function _sampStop() {
     const r = _sampRec; if (!r) return; _sampRec = null; wrap.classList.remove('sampling');
     if (r.pending) { r.cancelled = true; try { _showNotice('HOLD THE SPOOL A LITTLE LONGER'); } catch (e) {} _sampResume(r); return; } // (let go before the mic was ready)
+    if (r.rec) { clearTimeout(r.maxT); // the RECORDER take: stop it, decode it, then the same as any other take
+      r.rec.onstop = () => { try { r.stream.getTracks().forEach(t => t.stop()); } catch (e) {} try { window._audioSessionPlayback(); } catch (e) {} _sampResume(r); // (Bluetooth back to full quality)
+        const blob = new Blob(r.chunks, { type: r.mime || 'audio/mp4' }); try { _showNotice('MIC — …'); } catch (e) {}
+        blob.arrayBuffer().then(ab => new Promise((ok, bad) => { try { const pr = ctx.decodeAudioData(ab, ok, bad); if (pr && pr.then) pr.then(ok, bad); } catch (e) { bad(e); } })).then(buf => {
+          const L = buf.getChannelData(0).slice(), R = (buf.numberOfChannels > 1 ? buf.getChannelData(1) : buf.getChannelData(0)).slice();
+          _sampFinish({ L: [L], R: [R], rate: buf.sampleRate, lvl: 1, mic: true }); }).catch(e => { console.warn('mic decode', e); try { _showNotice('COULDN\'T READ THE MIC RECORDING — TRY AGAIN'); } catch (er) {} }); };
+      try { r.rec.stop(); } catch (e) { try { r.rec.onstop(); } catch (er) {} } return; }
     if (r.tracks) { try { r.taps.forEach(t => { try { t.disconnect(r.sum); } catch (e) {} }); r.sum.disconnect(); r.sp.disconnect(); r.sink.disconnect(); r.sp.onaudioprocess = null; } catch (e) {} }
-    else { try { r.src.disconnect(); r.sp.disconnect(); r.sink.disconnect(); r.sp.onaudioprocess = null; } catch (e) {} try { r.stream.getTracks().forEach(t => t.stop()); } catch (e) {} } // (the mic is switched straight off again)
-    _sampResume(r);
-    if (!r.tracks) { let pk = 0; r.L.forEach(c => { for (let i = 0; i < c.length; i++) { const v = Math.abs(c[i]); if (v > pk) pk = v; } }); r.R.forEach(c => { for (let i = 0; i < c.length; i++) { const v = Math.abs(c[i]); if (v > pk) pk = v; } });
+    else { try { r.src.disconnect(); r.sp.disconnect(); r.sink.disconnect(); r.sp.onaudioprocess = null; } catch (e) {} try { r.stream.getTracks().forEach(t => t.stop()); } catch (e) {} try { window._audioSessionPlayback(); } catch (e) {} } // (the mic is switched straight off again)
+    _sampResume(r); _sampFinish(Object.assign(r, { mic: !r.tracks }));
+  }
+  function _sampFinish(r) { // (every take ends up here: the mic one brought up to level, trimmed to whole beats, onto its own SAMPLE track)
+    if (r.mic) { let pk = 0; r.L.forEach(c => { for (let i = 0; i < c.length; i++) { const v = Math.abs(c[i]); if (v > pk) pk = v; } }); r.R.forEach(c => { for (let i = 0; i < c.length; i++) { const v = Math.abs(c[i]); if (v > pk) pk = v; } });
       if (pk > 0.0005) { const g = 0.8 / pk; r.L.forEach(c => { for (let i = 0; i < c.length; i++) c[i] *= g; }); r.R.forEach(c => { for (let i = 0; i < c.length; i++) c[i] *= g; }); } } // (the mic take brought up to a healthy level)
     const total = r.L.reduce((a, c) => a + c.length, 0); if (total < r.rate * 0.05) { try { _showNotice('TOO SHORT — HOLD THE SPOOL'); } catch (e) {} return; }
     // ROUNDED BACK TO WHOLE QUARTER NOTES, per direct request: the grab is trimmed down to the nearest whole number of quarter notes at the
@@ -29174,24 +29201,29 @@ let _turboOn = true; // BOOST ON by default, per direct request (the limiter / +
 // 4-TRACK MODE (SETTINGS), per direct request: only 4 tracks — the bottom two (tracks 5 and 6) are hidden, silent and left empty,
 // and RAND fills the 4 with the same tonal / percussion balance as it gives the 6. Remembered between visits.
 window._fourTrack = (() => { try { return localStorage.getItem('sifi4Track') === '1'; } catch (e) { return false; } })();
+window._ftHidden = [4, 5]; window._ftAutoWas = {};
+// 6 → 4, per direct request: which two tracks are set aside — PERCUSSION first (the lowest on screen first), then SAMPLE tracks, then tonal
+// tracks; the drum pattern's own tracks and locked tracks only if there's nothing else; the BASS NEVER. They're hidden and silent, but
+// everything on them is REMEMBERED — back to 6 and they're there as before (until a new pattern, which lets them go).
+function _ftPickHidden() {
+  const score = tr => { const k = trackInstruments[tr]; if (_BASS_KEYS_FOR_TRIM.has(k)) return 1e6; let sc = _isSampKey(k) ? 20 : TONAL_KEYS.has(k) ? 40 : 0;
+    try { if (_isBeatOwnedTrack(tr)) sc += 10; } catch (e) {} if (trackSweep[tr]) sc += 5; if (!grid[tr].some(v => v > 0) || trackMuted[tr]) sc -= 3; return sc - tr * 0.01; };
+  return [...Array(NUM_TRACKS).keys()].sort((a, b) => score(a) - score(b)).slice(0, 2).sort((a, b) => a - b);
+}
+function _ftApplyClasses() { const on = !!window._fourTrack, H = window._ftHidden || [4, 5]; for (let tr = 0; tr < NUM_TRACKS; tr++) { const w = document.getElementById(`trackwrap-${tr}`); if (w) w.classList.toggle('ft-hidden', on && H.includes(tr)); } }
 function _applyFourTrack() {
-  const on = !!window._fourTrack; document.body.classList.toggle('four-track', on);
+  const on = !!window._fourTrack; document.body.classList.toggle('four-track', on); _ftApplyClasses();
   { const tb = document.getElementById('trackCountBadge'); if (tb) tb.textContent = on ? '4' : '6'; } // (the logo's 4 / 6)
   const b = document.getElementById('fourTrackBtn'); if (b) { b.textContent = '4-TRACK MODE: ' + (on ? 'ON' : 'OFF'); b.style.background = on ? '#111' : '#555'; }
   try { _fourTrackLayout(); requestAnimationFrame(() => { try { _fourTrackLayout(); } catch (e) {} }); } catch (e) {}
-  if (!on) return;
-  for (let tr = 4; tr < NUM_TRACKS; tr++) {
-    try { if (autoShiftStops[tr]) autoShiftStops[tr](); } catch (e) {}
-    try { trackSweep[tr] = false; } catch (e) {}
-    try { grid[tr] = grid[tr].map(() => 0); redrawTrackCells(tr); } catch (e) {}
-  }
 }
 // 4-TRACK layout: the space the two missing tracks took, less the SAVE SLOTS' row, is shared out as padding above and below each
 // of the 4 note rows (8 equal parts), so the block ends where the 6 tracks did. Measured live — it follows every display mode.
 function _fourTrackLayout() {
   const b = document.body; if (!b.classList.contains('four-track')) { b.style.removeProperty('--four-pad'); return; }
   if (b.classList.contains('modulate-mode')) return; // (no tracks shown in MODULATE)
-  const t0 = document.getElementById('trackwrap-0'), t1 = document.getElementById('trackwrap-1'), sb = document.getElementById('slotBar'); if (!t0 || !t1 || !sb) return;
+  const vis = [...document.querySelectorAll('#seqWrap .track-wrap')].filter(e => !e.classList.contains('ft-hidden') && e.offsetParent !== null).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+  const t0 = vis[0], t1 = vis[1], sb = document.getElementById('slotBar'); if (!t0 || !t1 || !sb) return; // (the first two VISIBLE tracks — whichever two are set aside)
   const cur = parseFloat(b.style.getPropertyValue('--four-pad')) || 0, curX = parseFloat(b.style.getPropertyValue('--sk-extra')) || 0;
   const pitch = (t1.getBoundingClientRect().top - t0.getBoundingClientRect().top) - 2 * cur - curX; if (!(pitch > 0)) return; // one track + its gap, without the padding / stretch
   const sr = sb.getBoundingClientRect(), sh = sr.height + (parseFloat(getComputedStyle(sb).marginTop) || 0);
@@ -29199,7 +29231,7 @@ function _fourTrackLayout() {
   const stretch = b.classList.contains('four-stretch');
   const pad = stretch ? 0 : extra / 2, x = stretch ? extra : 0;
   if (Math.abs(pad - cur) > 0.5) b.style.setProperty('--four-pad', pad.toFixed(1) + 'px');
-  if (Math.abs(x - curX) > 0.5 || (stretch && !b.style.getPropertyValue('--sk-cell-h'))) { const c = document.querySelector('#trackwrap-0 .step-cell'); const cw = c ? c.getBoundingClientRect().width : 0;
+  if (Math.abs(x - curX) > 0.5 || (stretch && !b.style.getPropertyValue('--sk-cell-h'))) { const c = t0.querySelector('.step-cell'); const cw = c ? c.getBoundingClientRect().width : 0;
     if (stretch && cw > 0) { b.style.setProperty('--sk-extra', x.toFixed(1)); b.style.setProperty('--sk-cell-h', (cw + x).toFixed(1) + 'px'); b.style.setProperty('--sk-sy', ((cw + x) / cw).toFixed(3)); }
     else { b.style.removeProperty('--sk-extra'); b.style.removeProperty('--sk-cell-h'); b.style.removeProperty('--sk-sy'); } }
 }
@@ -29213,11 +29245,16 @@ function toggleStretchMode() { window._stretchMode = !window._stretchMode; try {
   tb.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); try { toggleFourTrack(); playUiSound('tinyclick'); } catch (er) {} }); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire(); })();
 function toggleFourTrack() {
-  window._fourTrack = !window._fourTrack; try { localStorage.setItem('sifi4Track', window._fourTrack ? '1' : '0'); } catch (e) {}
-  _applyFourTrack(); try { markModified(); } catch (e) {}
-  try { _showNotice(window._fourTrack ? '4-TRACK MODE — RAND (+) FOR A 4-TRACK PATTERN' : '6 TRACKS — RAND (+) TO FILL THEM'); } catch (e) {}
+  try { _recallSnapB = snapshotState(); } catch (e) {} // A/B: switching 4 / 6 is a change it can go back on, per direct request
+  const goingTo4 = !window._fourTrack;
+  if (goingTo4) { window._ftHidden = _ftPickHidden(); window._ftAutoWas = {}; window._ftHidden.forEach(tr => { if (autoShiftStops[tr]) { window._ftAutoWas[tr] = true; try { autoShiftStops[tr](); } catch (e) {} } }); }
+  window._fourTrack = goingTo4; try { localStorage.setItem('sifi4Track', window._fourTrack ? '1' : '0'); } catch (e) {}
+  _applyFourTrack();
+  if (!goingTo4) { Object.keys(window._ftAutoWas || {}).forEach(tr => { const rb = document.getElementById(`randbtn-${tr}`); if (rb && rb._restartAuto && !autoShiftStops[tr]) { try { rb._restartAuto(); } catch (e) {} } }); window._ftAutoWas = {}; } // (their AUTO NOTES back on too)
+  try { markModified(); } catch (e) {}
+  try { _showNotice(goingTo4 ? `4 TRACKS — ${window._ftHidden.map(t => t + 1).join(' & ')} SET ASIDE` : '6 TRACKS — BACK AS THEY WERE'); } catch (e) {}
 }
-setInterval(() => { if (!window._fourTrack) return; try { for (let tr = 4; tr < NUM_TRACKS; tr++) { if (grid[tr] && grid[tr].some(v => v > 0)) { grid[tr] = grid[tr].map(() => 0); try { redrawTrackCells(tr); } catch (e) {} } if (autoShiftStops[tr]) { try { autoShiftStops[tr](); } catch (e) {} } } } catch (e) {} }, 400); // (anything that later writes notes onto tracks 5 / 6 is cleared — they're silent regardless)
+setInterval(() => { if (!window._fourTrack) return; try { (window._ftHidden || []).forEach(tr => { if (autoShiftStops[tr]) { try { autoShiftStops[tr](); } catch (e) {} } }); } catch (e) {} }, 400); // (set-aside tracks don't run AUTO NOTES)
 try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { try { _applyStretchMode(); _applyFourTrack(); } catch (e) {} }); else setTimeout(() => { try { _applyStretchMode(); _applyFourTrack(); } catch (e) {} }, 0); } catch (e) {}
 function toggleTurbo() {
   _turboOn = !_turboOn;
