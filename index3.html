@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 22:21:10 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 22:46:10 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3194,7 +3194,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 22:21:10 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 22:46:10 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -23569,8 +23569,12 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     try { if (navigator.audioSession) { navigator.audioSession.type = 'auto'; navigator.audioSession.type = 'playback'; } } catch (e) {}
     try { if (ctx && !(ctx instanceof OfflineAudioContext) && ctx.state === 'running' && ctx.suspend && !(typeof playing !== 'undefined' && playing)) { /* (never while the music's playing — a cancelled countdown) */ ctx.suspend().then(() => setTimeout(() => { try { ctx.resume(); } catch (e) {} }, 250)).catch(() => {}); } } catch (e) {} };
   try { window._audioSessionPlayback(); } catch (e) {}
-  window._splashMicAsk = () => { return; /* (switched off — see above) */ if (!window._sampMic || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(st => { st.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); }).catch(() => {}); };
+  // THE MIC ASKED FOR ON THE SPLASH PAGE, per direct request: the 'tap to load' tap also asks for the mic (if the phone hasn't already said yes)
+  // and lets it go again straight away — so the question is out of the way before any music, and the spool just counts in and records.
+  window._splashMicAsk = () => { if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || window._micGranted || window._micPerm === 'granted') return;
+    window._micBusy = true; try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
+    const done = () => { try { if (navigator.audioSession) { navigator.audioSession.type = 'auto'; navigator.audioSession.type = 'playback'; } } catch (e) {} clearTimeout(window._micBusyT); window._micBusyT = setTimeout(() => { window._micBusy = false; }, 3500); };
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(st => { st.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); window._micGranted = true; done(); }).catch(done); };
   function _sampResume(r) { clearTimeout(window._micBusyT); window._micBusyT = setTimeout(() => { window._micBusy = false; }, 3500); /* (the OVERLOAD guard back on once things have settled) */ if (r && r.wasPlaying && typeof playing !== 'undefined' && !playing) { setTimeout(() => { /* (after a MIC take: a moment's pause first, so Bluetooth is back in full quality before the music comes back in) */ try { if (!playing) { window._silentPlayToggle = true; togglePlay(); window._silentPlayToggle = false; } } catch (e) { window._silentPlayToggle = false; } }, (r && r.tracks) ? 30 : 900); } }
   // the TRACKS way (the original): taps the tonal, non-bass tracks — used when the splash page's SPOOL SAMPLER is set to TRACKS
   function _sampStartTracks() {
@@ -23587,10 +23591,20 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     /* (lvl 1: it's taken BEFORE the main volume, and the SAMPLE track plays back through the same main volume) */
     const lw = document.getElementById('leftReelWrap'); R0.wrapEl = lw; _sampRec = R0; if (lw) lw.classList.add('sampling'); try { _showNotice('SAMPLING THE TRACKS…'); } catch (e) {}
   }
+  try { if (navigator.permissions && navigator.permissions.query) navigator.permissions.query({ name: 'microphone' }).then(st => { window._micPerm = st.state; st.onchange = () => { window._micPerm = st.state; }; }).catch(() => {}); } catch (e) {} // (does the phone already allow the mic?)
   function _sampStart() {
     if (!ctx || ctx instanceof OfflineAudioContext || _sampRec) return;
     if (!window._sampMic) { _sampStartTracks(); return; } // (SPOOL SAMPLER: TRACKS — set on the splash page)
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { try { _showNotice('NO MICROPHONE HERE'); } catch (e) {} return; }
+    // THE MIC QUESTION OUT OF THE WAY FIRST, per direct request: if the phone hasn't said yes to the mic yet, this press only ASKS (and lets the
+    // mic straight go again) — no countdown, no take. Once it's allowed, the next hold counts in and records with nothing popping up.
+    if (window._micPerm !== 'granted' && !window._micGranted) {
+      if (window._micAsking) return; window._micAsking = true; window._micBusy = true; try { _showNotice('ALLOW THE MIC — THEN HOLD THE SPOOL TO RECORD'); } catch (e) {}
+      try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
+      const done = ok => { window._micAsking = false; try { window._micRelease(); } catch (e) {} clearTimeout(window._micBusyT); window._micBusyT = setTimeout(() => { window._micBusy = false; }, 3500);
+        try { _showNotice(ok ? 'MIC READY — HOLD THE SPOOL TO RECORD' : 'MIC NOT ALLOWED — CHECK SETTINGS > SAFARI > MICROPHONE'); } catch (e) {} };
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(st => { try { window._micStreams.add(st); } catch (e) {} window._micGranted = true; done(true); }).catch(() => done(false));
+      return; }
     const R0 = { pending: true, cancelled: false, L: [], R: [], rate: ctx.sampleRate, lvl: 1, wasPlaying: typeof playing !== 'undefined' && playing, n: 0 };
     _sampRec = R0; wrap.classList.add('sampling');
     // A 4-BEEP COUNTDOWN, per direct request: three low beeps and a high one, a beat apart (the pattern's tempo, kept between 0.35s and 0.7s),
@@ -23614,7 +23628,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     let _latO = 0.1; try { _latO = Math.max(0.03, (ctx.outputLatency || 0) + (ctx.baseLatency || 0)) || 0.1; if (!ctx.outputLatency) _latO = Math.max(_latO, 0.12); } catch (e) {}
     const _openMic = () => { if (R0.cancelled || _sampRec !== R0) return; try { _showNotice('OPENING THE MIC…'); } catch (e) {}
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
-    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(stream => { try { window._micStreams.add(stream); } catch (e) {}
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(stream => { try { window._micStreams.add(stream); } catch (e) {} window._micGranted = true;
       if (R0.cancelled || _sampRec !== R0) { try { window._micRelease(); } catch (e) {} return; }
       try { if (ctx.state !== 'running') ctx.resume(); } catch (e) {} /* (the STOP gate stays CLOSED while the mic listens — opening it here let the music's tails (reverb / delay) back out of the speaker and into the take, per direct report) */
       // iPHONE FIX, per direct report (the sample wasn't coming from the mic): Safari can feed SILENCE from the mic into Web Audio (sample-
