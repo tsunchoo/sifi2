@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 23:39:17 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 23:41:32 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3208,7 +3208,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 23:39:17 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 23:41:32 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7255,7 +7255,7 @@ function _sampAddTrack(S) {
   try { if (autoShiftStops[tr]) autoShiftStops[tr](); } catch (e) {} try { if (trackChink[tr]) _setChink(tr, false); } catch (e) {}
   const prev = trackInstruments[tr]; try { _setInstrVolOffset(tr, prev, key); } catch (e) {}
   trackInstruments[tr] = key; try { _trackInstrumentTouched[tr] = true; } catch (e) {}
-  if (S.kind === 'mic') { try { trackVolume[tr] = volPosToGain(0.35); if (trackGainNodes[tr] && ctx) trackGainNodes[tr].gain.setTargetAtTime(trackVolume[tr], ctx.currentTime, 0.01); const vb = document.getElementById(`vbar-${tr}`); if (vb) _setVolFillPct(vb, 0.35); } catch (e) {} } // a MIC track's VOL slider starts at about 35%, per direct request
+  if (false && S.kind === 'mic') { try { trackVolume[tr] = volPosToGain(0.35); /* (retired — the sample itself is levelled to match now, so the VOL slider works like any other track's) */ if (trackGainNodes[tr] && ctx) trackGainNodes[tr].gain.setTargetAtTime(trackVolume[tr], ctx.currentTime, 0.01); const vb = document.getElementById(`vbar-${tr}`); if (vb) _setVolFillPct(vb, 0.35); } catch (e) {} } // a MIC track's VOL slider starts at about 35%, per direct request
   trackMuted[tr] = false; try { updateTrackMute(tr); } catch (e) {} trackOffset[tr] = 0;
   grid[tr].fill(0); grid[tr][0] = 2; trackLegatoLen[tr] = { 0: _sampSteps(tr) }; try { delete trackPitchOverride[tr]; } catch (e) {} // ONE NOTE on the 1, as long as the sample
   try { const tb = document.getElementById(`tbtn-${tr}`); if (tb) tb.textContent = INSTRUMENTS[key].name; } catch (e) {}
@@ -7282,7 +7282,7 @@ function _sampWinClose() { const w = document.getElementById('sampWin'); if (w) 
 function _sampPreview(S) { try { if (!ctx || ctx instanceof OfflineAudioContext || !S) return; if (ctx.state !== 'running') ctx.resume();
   const b = ctx.createBuffer(2, S.len, S.rate); b.copyToChannel(S.L.subarray ? S.L.subarray(0, S.len) : S.L, 0); b.copyToChannel(S.R.subarray ? S.R.subarray(0, S.len) : S.R, 1);
   if (window._sampPrevSrc) { try { window._sampPrevSrc.stop(); } catch (e) {} }
-  const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = b; g.gain.value = Math.min(1, (S.lvl || 1) * volPosToGain(0.5)); src.connect(g); g.connect(ctx.destination); src.start(); window._sampPrevSrc = src; src.onended = () => { try { g.disconnect(); } catch (e) {} }; } catch (e) {} }
+  const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = b; g.gain.value = Math.min(1, (S.lvl || 1) * (S.kind === 'trk' ? 1 : 0.316)); src.connect(g); g.connect(ctx.destination); src.start(); window._sampPrevSrc = src; src.onended = () => { try { g.disconnect(); } catch (e) {} }; } catch (e) {} }
 function _sampRename(n, nm) { const S = window._sampBufs[n]; if (!S) return; nm = String(nm || '').toUpperCase().replace(/\s+/g, ' ').trim().slice(0, 18); if (!nm) return;
   S.name = nm; const key = 'samp' + n; if (INSTRUMENTS[key]) INSTRUMENTS[key].name = nm;
   for (let t = 0; t < NUM_TRACKS; t++) if (trackInstruments[t] === key) { const tb = document.getElementById(`tbtn-${t}`); if (tb) tb.textContent = nm; }
@@ -7344,7 +7344,7 @@ function _playSampNote(tr, isAccent, time, stepIdx) {
   const dest = getSynthConnectNode(tr); if (!dest) return; const ac = dest.context;
   if (!S.bufs) S.bufs = new Map(); let buf = S.bufs.get(ac); if (!buf) { buf = ac.createBuffer(2, S.len, S.rate); buf.copyToChannel(S.L, 0); buf.copyToChannel(S.R, 1); S.bufs.set(ac, buf); }
   const pv = _sampVoice[tr]; if (pv && pv.ac === ac) { try { pv.g.gain.cancelScheduledValues(time); pv.g.gain.setValueAtTime(pv.g.gain.value, time); pv.g.gain.linearRampToValueAtTime(0, time + 0.006); pv.src.stop(time + 0.012); } catch (e) {} } // a new note CUTS the last one
-  const src = ac.createBufferSource(); src.buffer = buf; const g = ac.createGain(); const lv = (S.lvl || 1) * (isAccent ? 1 : 0.6) ; /* NO boost (the +2dB was taken off, per direct request) */
+  const src = ac.createBufferSource(); src.buffer = buf; const g = ac.createGain(); const lv = (S.lvl || 1) * (isAccent ? 1 : 0.6) * (S.kind === 'trk' ? 1 : 0.316); /* MIC samples −10dB at source, per direct report (way louder than the instruments — audible with VOL near zero): a mic take is levelled up to near full scale, the built-in sounds sit far lower. SAMPLED ones keep the level they had in the mix. */
   let dur = buf.duration; try { const L = stepIdx != null && trackLegatoLen[tr] && trackLegatoLen[tr][stepIdx]; if (L) dur = Math.min(buf.duration, L * stepDuration()); } catch (e) {}
   g.gain.setValueAtTime(0, time); g.gain.linearRampToValueAtTime(lv, time + 0.004); g.gain.setValueAtTime(lv, Math.max(time + 0.005, time + dur - 0.008)); g.gain.linearRampToValueAtTime(0, time + dur);
   src.connect(g); g.connect(dest); src.start(time); src.stop(time + dur + 0.02); const me = { src, g, ac }; _sampVoice[tr] = me;
