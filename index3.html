@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-01 23:16:51 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 01:10:49 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3175,7 +3175,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-01 23:16:51 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 01:10:49 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7900,7 +7900,7 @@ function scheduler() {
       }
     }
     } // end !_muteForTransition
-    nextStepTime += stepDuration();
+    window._vinylLastAt = nextStepTime; nextStepTime += stepDuration() / Math.max(0.002, window._vinylRate == null ? 1 : window._vinylRate); // VINYL: the record's speed (1 = normal; tempo only — note lengths and pitch unchanged)
     { try { if (window._padBarTick) window._padBarTick(nextStepTime, (step + 1) % NUM_STEPS); } catch (e) {} } /* every 16th now (was each beat's last 16th) — for JUMP's ½ / ¼ BEAT */ // MODULATE's JUMP: counted in BEATS now — each beat's last 16th is planned — pick + set up the next place now, ready for the 1
   }
 }
@@ -8466,12 +8466,14 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
 (function () {
   let pad = null, raf = 0, pend = null, held = false;
   let padLight = false; // (a JUMP landing OFF the beat at ½ / ¼ BEAT: only the cheap settings move — see soundAxes)
-  let jumpOn = false, jumpBars = 0, jumpRaf = 0; // A = JUMP (see setJump below)
+  let jumpOn = false, jumpBars = 0, jumpRaf = 0;
+  let vinylOn = false, vinylRaf = 0, vinylA = -Math.PI / 2, vinylRate = 1, vinylLast = 0, vinylGrab = null; // VINYL mode (see vinylTick) // A = JUMP (see setJump below)
   let jumpBox = null; // JUMP's BOUNDING BOX (graph units {x0, y0, x1, y1}) — pinched with two fingers in JUMP; null = the whole graph
   let orbitBars = 4; try { const v = +localStorage.getItem('sifiOrbitBars3'); if ([0.25, 0.5, 1, 2, 4, 8, 16].includes(v)) orbitBars = v; } catch (e) {} // ORBIT: one lap every N bars (HOLD the MODE button in ORBIT), per direct request
   let jumpEvery = 4; try { const v = +localStorage.getItem('sifiJumpBeats2'); /* DEFAULT 1 BAR now (4 beats), per direct request */ if ([0.25, 0.5, 1, 2, 4, 8, 16].includes(v)) jumpEvery = v; } catch (e) {} // JUMP (teleport) every N BEATS — 1 beat by default now, per direct request (was 4 bars; the choices are 1 / 2 beats, 1 / 2 / 4 bars) — HOLD the MODE button to change it
   const nb = () => document.getElementById('nameBar');
   const ORBIT_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="display:block;pointer-events:none;"><path d="M19.48 11.41 A7.5 7.5 0 1 1 12.59 4.52" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17.3" cy="6.7" r="2.9" fill="currentColor"/></svg>';
+  const VINYL_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="display:block;pointer-events:none;"><circle cx="12" cy="12" r="8.6" stroke="currentColor" stroke-width="2"/><path d="M12 6.6 A5.4 5.4 0 0 1 17.4 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="12" r="2.3" fill="currentColor"/></svg>'; // VINYL: a record — the outer edge, a groove, the label
   const JUMP_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="display:block;pointer-events:none;"><circle cx="5.8" cy="18.2" r="2.4" stroke="currentColor" stroke-width="1.8"/><path d="M6.6 14.2 Q7.6 5.8 14 5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="1.6 2.6"/><circle cx="18.2" cy="5.8" r="3" fill="currentColor"/></svg>'; // JUMP: from one place to the next
   const SPRING_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="display:block;"><circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="2.4"/></svg>'; // MOMENTARY (spring): just a circle, per direct request
   const LOCK_SVG = on => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="display:block;"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="${on ? 'M8 11V7a4 4 0 0 1 8 0v4' : 'M8 11V7a4 4 0 0 1 7.6-1.8'}" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`; // PADLOCK again (was the magnet), per direct request — closed = LOCKED (the ring stays where you leave it), open = OFF (springs back to the centre)
@@ -8521,6 +8523,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     try { if (pad) restore(); } catch (e) {}
     window._padMute = null; pad = null; padSaved = null; held = false;
     try { springStop(); } catch (e) {}
+    try { if (vinylOn) vinylStop(); } catch (e) {} window._vinylResume = false;
     orbitOff = true; jumpOn = false; jumpBars = 0; jumpBox = null; orbitA = null; orbitLast = 0; orbitTargetRX = orbitTargetRY = 0.385; window._orbitMain = false; // (an OVAL goes back to the normal circle)
     if (orbitRaf) { cancelAnimationFrame(orbitRaf); orbitRaf = 0; }
     window._padLatch = true; { const lk = document.getElementById('modifyLock'); if (lk) { lk.innerHTML = LOCK_SVG(true); lk.classList.toggle('sp-mag-off', false); } } // padlock ON by default, per direct request
@@ -8544,7 +8547,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     axes: { x: window._axisMap.x.slice(), y: window._axisMap.y.slice() }, orbit: { rx: orbitTargetRX, ry: orbitTargetRY, bars: orbitBars }, jump: { every: jumpEvery, box: jumpBox ? Object.assign({}, jumpBox) : null },
     pad: (() => { try { return window._padGetState(); } catch (e) { return null; } })() });
   window._graphApply = g => {
-    if (!g) return; const B = document.body.classList;
+    if (!g) return; const B = document.body.classList; window._jumpResume = false; window._vinylResume = false; // (a recalled graph decides the mode itself)
     if (g.axes && Array.isArray(g.axes.x) && Array.isArray(g.axes.y)) { window._axisMap = { x: g.axes.x.filter(k => AXIS_PARAMS.some(p => p[0] === k)), y: g.axes.y.filter(k => AXIS_PARAMS.some(p => p[0] === k)) }; try { axisLabels(); } catch (e) {} }
     if (g.orbit) { if (g.orbit.rx) orbitTargetRX = g.orbit.rx; if (g.orbit.ry) orbitTargetRY = g.orbit.ry; if ([0.25, 0.5, 1, 2, 4, 8, 16].includes(g.orbit.bars)) orbitBars = g.orbit.bars; }
     if (g.jump) { if ([0.25, 0.5, 1, 2, 4, 8, 16].includes(g.jump.every)) jumpEvery = g.jump.every; jumpBox = g.jump.box ? Object.assign({}, g.jump.box) : null; }
@@ -8871,8 +8874,8 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   const orbiting = () => (document.body.classList.contains('modify') || window._orbitMain) && !orbitOff && !held; // + MAIN, when AUTO was on on leaving MODULATE / HYBRID, per direct request // MODIFY and MODULATE, per direct request
   const orbitMoving = () => orbiting() && typeof playing !== 'undefined' && playing && !window._spoolBraking; // + PAUSED while the LEFT SPOOL is held (playback braked), carrying on from the same spot on release, per direct request // PAUSED while playback is stopped (AUTO stays on) — it picks up where it was when PLAY is pressed again, per direct request
   // the A button: lit = AUTO on (circling). Only the A button switches it off / on — touching the graph just sizes the circle
-  function syncAutoBtn() { const a = document.getElementById('modifyAuto'); if (a) { const md = padMode(); if (a._md !== md) { a._md = md; a.innerHTML = md === 'orbit' ? ORBIT_SVG : md === 'jump' ? JUMP_SVG : md === 'spring' ? SPRING_SVG : LOCK_SVG(true); a.setAttribute('aria-label', md); } a.classList.toggle('sp-mag-off', md === 'spring' || md === 'hold'); } /* the MODE button: its icon = the mode; ORBIT / JUMP (moving on their own) inverted */ const ob = document.getElementById('modifyOrbit'); if (ob) ob.classList.toggle('sp-mag-off', !!orbitOff); try { tint(pad ? pad.x : 0.5, pad ? pad.y : 0.5); } catch (e) {} } // (re-coloured straight away: inverted when engaged)
-  function setOrbitAuto(on) { orbitOff = !on; if (on) { jumpOn = false; } /* the orbit and A's JUMP never run together — whichever goes on turns the other off */ if (!on) { try { setLatch(true, true); } catch (e) {} } /* AUTO off → the PADLOCK goes on (the ring stays put), per direct request */ syncAutoBtn(); if (!on && orbitRaf) { cancelAnimationFrame(orbitRaf); orbitRaf = 0; } if (on) { orbitA = null; orbitLast = 0; if (pad) { const dx = pad.x - 0.5, dy = pad.y - 0.5, R = Math.hypot(dx, dy); if (R > 0.01) { orbitThrough(dx, dy); orbitRX = orbitTargetRX; orbitRY = orbitTargetRY; orbitA = Math.atan2(dy / orbitRY, dx / orbitRX); } } /* (an oval keeps its shape, scaled to pass through the cursor) */ /* A pressed: circle from WHERE THE CURSOR IS (that distance = the circle's size), per direct request — from the centre it still starts at 3 o'clock */; } }
+  function syncAutoBtn() { const a = document.getElementById('modifyAuto'); if (a) { const md = padMode(); if (a._md !== md) { a._md = md; a.innerHTML = md === 'orbit' ? ORBIT_SVG : md === 'jump' ? JUMP_SVG : md === 'vinyl' ? VINYL_SVG : md === 'spring' ? SPRING_SVG : LOCK_SVG(true); a.setAttribute('aria-label', md); } a.classList.toggle('sp-mag-off', md === 'spring' || md === 'hold'); } /* the MODE button: its icon = the mode; ORBIT / JUMP (moving on their own) inverted */ const ob = document.getElementById('modifyOrbit'); if (ob) ob.classList.toggle('sp-mag-off', !!orbitOff); try { tint(pad ? pad.x : 0.5, pad ? pad.y : 0.5); } catch (e) {} } // (re-coloured straight away: inverted when engaged)
+  function setOrbitAuto(on) { if (on && vinylOn) vinylStop(); orbitOff = !on; if (on) { jumpOn = false; } /* the orbit and A's JUMP never run together — whichever goes on turns the other off */ if (!on) { try { setLatch(true, true); } catch (e) {} } /* AUTO off → the PADLOCK goes on (the ring stays put), per direct request */ syncAutoBtn(); if (!on && orbitRaf) { cancelAnimationFrame(orbitRaf); orbitRaf = 0; } if (on) { orbitA = null; orbitLast = 0; if (pad) { const dx = pad.x - 0.5, dy = pad.y - 0.5, R = Math.hypot(dx, dy); if (R > 0.01) { orbitThrough(dx, dy); orbitRX = orbitTargetRX; orbitRY = orbitTargetRY; orbitA = Math.atan2(dy / orbitRY, dx / orbitRX); } } /* (an oval keeps its shape, scaled to pass through the cursor) */ /* A pressed: circle from WHERE THE CURSOR IS (that distance = the circle's size), per direct request — from the centre it still starts at 3 o'clock */; } }
   function orbitTick(now) {
     orbitRaf = 0; if (!orbitMoving()) return;
     if (!pad) { pad = capture(); }
@@ -8895,16 +8898,59 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   // ONE MODE BUTTON, per direct request (was PADLOCK + ORBIT + A — only one of them could ever really be in charge):
   //   SPRING — drag, and it springs back to the centre   HOLD — drag, and it stays where you leave it (the default)
   //   ORBIT  — it circles on its own                      JUMP — a new place every N bars (HOLD the button for N)
-  const MODES = ['spring', 'hold', 'orbit', 'jump'];
-  function padMode() { return jumpOn ? 'jump' : !orbitOff ? 'orbit' : window._padLatch ? 'hold' : 'spring'; }
+  const MODES = ['spring', 'hold', 'orbit', 'jump', 'vinyl']; // + VINYL after JUMP, per direct request
+  function padMode() { return vinylOn ? 'vinyl' : jumpOn ? 'jump' : !orbitOff ? 'orbit' : window._padLatch ? 'hold' : 'spring'; }
   function setPadMode(m) {
-    if (m === 'orbit') { setLatch(true, true); setOrbitAuto(true); }
+    if (m !== 'vinyl' && vinylOn) vinylStop();
+    if (m === 'vinyl') { setLatch(true, true); if (jumpOn) { jumpOn = false; jumpBars = 0; } if (!orbitOff) setOrbitAuto(false); vinylStart(); }
+    else if (m === 'orbit') { setLatch(true, true); setOrbitAuto(true); }
     else if (m === 'jump') { setLatch(true, true); setJump(true); }
     else { if (jumpOn) { jumpOn = false; jumpBars = 0; } if (!orbitOff) setOrbitAuto(false); setLatch(m === 'hold', true); }
     syncAutoBtn();
   }
   window._setPadMode = setPadMode; window._padMode = () => { try { return padMode(); } catch (e) { return 'hold'; } };
-  function setJump(on) { jumpOn = !!on; jumpBars = 0; if (jumpOn && !orbitOff) setOrbitAuto(false); syncAutoBtn(); } // (the orbit stops, the padlock goes on — the ring stays wherever it jumps to)
+  // ── VINYL, per direct request: the cursor is the needle on a spinning RECORD that drives the pattern's TEMPO (never the pitch).
+  // Left alone it turns once a bar and the pattern plays at its normal speed. Put a finger on it and the record follows the finger:
+  // hold it still and the pattern grinds to a STOP, spin it faster and it speeds up (up to 2×) — never backwards. Let go and the
+  // "motor" brings it back to normal speed with a little momentum (a flick past normal eases back down; a held record spins up).
+  // The graph's axes aren't touched in VINYL — it's speed only, per direct request.
+  // (VINYL's state is declared up with JUMP's)
+  const VINYL_MAX = 2;
+  const vinylR = () => Math.min(0.385, orbitMaxX(), orbitMaxY());
+  const vinylSetRate = r => { // the SCHEDULER follows window._vinylRate; the next step is re-timed straight away so a change is felt at once
+    const old = window._vinylRate == null ? 1 : window._vinylRate; if (Math.abs(r - old) < 1e-4) return; window._vinylRate = r;
+    try { if (typeof playing !== 'undefined' && playing && ctx && typeof nextStepTime === 'number') { const la = window._vinylLastAt;
+      if (typeof la === 'number' && ctx.currentTime - la < 3) { const oI = 1 / Math.max(0.002, old), nI = 1 / Math.max(0.002, r); nextStepTime = Math.max(ctx.currentTime, la + (nextStepTime - la) * nI / oI); } } } catch (e) {} };
+  function vinylTick(now) {
+    vinylRaf = 0; if (!vinylOn) return;
+    const dt = Math.min(0.1, Math.max(0, (now - (vinylLast || now)) / 1000)); vinylLast = now;
+    let lap = 2; try { lap = stepDuration() * 16; } catch (e) {} const w0 = 2 * Math.PI / lap; // one turn a BAR at normal speed
+    const on = typeof playing !== 'undefined' && playing && !window._spoolBraking;
+    if (vinylGrab) {
+      if (now - vinylGrab.t > 45) vinylGrab.w *= Math.exp(-dt / 0.05); // finger still = the record held still
+      const tgt = Math.max(0, Math.min(VINYL_MAX, vinylGrab.w / w0));
+      vinylRate += (tgt - vinylRate) * (1 - Math.exp(-dt / 0.06)); vinylA = vinylGrab.a;
+    } else {
+      vinylRate += (1 - vinylRate) * (1 - Math.exp(-dt / 0.45)); // the MOTOR: back to normal speed, with momentum
+      if (on) vinylA += w0 * vinylRate * dt;
+    }
+    vinylSetRate(on ? vinylRate : 1);
+    const r = vinylR(); try { if (document.body.classList.contains('modify')) showDot([0.5 + r * Math.cos(vinylA), 0.5 + r * Math.sin(vinylA)]); } catch (e) {}
+    vinylRaf = requestAnimationFrame(vinylTick);
+  }
+  function vinylStart() { if (vinylOn) return; vinylOn = true; vinylGrab = null; vinylRate = 1; vinylLast = 0;
+    if (pad) { const dx = pad.x - 0.5, dy = pad.y - 0.5; if (Math.hypot(dx, dy) > 0.02) vinylA = Math.atan2(dy, dx); }
+    if (!vinylRaf) vinylRaf = requestAnimationFrame(vinylTick); }
+  function vinylStop() { vinylOn = false; vinylGrab = null; if (vinylRaf) { cancelAnimationFrame(vinylRaf); vinylRaf = 0; } vinylRate = 1; vinylSetRate(1);
+    try { if (document.body.classList.contains('modify')) showDot(pad ? [pad.x, pad.y] : null); } catch (e) {} }
+  const vinylAngleAt = (cx, cy) => { const m = marks(); if (!m) return null; const rc = m.getBoundingClientRect(); if (!rc.width || !rc.height) return null; return Math.atan2((cy - rc.top) / rc.height - 0.5, (cx - rc.left) / rc.width - 0.5); };
+  const vinylDown = (cx, cy) => { const a = vinylAngleAt(cx, cy); if (a === null) return; vinylGrab = { a, t: performance.now(), w: 0 }; vinylA = a; };
+  const vinylMove = (cx, cy) => { const g = vinylGrab; if (!g) return; const a = vinylAngleAt(cx, cy); if (a === null) return; const now = performance.now();
+    let da = a - g.a; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+    const dts = Math.max(0.008, (now - g.t) / 1000); g.w = g.w * 0.45 + (da / dts) * 0.55; g.a = a; g.t = now; };
+  const vinylUp = () => { vinylGrab = null; };
+  window._vinylStop = () => { try { vinylStop(); } catch (e) {} };
+  function setJump(on) { if (on && vinylOn) vinylStop(); jumpOn = !!on; jumpBars = 0; if (jumpOn && !orbitOff) setOrbitAuto(false); syncAutoBtn(); } // (the orbit stops, the padlock goes on — the ring stays wherever it jumps to)
   function jumpTo(at) {
     if (!jumpOn || held || orbiting() || !document.body.classList.contains('modify')) return;
     if (!pad) pad = capture();
@@ -8921,10 +8967,12 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   window._padBarTick = (at, nx) => { if (!jumpOn) return; if (jumpBars === 0 && nx !== undefined && nx !== 0) return; /* (counted in 16ths now, so ½ and ¼ BEAT work — jumpEvery is still in beats) */ const P = Math.max(1, Math.round(jumpEvery * 4)); if (jumpBars % P === 0) { padLight = jumpEvery < 1 && nx !== undefined && nx % 4 !== 0; try { jumpTo(at); } catch (e) {} finally { padLight = false; } } jumpBars++; return; /* the FIRST jump always waits for the next bar's 1 (the downbeat), whenever JUMP went on, per direct request — then it counts from there */ if (jumpBars % jumpEvery === 0) /* (counts BEATS: jumpBars is a beat count now) */ { try { jumpTo(at); } catch (e) {} } jumpBars++; }; // called by the scheduler once the bar's LAST 16th is planned — so the new place is picked and set up IN ADVANCE, ready for the 1 (at = when the 1 sounds)
   setInterval(() => {
     if (document.body.classList.contains('modify') && orbiting() && orbitA === null && !orbitGrab) { try { orbitStart(); } catch (e) {} } // (waiting there before PLAY too)
-    { const on = orbitMoving(); if (document.body.classList.contains('orbit-auto') !== on) document.body.classList.toggle('orbit-auto', on);
+    { const on = orbitMoving() || ((jumpOn || vinylOn) && document.body.classList.contains('modify') && typeof playing !== 'undefined' && playing && !window._spoolBraking); /* + JUMP: the song name wobbles the same, per direct request */ if (document.body.classList.contains('orbit-auto') !== on) document.body.classList.toggle('orbit-auto', on);
       if (on) { const nd = document.getElementById('nameDisplay'); if (nd && !nd.firstElementChild && nd.textContent) { const t = nd.textContent; nd.textContent = ''; [...t].forEach(ch => { const sp = document.createElement('span'); sp.textContent = ch; sp.style.cssText = ch === ' ' ? 'white-space:pre;' : 'display:inline-block;white-space:pre;'; nd.appendChild(sp); }); } } } // (each letter its own span, so each can wobble on its own — the text itself is unchanged) // the SONG NAME wobbles while AUTO circles
     if (!document.body.classList.contains('modify') && window._orbitMain) { if (orbitMoving() && !orbitRaf) { springStop(); orbitLast = 0; orbitRaf = requestAnimationFrame(orbitTick); } return; } // AUTO carrying on in MAIN
-    if (!document.body.classList.contains('modify')) { if (!orbitOff || jumpOn) { orbitOff = true; jumpOn = false; syncAutoBtn(); } orbitA = null; orbitLast = 0; orbitTargetRX = orbitTargetRY = 0.385; return; } // AUTO back OFF for the next visit (off by default now, per direct request)
+    if (document.body.classList.contains('modify') && window._jumpResume) { window._jumpResume = false; if (!jumpOn && orbitOff && !vinylOn) { try { setPadMode('jump'); } catch (e) {} } }
+    if (document.body.classList.contains('modify') && window._vinylResume) { window._vinylResume = false; if (!jumpOn && orbitOff && !vinylOn) { try { setPadMode('vinyl'); } catch (e) {} } } // (VINYL comes back too) // JUMP comes back on returning to MODULATE (same timing and box), per direct request
+    if (!document.body.classList.contains('modify')) { if (jumpOn) window._jumpResume = true; if (vinylOn) { window._vinylResume = true; vinylStop(); } /* (remembered for the way back — VINYL back to normal speed while away) */ if (!orbitOff || jumpOn) { orbitOff = true; jumpOn = false; syncAutoBtn(); } orbitA = null; orbitLast = 0; orbitTargetRX = orbitTargetRY = 0.385; return; } // AUTO back OFF for the next visit (off by default now, per direct request)
     if (orbitMoving() && !orbitRaf) { springStop(); orbitLast = 0; orbitRaf = requestAnimationFrame(orbitTick); }
   }, 250);
   function springStop() { if (springRaf) { cancelAnimationFrame(springRaf); springRaf = 0; } }
@@ -9165,6 +9213,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   window.addEventListener('touchstart', e => { if (!inPad(e)) return; e.stopPropagation(); if (e.cancelable) e.preventDefault();
     if (e.touches.length === 1) { const t0 = e.touches[0]; tapTrack = { t: performance.now(), x: t0.clientX, y: t0.clientY, multi: false, moved: false }; } else if (tapTrack) tapTrack.multi = true;
     if (e.touches.length === 1 && isDoubleTap(e.touches[0])) { clearTimeout(jumpPendT); jumpPend = null; boxGrab = false; orbitGrab = false; gestMode = null; try { setPadMode('hold'); } catch (er) {} padReset(); return; } // DOUBLE-TAP, in ANY mode: cursor back to the centre and the mode back to HOLD (the default, locked), per direct request
+    if (vinylOn) { if (e.touches.length === 1) { const t = e.touches[0]; vinylDown(t.clientX, t.clientY); } return; } // VINYL: the finger on the record
     if (e.touches.length === 1) gestMode = jumpOn ? 'jump' : (orbiting() ? 'orbit' : null);
     else rescue();
     if (jumpOn) { if (e.touches.length >= 2) { boxGrab = true; clearTimeout(jumpPendT); jumpPend = null; boxPinch(e.touches[0], e.touches[1]); return; } // JUMP: two fingers = the BOUNDING BOX
@@ -9173,11 +9222,11 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
       orbitGrab = true; const t0 = e.touches[0]; orbitSize(t0.clientX, t0.clientY); return; } // one finger: the orbit's DIAMETER again (through the finger — the cursor goes to the nearest point on it), per direct request. DOUBLE-TAP = centre + HOLD (above)
     /* SPRING = MOMENTARY again, per direct request: it holds while touched and snaps back to the middle on release (no switch to HOLD any more) */
     if (held) return; const t = e.touches[0]; start(t.clientX, t.clientY); }, { capture: true, passive: false });
-  window.addEventListener('touchmove', e => { if (boxGrab) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); if (e.touches.length >= 2) boxPinch(e.touches[0], e.touches[1]); return; } if (jumpPend) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); const t = e.touches[0]; jumpPend.x = t.clientX; jumpPend.y = t.clientY; return; } if (orbitGrab) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); if (e.touches.length >= 2) { orbitPinch(e.touches[0], e.touches[1]); return; } if (orbitPinched) return; const t = e.touches[0]; orbitSize(t.clientX, t.clientY); return; } if (!held) return; e.stopPropagation(); if (e.cancelable) e.preventDefault(); const t = e.touches[0]; pos(t.clientX, t.clientY); }, { capture: true, passive: false });
-  ['touchend', 'touchcancel'].forEach(t => window.addEventListener(t, e => { if (boxGrab) { e.stopPropagation(); if (!e.touches || !e.touches.length) { boxGrab = false; try { boxGuide(false); } catch (er) {} } return; } if (jumpPend) { e.stopPropagation(); tapPendFire(); if (!e.touches || !e.touches.length) end(); return; } if (orbitGrab) { e.stopPropagation(); if (!e.touches || !e.touches.length) { orbitGrab = false; orbitPinched = false; try { orbitGuide(false); } catch (er) {} } return; } if (!held) return; e.stopPropagation(); if (!e.touches || !e.touches.length) end(); }, { capture: true }));
-  window.addEventListener('mousedown', e => { if (!inPad(e)) return; e.stopPropagation(); e.preventDefault(); if (isDouble()) { orbitGrab = false; try { setPadMode('hold'); } catch (er) {} padReset(); return; } /* (double-click: centre + HOLD, as above) */ if (cursorFreeze(e.clientX, e.clientY)) return; /* (cursor clicked in JUMP: frozen there, HOLD) */ if (orbiting()) { orbitGrab = true; orbitSize(e.clientX, e.clientY); return; } /* ORBIT: a click sets the DIAMETER (double-click = centre + HOLD) */ if (jumpOn) { try { setPadMode('hold'); } catch (er) {} } /* (JUMP → HOLD at the click; SPRING stays momentary) */ start(e.clientX, e.clientY); }, true);
-  window.addEventListener('mousemove', e => { if (orbitGrab) { orbitSize(e.clientX, e.clientY); return; } if (held) pos(e.clientX, e.clientY); }, true);
-  window.addEventListener('mouseup', e => { if (orbitGrab) { e.stopPropagation(); orbitGrab = false; try { orbitGuide(false); } catch (er) {} return; } if (held) { e.stopPropagation(); end(); } }, true);
+  window.addEventListener('touchmove', e => { if (vinylGrab) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); const t = e.touches[0]; if (t) vinylMove(t.clientX, t.clientY); return; } if (boxGrab) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); if (e.touches.length >= 2) boxPinch(e.touches[0], e.touches[1]); return; } if (jumpPend) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); const t = e.touches[0]; jumpPend.x = t.clientX; jumpPend.y = t.clientY; return; } if (orbitGrab) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); if (e.touches.length >= 2) { orbitPinch(e.touches[0], e.touches[1]); return; } if (orbitPinched) return; const t = e.touches[0]; orbitSize(t.clientX, t.clientY); return; } if (!held) return; e.stopPropagation(); if (e.cancelable) e.preventDefault(); const t = e.touches[0]; pos(t.clientX, t.clientY); }, { capture: true, passive: false });
+  ['touchend', 'touchcancel'].forEach(t => window.addEventListener(t, e => { if (vinylGrab) { e.stopPropagation(); if (!e.touches || !e.touches.length) vinylUp(); return; } if (boxGrab) { e.stopPropagation(); if (!e.touches || !e.touches.length) { boxGrab = false; try { boxGuide(false); } catch (er) {} } return; } if (jumpPend) { e.stopPropagation(); tapPendFire(); if (!e.touches || !e.touches.length) end(); return; } if (orbitGrab) { e.stopPropagation(); if (!e.touches || !e.touches.length) { orbitGrab = false; orbitPinched = false; try { orbitGuide(false); } catch (er) {} } return; } if (!held) return; e.stopPropagation(); if (!e.touches || !e.touches.length) end(); }, { capture: true }));
+  window.addEventListener('mousedown', e => { if (!inPad(e)) return; e.stopPropagation(); e.preventDefault(); if (isDouble()) { orbitGrab = false; try { setPadMode('hold'); } catch (er) {} padReset(); return; } /* (double-click: centre + HOLD, as above) */ if (vinylOn) { vinylDown(e.clientX, e.clientY); return; } /* VINYL */ if (cursorFreeze(e.clientX, e.clientY)) return; /* (cursor clicked in JUMP: frozen there, HOLD) */ if (orbiting()) { orbitGrab = true; orbitSize(e.clientX, e.clientY); return; } /* ORBIT: a click sets the DIAMETER (double-click = centre + HOLD) */ if (jumpOn) { try { setPadMode('hold'); } catch (er) {} } /* (JUMP → HOLD at the click; SPRING stays momentary) */ start(e.clientX, e.clientY); }, true);
+  window.addEventListener('mousemove', e => { if (vinylGrab) { vinylMove(e.clientX, e.clientY); return; } if (orbitGrab) { orbitSize(e.clientX, e.clientY); return; } if (held) pos(e.clientX, e.clientY); }, true);
+  window.addEventListener('mouseup', e => { if (vinylGrab) { e.stopPropagation(); vinylUp(); return; } if (orbitGrab) { e.stopPropagation(); orbitGrab = false; try { orbitGuide(false); } catch (er) {} return; } if (held) { e.stopPropagation(); end(); } }, true);
   ['click', 'dblclick'].forEach(t => window.addEventListener(t, e => { if (inPad(e)) { e.stopPropagation(); e.preventDefault(); } }, true));
   setInterval(() => {
     const sp = document.body.classList.contains('modify');
@@ -29306,7 +29355,7 @@ function snapshotDisplay() {
     ['#modifyGear', 'GRAPH AXES', 'Opens the GRAPH AXES menu: tick what the X-AXIS (left / right) and Y-AXIS (down / up) control — NOTES, EFFECTS, INSTRUMENTS, REVERB SIZE, DELAY TIME, FILTER, BITCRUSH, DRUM PATTERN, KEY and SCALE. Each one can be on one axis at a time. ✕ closes it.'],
     ['#nameBar', 'SONG NAME', (x, y) => {
       const r = document.getElementById('nameBar').getBoundingClientRect();
-      if (MOD() && y - r.top >= 56) return ['GRAPH', 'Move the cursor to change whatever is on the two axes — tap the GEAR (top left) to choose (FILTER across and INSTRUMENTS up and down by default). The centre is always the pattern as it was. The MODE button (top right) sets how the cursor behaves — SPRING, HOLD, ORBIT or JUMP. SPRING (the circle) is momentary: the cursor holds while you touch and snaps back to the centre when you let go. In ORBIT, a tap sets the orbit\'s size (through your finger) and two fingers make it an oval. In JUMP, a tap switches to HOLD right there (on the cursor itself, it stays where it is) and two fingers set JUMP\'s box. A double-tap in any mode sends the cursor back to the centre in HOLD. The graph\'s effects only ever reach the six tracks — never the DRUMS pattern. Anything on an axis is dimmed elsewhere and can\'t be changed by hand while the graph has it; LOCKED tracks are never changed by the graph. Double-tap the graph to reset it. The big number is the count.'];
+      if (MOD() && y - r.top >= 56) return ['GRAPH', 'Move the cursor to change whatever is on the two axes — tap the GEAR (top left) to choose (FILTER across and INSTRUMENTS up and down by default). The centre is always the pattern as it was. The MODE button (top right) sets how the cursor behaves — SPRING, HOLD, ORBIT, JUMP or VINYL. In VINYL the cursor is a needle on a spinning record that drives the TEMPO: hold it still to stop the pattern, spin it faster to speed it up (up to 2×), let go and it comes back to normal speed. SPRING (the circle) is momentary: the cursor holds while you touch and snaps back to the centre when you let go. In ORBIT, a tap sets the orbit\'s size (through your finger) and two fingers make it an oval. In JUMP, a tap switches to HOLD right there (on the cursor itself, it stays where it is) and two fingers set JUMP\'s box. A double-tap in any mode sends the cursor back to the centre in HOLD. The graph\'s effects only ever reach the six tracks — never the DRUMS pattern. Anything on an axis is dimmed elsewhere and can\'t be changed by hand while the graph has it; LOCKED tracks are never changed by the graph. Double-tap the graph to reset it. The big number is the count.'];
       return [MOD() ? 'SONG NAME (MODULATE)' : 'SONG NAME', 'Each new pattern gets a randomized name. Double-tap to keep it in the TAPE DRAWER (a heart floats up). Swipe RIGHT to add effects (and change the EQ type), LEFT to bring back the effects you had before. Hold to hide or show the name.'];
     }],
     ['#slotBar', 'SLOTS', 'Up to six saved patterns. Tap one to switch to it on the next beat.'],
