@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 06:19:00 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 22:09:11 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -477,8 +477,8 @@ html body.four-track.four-stretch #seqWrap .step-cell { aspect-ratio: auto !impo
    so after the stretch the corners are TRUE circles: equal curves on the top and the side, straight sides in between. */
 html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell:is(.on, .soft):not(.legato-start):not(.legato-tail):not(.split32)::after,
 html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell:not(.on):not(.soft):not(.legato-tail):not(.split32)::after { border-radius: 9999px / calc(9999px / var(--sk-sy, 1)) !important; }
-html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell.legato-start:is(.on, .soft)::after { border-top-left-radius: 9999px calc(9999px / var(--sk-sy, 1)) !important; border-bottom-left-radius: 9999px calc(9999px / var(--sk-sy, 1)) !important; }
-html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell.legato-tail.legato-end::after { border-top-right-radius: 9999px calc(9999px / var(--sk-sy, 1)) !important; border-bottom-right-radius: 9999px calc(9999px / var(--sk-sy, 1)) !important; }
+html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell.step-cell.legato-start:is(.on, .soft)::after { border-top-left-radius: var(--sk-note-r, 9999px) calc(var(--sk-note-r, 9999px) / var(--sk-sy, 1)) !important; border-bottom-left-radius: var(--sk-note-r, 9999px) calc(var(--sk-note-r, 9999px) / var(--sk-sy, 1)) !important; }
+html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell.step-cell.legato-tail.legato-end::after { border-top-right-radius: var(--sk-note-r, 9999px) calc(var(--sk-note-r, 9999px) / var(--sk-sy, 1)) !important; border-bottom-right-radius: var(--sk-note-r, 9999px) calc(var(--sk-note-r, 9999px) / var(--sk-sy, 1)) !important; } /* (the same corner as a single note — see _fourTrackLayout) */
 #rightReelWrap.spinning .reel-tint { animation: reel-wobble-inverted 1.4s ease-in-out infinite; } #rightReelWrap.spinning-reverse .reel-tint { animation: reel-wobble-fast-inverted 0.6s ease-in-out infinite; }
 html body.night-invert #tapeReels #rightReelWrap .reel-tint, html body.night-invert #tapeReels #leftReelWrap .reel-tint { filter: invert(1); } /* (NIGHT inverts the spools — this keeps the colour true) */
 #leftReelWrap.spinning-reverse .reel { animation: reel-wobble-fast 0.6s ease-in-out infinite; }
@@ -3194,7 +3194,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 06:19:00 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 22:09:11 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7264,7 +7264,7 @@ function _sampDelete(tr) {
 }
 function _sampGC() { if (window._autosaveDeclinedPending || window._autosaveRestoring) return; // (not while RESTORE LAST SESSION? is still on offer) // (the memory let go once a sample's no longer on any track — NOR in the A/B recall, a SAVE SLOT or a pending swap, per direct request)
   const keep = new Set(trackInstruments); const add = sn => { try { if (sn && sn.trackInstruments) sn.trackInstruments.forEach(k => keep.add(k)); } catch (e) {} };
-  try { if (typeof slots !== 'undefined') slots.forEach(add); } catch (e) {} try { if (typeof _recallSnapB !== 'undefined') add(_recallSnapB); } catch (e) {}
+  try { if (typeof slots !== 'undefined') slots.forEach(add); } catch (e) {} try { if (typeof _recallSnapB !== 'undefined') add(_recallSnapB); } catch (e) {} try { const AS = window._abStore; if (AS) { if (AS.main) add(AS.main.B); if (AS.mod) add(AS.mod.B); } } catch (e) {} // (both A/Bs — MAIN's and MODULATE's)
   try { if (typeof _playdoePreSwap !== 'undefined' && _playdoePreSwap) { add(_playdoePreSwap.snap); add(_playdoePreSwap.prevB); } } catch (e) {} try { if (typeof _tapeDrawerPre !== 'undefined' && _tapeDrawerPre) add(_tapeDrawerPre.snap); } catch (e) {}
   try { (window._tapeDrawerItems || []).forEach(it => add(it && it.snap)); } catch (e) {} // (+ the TAPES — they're kept through a restart too)
   Object.keys(window._sampBufs).forEach(n => { if (!keep.has('samp' + n)) { delete window._sampBufs[n]; _sampDbDel(+n); } }); }
@@ -23567,7 +23567,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
   window._micStreams = window._micStreams || new Set();
   window._micRelease = () => { try { window._micStreams.forEach(st => { try { st.getTracks().forEach(t => t.stop()); } catch (e) {} }); window._micStreams.clear(); } catch (e) {}
     try { if (navigator.audioSession) { navigator.audioSession.type = 'auto'; navigator.audioSession.type = 'playback'; } } catch (e) {}
-    try { if (ctx && !(ctx instanceof OfflineAudioContext) && ctx.state === 'running' && ctx.suspend) { ctx.suspend().then(() => setTimeout(() => { try { ctx.resume(); } catch (e) {} }, 250)).catch(() => {}); } } catch (e) {} };
+    try { if (ctx && !(ctx instanceof OfflineAudioContext) && ctx.state === 'running' && ctx.suspend && !(typeof playing !== 'undefined' && playing)) { /* (never while the music's playing — a cancelled countdown) */ ctx.suspend().then(() => setTimeout(() => { try { ctx.resume(); } catch (e) {} }, 250)).catch(() => {}); } } catch (e) {} };
   try { window._audioSessionPlayback(); } catch (e) {}
   window._splashMicAsk = () => { return; /* (switched off — see above) */ if (!window._sampMic || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(st => { st.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); }).catch(() => {}); };
@@ -23592,8 +23592,20 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     if (!window._sampMic) { _sampStartTracks(); return; } // (SPOOL SAMPLER: TRACKS — set on the splash page)
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { try { _showNotice('NO MICROPHONE HERE'); } catch (e) {} return; }
     const R0 = { pending: true, cancelled: false, L: [], R: [], rate: ctx.sampleRate, lvl: 1, wasPlaying: typeof playing !== 'undefined' && playing, n: 0 };
-    _sampRec = R0; wrap.classList.add('sampling'); try { _showNotice('MIC…'); } catch (e) {}
-    if (R0.wasPlaying) { window._silentPlayToggle = true; try { togglePlay(); } catch (e) {} window._silentPlayToggle = false; try { _stopSilenceAll(); } catch (e) {} } // (playback paused while it listens)
+    _sampRec = R0; wrap.classList.add('sampling');
+    // A 4-BEEP COUNTDOWN, per direct request: three low beeps and a high one, a beat apart (the pattern's tempo, kept between 0.35s and 0.7s),
+    // with the music still playing — it fades to nothing just before the 4th, playback pauses there, and the recording starts right after
+    // the 4th. The mic is opened at the START of the countdown, so its warm-up hides inside it instead of being a gap after the beep.
+    R0.timers = []; R0.oscs = [];
+    let q = 0.5; try { q = Math.max(0.35, Math.min(0.7, stepDuration() * 4)); } catch (e) {}
+    const tB = ctx.currentTime + 0.06; R0.goAt = tB + 3 * q;
+    for (let i = 0; i < 4; i++) { try { const t = tB + i * q, last = i === 3, o = ctx.createOscillator(), g = ctx.createGain(), pk = last ? 0.22 : 0.16; o.type = 'sine'; o.frequency.value = last ? 1320 : 880;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(pk, t + 0.005); g.gain.setValueAtTime(pk, t + (last ? 0.06 : 0.04)); g.gain.linearRampToValueAtTime(0, t + (last ? 0.075 : 0.055));
+      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + (last ? 0.09 : 0.07)); o.onended = () => { try { g.disconnect(); } catch (e) {} }; R0.oscs.push(o); } catch (e) {}
+      const lab = ['3', '2', '1', 'GO'][i]; R0.timers.push(setTimeout(() => { if (_sampRec === R0 && R0.pending) try { _showNotice(i < 3 ? `MIC IN ${lab}…` : 'GO'); } catch (e) {} }, Math.max(0, (tB + i * q - ctx.currentTime) * 1000))); }
+    if (R0.wasPlaying && masterGain) { try { const g = masterGain.gain, f0 = R0.goAt - Math.min(0.3, q * 0.6), f1 = R0.goAt - 0.03; g.cancelScheduledValues(ctx.currentTime); g.setValueAtTime(g.value, Math.max(ctx.currentTime, f0)); g.linearRampToValueAtTime(0, f1); R0.faded = true; } catch (e) {}
+      R0.timers.push(setTimeout(() => { if (_sampRec !== R0) return; R0.paused = true; window._silentPlayToggle = true; try { togglePlay(); } catch (e) {} window._silentPlayToggle = false; try { _stopSilenceAll(); } catch (e) {} // (playback paused while it listens)
+        setTimeout(() => { try { masterGain.gain.cancelScheduledValues(ctx.currentTime); masterGain.gain.setValueAtTime(_masterOut(), ctx.currentTime); } catch (e) {} R0.faded = false; }, 60); }, Math.max(0, (R0.goAt - 0.02 - ctx.currentTime) * 1000))); }
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(stream => { try { window._micStreams.add(stream); } catch (e) {}
       if (R0.cancelled || _sampRec !== R0) { try { window._micRelease(); } catch (e) {} return; }
@@ -23607,29 +23619,30 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
         if (rec) { const chunks = []; rec.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); };
           // A BEEP when it's ready to record, per direct request — and the recording starts just AFTER it (so the beep isn't in the sample).
           // The mic can take a moment to open on the phone: make your sound after the beep.
-          try { const t = ctx.currentTime + 0.01, o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = 1320;
-            g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.22, t + 0.005); g.gain.setValueAtTime(0.22, t + 0.06); g.gain.linearRampToValueAtTime(0, t + 0.075);
-            o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.09); o.onended = () => { try { g.disconnect(); } catch (e) {} }; } catch (e) {}
+          /* (the beeps are the COUNTDOWN now — scheduled the moment the spool's pressed, see above) */
           Object.assign(R0, { stream, rec, chunks, mime: rec.mimeType || mime });
           // NEVER THE BEEP IN THE TAKE, per direct report: the recording waits for the beep to have actually LEFT the speaker — its 90ms plus the
           // phone's output delay (much longer on Bluetooth) plus a margin — instead of a fixed 160ms. (And _sampFinish cuts out any beep left anyway.)
           let _lat = 0.1; try { _lat = Math.max(0.03, (ctx.outputLatency || 0) + (ctx.baseLatency || 0)) || 0.1; if (!ctx.outputLatency) _lat = Math.max(_lat, 0.12); } catch (e) {}
-          const _beepWait = Math.round(Math.min(650, 100 + _lat * 1000 + 80));
+          const _beepWait = Math.round(Math.max(0, (R0.goAt - ctx.currentTime) * 1000) + Math.min(650, 100 + _lat * 1000 + 80)); // (from the 4th beep — however long the mic took to open)
           setTimeout(() => { if (R0.cancelled || _sampRec !== R0) { try { window._micRelease(); } catch (e) {} return; }
             try { rec.start(); } catch (e) {} R0.pending = false; R0.t0 = performance.now(); try { _showNotice('RECORDING — MAKE YOUR SOUND'); } catch (e) {}
             R0.maxT = setTimeout(() => { if (_sampRec === R0) { R0.maxed = true; _sampStop(); } }, _sampMaxNow() * 1000); }, _beepWait);
           return; } }
       const src = ctx.createMediaStreamSource(stream), sp = ctx.createScriptProcessor(4096, 2, 2), sink = ctx.createGain(); sink.gain.value = 0;
       const max = Math.round(_sampMaxNow() * ctx.sampleRate);
-      sp.onaudioprocess = ev => { if (R0.n >= max || R0.cancelled) return; const a = ev.inputBuffer.getChannelData(0), b = ev.inputBuffer.numberOfChannels > 1 ? ev.inputBuffer.getChannelData(1) : a;
+      const armAt = R0.goAt + 0.25; sp.onaudioprocess = ev => { if (R0.n >= max || R0.cancelled || ctx.currentTime < armAt) return; const a = ev.inputBuffer.getChannelData(0), b = ev.inputBuffer.numberOfChannels > 1 ? ev.inputBuffer.getChannelData(1) : a;
         const k = Math.min(a.length, max - R0.n); R0.L.push(a.slice(0, k)); R0.R.push(b.slice(0, k)); R0.n += k; if (R0.n >= max) { R0.maxed = true; setTimeout(_sampStop, 0); } };
       src.connect(sp); sp.connect(sink); sink.connect(ctx.destination);
       Object.assign(R0, { pending: false, stream, src, sp, sink }); try { _showNotice('RECORDING FROM THE MIC…'); } catch (e) {}
-    }).catch(e => { console.warn('mic', e); try { window._micRelease(); } catch (er) {} if (_sampRec === R0) { _sampRec = null; wrap.classList.remove('sampling'); } try { _showNotice('MIC NOT ALLOWED — CHECK SETTINGS > SAFARI > MICROPHONE'); } catch (er) {} _sampResume(R0); });
+    }).catch(e => { console.warn('mic', e); try { (R0.timers || []).forEach(t => clearTimeout(t)); (R0.oscs || []).forEach(o => { try { o.stop(); } catch (er) {} }); if (R0.faded && !R0.paused) { masterGain.gain.cancelScheduledValues(ctx.currentTime); masterGain.gain.setTargetAtTime(_masterOut(), ctx.currentTime, 0.03); } } catch (er) {} try { window._micRelease(); } catch (er) {} if (_sampRec === R0) { _sampRec = null; wrap.classList.remove('sampling'); } try { _showNotice('MIC NOT ALLOWED — CHECK SETTINGS > SAFARI > MICROPHONE'); } catch (er) {} _sampResume(R0); });
   }
   function _sampStop() {
     const r = _sampRec; if (!r) return; _sampRec = null; wrap.classList.remove('sampling'); try { if (r.wrapEl) r.wrapEl.classList.remove('sampling'); } catch (e) {}
-    if (r.pending) { r.cancelled = true; try { window._micRelease(); } catch (e) {} try { _showNotice('HOLD THE SPOOL UNTIL THE BEEP, THEN MAKE YOUR SOUND'); } catch (e) {} _sampResume(r); return; } // (let go before the mic was ready)
+    if (r.timers) { r.timers.forEach(t => clearTimeout(t)); } // (the countdown's own timers)
+    if (r.pending) { r.cancelled = true; try { (r.oscs || []).forEach(o => { try { o.stop(); } catch (e) {} }); } catch (e) {}
+      if (r.faded && !r.paused) { try { masterGain.gain.cancelScheduledValues(ctx.currentTime); masterGain.gain.setTargetAtTime(_masterOut(), ctx.currentTime, 0.03); } catch (e) {} } // (let go mid-countdown: the music comes straight back)
+      try { window._micRelease(); } catch (e) {} try { _showNotice('HOLD THE SPOOL THROUGH THE 4 BEEPS, THEN MAKE YOUR SOUND'); } catch (e) {} _sampResume(r); return; } // (let go before the mic was ready)
     if (r.rec) { clearTimeout(r.maxT); // the RECORDER take: stop it, decode it, then the same as any other take
       r.rec.onstop = () => { try { window._micRelease(); } catch (e) {} _sampResume(r); // (Bluetooth back to full quality)
         const blob = new Blob(r.chunks, { type: r.mime || 'audio/mp4' }); try { _showNotice('MIC — …'); } catch (e) {}
@@ -26283,7 +26296,7 @@ function fullReset() {
   // RAND/AUTO that fired just before the reset — otherwise they land a
   // moment AFTER it and re-mute/re-level tracks the reset just defaulted.
   _pendingRandTimeouts.forEach(id => clearTimeout(id)); _pendingRandTimeouts = [];
-  _recallSnapB = null;
+  _recallSnapB = null; try { window._abStore = { main: null, mod: null }; } catch (e) {} // (a reset clears BOTH A/Bs)
   window._resetRecallAB?.();
   setTrackPulseMode('a');
   const _tpmRadio = document.querySelector('input[name="trackPulseMode"][value="a"]'); if (_tpmRadio) _tpmRadio.checked = true;
@@ -27855,6 +27868,15 @@ function stopRecallLoop() {
     if (aEl) aEl.classList.add('ab-current');
     if (bEl) bEl.classList.remove('ab-current');
   };
+  // TWO A/Bs — one for MAIN, one for MODULATE, per direct request (option 1): each mode keeps its OWN 'previous pattern' (B) and its own A/B
+  // light, so a + / save slot / 4-6 switch made in MODULATE only updates MODULATE's B, and MAIN's B is left as it was. The current pattern is
+  // shared — the two just remember different 'befores'. Swapped over whenever MODULATE opens or closes (watched on the page itself, so
+  // every way in or out counts).
+  window._abStore = { main: null, mod: null }; let _abModeMod = document.body.classList.contains('modify');
+  const _abShow = () => { if (aEl) aEl.classList.toggle('ab-current', _abIsA); if (bEl) bEl.classList.toggle('ab-current', !_abIsA); };
+  try { new MutationObserver(() => { const m = document.body.classList.contains('modify'); if (m === _abModeMod) return;
+    window._abStore[_abModeMod ? 'mod' : 'main'] = { B: _recallSnapB, isA: _abIsA }; const nx = window._abStore[m ? 'mod' : 'main'];
+    _recallSnapB = nx ? nx.B : null; _abIsA = nx ? nx.isA : true; _abModeMod = m; _abShow(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
 
   const doRecall = () => {
     if (!_recallSnapB) { playUiSound('click'); return; }
@@ -29347,6 +29369,10 @@ function _fourTrackLayout() {
   if (Math.abs(x - curX) > 0.5 || (stretch && !b.style.getPropertyValue('--sk-cell-h'))) { const c = t0.querySelector('.step-cell'); const cw = c ? c.getBoundingClientRect().width : 0;
     if (stretch && cw > 0) { b.style.setProperty('--sk-extra', x.toFixed(1)); b.style.setProperty('--sk-cell-h', (cw + x).toFixed(1) + 'px'); b.style.setProperty('--sk-sy', ((cw + x) / cw).toFixed(3)); }
     else { b.style.removeProperty('--sk-extra'); b.style.removeProperty('--sk-cell-h'); b.style.removeProperty('--sk-sy'); } }
+  // STRETCH MODE: the LEGATO bars' rounded ends use the SAME corner radius as a single note's (half its width), per direct request — they were
+  // rounding to half the BAR's height, so a fat bar (a bass) got big D-shaped ends unlike the notes above. Measured off a real marker.
+  if (stretch) { try { const c = t0.querySelector('.step-cell:not(.legato-start):not(.legato-tail):not(.split32)') || t0.querySelector('.step-cell'); const w = c ? parseFloat(getComputedStyle(c, '::after').width) : 0;
+    if (w > 0 && Math.abs((parseFloat(b.style.getPropertyValue('--sk-note-r')) || 0) - w / 2) > 0.3) b.style.setProperty('--sk-note-r', (w / 2).toFixed(1) + 'px'); } catch (e) {} }
 }
 setInterval(() => { try { _fourTrackLayout(); } catch (e) {} }, 700); window.addEventListener('resize', () => { try { _fourTrackLayout(); } catch (e) {} });
 window._stretchMode = (() => { try { return localStorage.getItem('sifiStretch') === '1'; } catch (e) { return false; } })();
