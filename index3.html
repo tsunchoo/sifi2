@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 01:16:04 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 01:23:18 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -466,6 +466,7 @@ html body #tapeReels #rightReelWrap.sampling { scale: 1.2; } /* SAMPLER: grabbin
 #rightReelWrap.sample-loaded .reel-tint, #leftReelWrap.sample-loaded .reel-tint { opacity: 1; } /* (the LEFT spool too — it plays the sample in REVERSE, per direct request) */
 #leftReelWrap.spinning .reel-tint { animation: reel-wobble 1.4s ease-in-out infinite; } #leftReelWrap.spinning-reverse .reel-tint { animation: reel-wobble-fast 0.6s ease-in-out infinite; }
 #leftReelWrap { position: relative; }
+html body.four-track #trackwrap-4, html body.four-track #trackwrap-5 { display: none !important; } /* 4-TRACK MODE: the bottom two tracks are gone, per direct request */
 #rightReelWrap.spinning .reel-tint { animation: reel-wobble-inverted 1.4s ease-in-out infinite; } #rightReelWrap.spinning-reverse .reel-tint { animation: reel-wobble-fast-inverted 0.6s ease-in-out infinite; }
 html body.night-invert #tapeReels #rightReelWrap .reel-tint, html body.night-invert #tapeReels #leftReelWrap .reel-tint { filter: invert(1); } /* (NIGHT inverts the spools — this keeps the colour true) */
 #leftReelWrap.spinning-reverse .reel { animation: reel-wobble-fast 0.6s ease-in-out infinite; }
@@ -3175,7 +3176,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 01:16:04 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 01:23:18 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -3333,7 +3334,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
       <!-- DIRTY, per direct request: a cheaper, grubbier echo — telephone-band and gritty -->
       <div style="display:flex;align-items:center;justify-content:space-between;">
         <span class="reverb-menu-row-head" style="margin:0;"><span>DIRTY</span></span>
-        <label class="wild-toggle"><input autocomplete="off" type="checkbox" id="fxEchoDirtyToggle" checked onchange="_setEchoDirty(this.checked)"><span class="wild-toggle-slider"></span></label>
+        <label class="wild-toggle"><input autocomplete="off" type="checkbox" id="fxEchoDirtyToggle" onchange="_setEchoDirty(this.checked)"><span class="wild-toggle-slider"></span></label>
       </div>
     </div>
     <!-- RANDOMIZE REVERB WITH + toggle moved to the RANDOMIZE MENU (drag down from +), per direct request -->
@@ -4231,6 +4232,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
       </div>
 
       <button id="turboBtn" onclick="toggleTurbo()" style="width:100%;background:#555;color:#fff;border:none;font-family:'DM Sans',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:14px 0;cursor:pointer;">BOOST</button>
+      <button id="fourTrackBtn" onclick="toggleFourTrack()" style="width:100%;background:#555;color:#fff;border:none;font-family:'DM Sans',sans-serif;font-size:0.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:14px 0;cursor:pointer;">4-TRACK MODE: OFF</button>
       <!-- GLUE, per direct request: how hard the SIDECHAIN pump (kicks ducking the music) hits — 50% = the original setting -->
       <div style="display:flex;flex-direction:column;gap:15px;">
         <div style="display:flex;justify-content:space-between;">
@@ -6821,7 +6823,7 @@ function _setEchoGain(g, v) { try { const p = g.gain, t = ctx.currentTime; p.can
 // DIRTY ECHO (REVERB menu > DELAY), per direct request: every echo (tracks and DRUMS) goes through a 'cheap' chain — high-pass
 // 400Hz + low-pass 2.2kHz (telephone band) and a gritty saturation — instead of coming back clean. Rewired live; new chains
 // pick it up as they're built.
-window._echoDirty = true; // DIRTY ON by default, per direct request
+window._echoDirty = false; // DIRTY OFF by default now, per direct request (was on)
 function _echoDirtyWire(delay, gain) {
   if (!delay || !gain || !ctx || delay.context !== ctx) return;
   if (!delay._dirty) {
@@ -7941,6 +7943,7 @@ function fireStepAudio(step, t) {
     _markKickBassDuck(step, t);
     for (let tr = 0; tr < NUM_TRACKS; tr++) {
       if (trackMuted[tr]) continue;
+      if (window._fourTrack && tr >= 4) continue; // 4-TRACK MODE: tracks 5 and 6 never sound
       const _renderThisTrack = !_renderTapTracks || _renderTapTracks.has(tr);
       const gs = (step - trackOffset[tr] + NUM_STEPS) % NUM_STEPS;
       const rawVal = (window._padMute && window._padMute[tr * NUM_STEPS + gs]) ? 0 : grid[tr][gs]; // MODIFY pad: muted (not removed) notes
@@ -19240,7 +19243,7 @@ function randAll(mode, opts) {
     : tonalKeysAll;
   const allKeys = Object.keys(INSTRUMENTS);
   // All 6 tracks are now equally poolable — track 1 is no longer reserved.
-  const REAL_TRACK_COUNT = NUM_TRACKS;
+  const REAL_TRACK_COUNT = window._fourTrack ? 4 : NUM_TRACKS; // 4-TRACK MODE: the pool is built for 4
 
   function buildPool(keys) {
     const shuffled = [...keys].sort(() => Math.random() - 0.5);
@@ -19285,7 +19288,8 @@ function randAll(mode, opts) {
   } else {
     // Tonal/perc split — set via the TONAL/PERC BALANCE slider in
     // settings, defaulting to 3/3. Left = 6 perc, right = 6 tonal.
-    const tonalTarget = window._tonalPercBalance !== undefined ? window._tonalPercBalance : 2;
+    let tonalTarget = window._tonalPercBalance !== undefined ? window._tonalPercBalance : 2;
+    if (window._fourTrack) { const x = tonalTarget * 4 / NUM_TRACKS, lo = Math.floor(x); tonalTarget = lo + (Math.random() < x - lo ? 1 : 0); } // 4-TRACK MODE: the SAME tonal / percussion balance, scaled to 4 (rounded up or down at random so it averages out exactly), per direct request
     // Count how many of each are already locked in
     const lockedTonal = _anyTrackLocked ? [...Array(NUM_TRACKS)].filter((_, tr) => trackSweep[tr] && TONAL_KEYS.has(trackInstruments[tr])).length : 0;
     const lockedPerc = _anyTrackLocked ? [...Array(NUM_TRACKS)].filter((_, tr) => trackSweep[tr] && !TONAL_KEYS.has(trackInstruments[tr])).length : 0;
@@ -19746,6 +19750,7 @@ function randAll(mode, opts) {
   // into the extra tracks instead (see the k = pool[poolIdx++] || ...
   // fallback below) rather than leaving any of them empty.
   const _emptyTrackIndices = new Set();
+  if (window._fourTrack) { _emptyTrackIndices.add(4); _emptyTrackIndices.add(5); } // 4-TRACK MODE: tracks 5 and 6 left empty
   // NEVER any empty tracks now, at any INTENSITY, per direct request — all
   // 6 tracks always get notes. (Old low-intensity silencing kept below but
   // disabled.)
@@ -25853,7 +25858,7 @@ function fullReset() {
   _gridClean(); setTimeout(() => { if (!playing) _gridClean(); }, 1500);
   try { const _fe = document.getElementById('fxEchoExtraSlider'); if (_fe) _fe.value = 5; _setFxEchoExtra(5); } catch (e) {}
   try { _setFxEchoLevel(15); } catch (e) {}
-  try { _setEchoDirty(true); } catch (e) {}
+  try { _setEchoDirty(false); /* (DIRTY off by default now) */ } catch (e) {}
   try { const _mb = document.getElementById('musicBusBar'); if (_mb) _mb.value = 67; setMusicBus(67); } catch (e) {}
   try { const _an = document.getElementById('autoNotesFlashLenSlider'); if (_an) _an.value = 3.25; _setAutoNotesFlashLen(3.25); } catch (e) {}
   try { setDrums8bit(false); } catch (e) {}
@@ -28880,6 +28885,26 @@ function _batterySaverLook(on) {
 }
 // ── Boost: hard brickwall limiting ──
 let _turboOn = true; // BOOST ON by default, per direct request (the limiter / +2dB / button are put on as soon as the audio engine and SETTINGS exist)
+// 4-TRACK MODE (SETTINGS), per direct request: only 4 tracks — the bottom two (tracks 5 and 6) are hidden, silent and left empty,
+// and RAND fills the 4 with the same tonal / percussion balance as it gives the 6. Remembered between visits.
+window._fourTrack = (() => { try { return localStorage.getItem('sifi4Track') === '1'; } catch (e) { return false; } })();
+function _applyFourTrack() {
+  const on = !!window._fourTrack; document.body.classList.toggle('four-track', on);
+  const b = document.getElementById('fourTrackBtn'); if (b) { b.textContent = '4-TRACK MODE: ' + (on ? 'ON' : 'OFF'); b.style.background = on ? '#111' : '#555'; }
+  if (!on) return;
+  for (let tr = 4; tr < NUM_TRACKS; tr++) {
+    try { if (autoShiftStops[tr]) autoShiftStops[tr](); } catch (e) {}
+    try { trackSweep[tr] = false; } catch (e) {}
+    try { grid[tr] = grid[tr].map(() => 0); redrawTrackCells(tr); } catch (e) {}
+  }
+}
+function toggleFourTrack() {
+  window._fourTrack = !window._fourTrack; try { localStorage.setItem('sifi4Track', window._fourTrack ? '1' : '0'); } catch (e) {}
+  _applyFourTrack(); try { markModified(); } catch (e) {}
+  try { _showNotice(window._fourTrack ? '4-TRACK MODE — RAND (+) FOR A 4-TRACK PATTERN' : '6 TRACKS — RAND (+) TO FILL THEM'); } catch (e) {}
+}
+setInterval(() => { if (!window._fourTrack) return; try { for (let tr = 4; tr < NUM_TRACKS; tr++) { if (grid[tr] && grid[tr].some(v => v > 0)) { grid[tr] = grid[tr].map(() => 0); try { redrawTrackCells(tr); } catch (e) {} } if (autoShiftStops[tr]) { try { autoShiftStops[tr](); } catch (e) {} } } } catch (e) {} }, 400); // (anything that later writes notes onto tracks 5 / 6 is cleared — they're silent regardless)
+try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { try { _applyFourTrack(); } catch (e) {} }); else setTimeout(() => { try { _applyFourTrack(); } catch (e) {} }, 0); } catch (e) {}
 function toggleTurbo() {
   _turboOn = !_turboOn;
   _applyTurboState();
