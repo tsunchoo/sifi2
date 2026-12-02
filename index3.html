@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 03:46:13 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 04:12:48 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -160,7 +160,7 @@ header h1 { font-family: 'DM Sans', sans-serif; font-size: 2.0671rem; line-heigh
    state color cycle (CSS animation) and note-jump mode (inline JS color)
    both still correctly take over once playing starts, regardless of this. */
 #siFiTitle { color: #000; }
-#trackCountBadge { display: inline-block; margin-left: 0.24em; font-size: 0.62em; font-weight: inherit; -webkit-text-stroke: 0.05em currentColor; /* the SAME stroke weight as the logo's S, per direct request — at 62% size a plain bold reads thinner, so the stroke makes up the difference */ letter-spacing: 0; vertical-align: 0.06em; cursor: pointer; padding: 0 0.12em; -webkit-tap-highlight-color: transparent; } /* 4 / 6 TRACKS toggle, part of the logo, per direct request */
+#trackCountBadge { display: inline-block; margin-left: 0.24em; font-size: 1em; font-weight: inherit; /* the SAME HEIGHT (and weight) as the logo's letters, per direct request */ letter-spacing: 0; vertical-align: baseline; cursor: pointer; padding: 0 0.12em; -webkit-tap-highlight-color: transparent; } /* 4 / 6 TRACKS toggle, part of the logo, per direct request */
 /* LOAD meter — LCD-style segmented bargraph under the logo, per direct
    request ("doesn't have to be super accurate or fast"). 5 segments:
    2 green (low), 1 yellow (mid), 2 red (high) — same 3-zone idiom as a
@@ -467,7 +467,7 @@ html body #tapeReels #rightReelWrap.sampling { scale: 1.2; } /* SAMPLER: grabbin
 #rightReelWrap.sample-loaded .reel-tint, #leftReelWrap.sample-loaded .reel-tint { opacity: 1; } /* (the LEFT spool too — it plays the sample in REVERSE, per direct request) */
 #leftReelWrap.spinning .reel-tint { animation: reel-wobble 1.4s ease-in-out infinite; } #leftReelWrap.spinning-reverse .reel-tint { animation: reel-wobble-fast 0.6s ease-in-out infinite; }
 #leftReelWrap { position: relative; }
-html body.vinyl-on > :is(header, .transport, #seqWrap, #slotBar, .footer, #eqMeter) { pointer-events: none !important; filter: none !important; } html body.vinyl-on #modifyGear { pointer-events: none !important; } /* VINYL: the rest of the app can't be touched (a tap there leaves VINYL) — but it's NOT dimmed or greyed any more, per direct request */ html body.vinyl-on #nameEq, html body.vinyl-on #modifyGridCv, html body.vinyl-on #modifyPadMarks :is(.sp-xlab, .sp-ylab, .sp-count, .sp-tint, .sp-glow, .sp-top, .sp-bot, .sp-h, .sp-v) { visibility: hidden !important; } html body.vinyl-on.vinyl-on > #nameBar { filter: none !important; } /* VINYL is PLAYING (the record): the graph keeps its colour even though the sequencer is stopped — STOPPED greys everything out */ #vinylDisc { position: absolute; inset: 2%; pointer-events: none; z-index: 1; } #vinylGlow { position: absolute; inset: 0; pointer-events: none; z-index: 0; } html body:not(.vinyl-on) #vinylGlow { display: none; } #vinylArm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: hidden; filter: drop-shadow(0 1.5px 1.5px rgba(0,0,0,0.45)); } html body:not(.vinyl-on) #vinylArm { display: none; } #vinylDisc svg { display: block; transform-origin: 50% 50%; will-change: transform; } #vinylDisc .vd-sheen { position: absolute; inset: 1.5%; border-radius: 50%; background: conic-gradient(from 20deg, transparent 0deg, rgba(255,255,255,0.07) 25deg, transparent 55deg, transparent 180deg, rgba(255,255,255,0.05) 210deg, transparent 240deg); pointer-events: none; } html body.vinyl-on #modifyPadMarks .sp-dot { z-index: 2; color: #f2f2f2 !important; transition: opacity 0.15s ease-out; } html body.vinyl-on:not(.vinyl-touch) #modifyPadMarks .sp-dot { opacity: 0 !important; } /* VINYL: the needle cursor only shows while the record's being touched, per direct request */ /* (the needle shows up white on the black record) */ /* VINYL: everything else suspended, per direct request */
+html body.vinyl-on > :is(header, #seqWrap, #slotBar, .footer, #eqMeter) { pointer-events: none !important; filter: none !important; } /* (the TOP ROW stays live in VINYL, per direct request) */ html body.vinyl-on #modifyGear { pointer-events: none !important; } /* VINYL: the rest of the app can't be touched (a tap there leaves VINYL) — but it's NOT dimmed or greyed any more, per direct request */ html body.vinyl-on #nameEq, html body.vinyl-on #modifyGridCv, html body.vinyl-on #modifyPadMarks :is(.sp-xlab, .sp-ylab, .sp-count, .sp-tint, .sp-glow, .sp-top, .sp-bot, .sp-h, .sp-v) { visibility: hidden !important; } html body.vinyl-on.vinyl-on > #nameBar { filter: none !important; } /* VINYL is PLAYING (the record): the graph keeps its colour even though the sequencer is stopped — STOPPED greys everything out */ #vinylDisc { position: absolute; inset: 2%; pointer-events: none; z-index: 1; } #vinylGlow { position: absolute; inset: 0; pointer-events: none; z-index: 0; } html body:not(.vinyl-on) #vinylGlow { display: none; } #vinylArm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: hidden; filter: drop-shadow(0 1.5px 1.5px rgba(0,0,0,0.45)); } html body:not(.vinyl-on) #vinylArm { display: none; } #vinylDisc svg { display: block; transform-origin: 50% 50%; will-change: transform; } #vinylDisc .vd-sheen { position: absolute; inset: 1.5%; border-radius: 50%; background: conic-gradient(from 20deg, transparent 0deg, rgba(255,255,255,0.07) 25deg, transparent 55deg, transparent 180deg, rgba(255,255,255,0.05) 210deg, transparent 240deg); pointer-events: none; } html body.vinyl-on #modifyPadMarks .sp-dot { z-index: 2; color: #f2f2f2 !important; transition: opacity 0.15s ease-out; } html body.vinyl-on:not(.vinyl-touch) #modifyPadMarks .sp-dot { opacity: 0 !important; } /* VINYL: the needle cursor only shows while the record's being touched, per direct request */ /* (the needle shows up white on the black record) */ /* VINYL: everything else suspended, per direct request */
 html body.four-track #trackwrap-4, html body.four-track #trackwrap-5 { display: none !important; }
 html body.four-track:not(.modulate-mode) .slot-bar { display: flex !important; } /* 4-TRACK: the SAVE SLOTS right under the 4 tracks (even in PERFORMANCE MODE), per direct request */
 html body.four-track #seqWrap .track-row { padding-top: var(--four-pad, 0px); padding-bottom: var(--four-pad, 0px); box-sizing: content-box; }
@@ -3186,7 +3186,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 03:46:13 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 04:12:48 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -8488,7 +8488,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   let jumpEvery = 4; try { const v = +localStorage.getItem('sifiJumpBeats2'); /* DEFAULT 1 BAR now (4 beats), per direct request */ if ([0.25, 0.5, 1, 2, 4, 8, 16].includes(v)) jumpEvery = v; } catch (e) {} // JUMP (teleport) every N BEATS — 1 beat by default now, per direct request (was 4 bars; the choices are 1 / 2 beats, 1 / 2 / 4 bars) — HOLD the MODE button to change it
   const nb = () => document.getElementById('nameBar');
   const ORBIT_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="display:block;pointer-events:none;"><path d="M19.48 11.41 A7.5 7.5 0 1 1 12.59 4.52" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17.3" cy="6.7" r="2.9" fill="currentColor"/></svg>';
-  const VINYL_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="display:block;pointer-events:none;"><circle cx="12" cy="12" r="6.4" stroke="currentColor" stroke-width="5.2"/></svg>'; // VINYL: just a record — a thick ring, the label a see-through hole, per direct request
+  const VINYL_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="display:block;pointer-events:none;"><defs><mask id="vnArmCut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M20.6 2.8 L20.6 10.4 L15.6 15.6" stroke="#000" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></mask></defs><circle cx="10.6" cy="13.2" r="5.6" stroke="currentColor" stroke-width="5.8" mask="url(#vnArmCut)"/><path d="M20.6 2.8 L20.6 10.4 L15.6 15.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="20.6" cy="2.8" r="1.6" fill="currentColor"/></svg>'; // VINYL: a record (thick ring, a SMALLER see-through label hole) with a little TONE ARM over it — a turntable, per direct request (the arm cut out of the record so it reads in both plain and inverted)
   const JUMP_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="display:block;pointer-events:none;"><circle cx="5.8" cy="18.2" r="2.4" stroke="currentColor" stroke-width="1.8"/><path d="M6.6 14.2 Q7.6 5.8 14 5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="1.6 2.6"/><circle cx="18.2" cy="5.8" r="3" fill="currentColor"/></svg>'; // JUMP: from one place to the next
   const SPRING_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="display:block;"><circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="2.4"/></svg>'; // MOMENTARY (spring): just a circle, per direct request
   const LOCK_SVG = on => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="display:block;"${on ? '' : ' opacity="0.55"'}><circle cx="12" cy="4.8" r="2.1" stroke="currentColor" stroke-width="2"/><path d="M12 6.9V20.2M7.6 10.6h8.8M4.6 13.6a7.4 7.4 0 0 0 14.8 0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M2.8 15.4l1.8-1.9 1.9 1.8M21.2 15.4l-1.8-1.9-1.9 1.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`; // an ANCHOR now (was the PADLOCK), per direct request — HOLD stays where you leave it
@@ -8997,7 +8997,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   // busy) only takes over while the record is being TOUCHED, crossfading in and back out again once it's back to full speed.
   function vinylPlay(V) {
     const sr = V.sr, out = ctx.createGain(), nG = ctx.createGain(), sG = ctx.createGain(); out.gain.value = 0; nG.gain.value = 1; sG.gain.value = 0;
-    nG.connect(out); sG.connect(out); out.connect(ctx.destination);
+    nG.connect(out); sG.connect(out); let outLvl = 1; try { _ensureEightBitSplit(ctx); } catch (e) {} const dry = window._eightBitDryGain; if (dry && dry.context === ctx) { out.connect(dry); outLvl = 1 / Math.max(0.05, dry.gain.value || 1); } else out.connect(ctx.destination); // (into the final output — REC hears the record too)
     const buf = ctx.createBuffer(2, V.len, sr); buf.copyToChannel(V.L, 0); buf.copyToChannel(V.R, 1);
     const at = t => (((t - V.T0) % V.Lsec) + V.Lsec) % V.Lsec * sr; // where the music is at audio time t (in samples)
     const v = { L: V.L, R: V.R, len: V.len, sr, bar: V.bar, ratio: sr / ctx.sampleRate, p: 0, r: 1, rt: 1, out, nG, sG, buf, mode: 'native', src: null, nT: 0, nP: 0, sp: null };
@@ -9005,8 +9005,8 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     const nativePos = t => { const q = (v.nP + (t - v.nT) * sr) % v.len; return q < 0 ? q + v.len : q; };
     // the start: the live music out and the record in, together, on the audio clock — exactly where the music is at that moment
     const ts0 = ctx.currentTime + 0.06; startNative(ts0, at(ts0));
-    try { const g = window._stopGate; if (g && g.context === ctx) { g.gain.cancelScheduledValues(ts0); g.gain.setValueAtTime(1, ts0); g.gain.linearRampToValueAtTime(0, ts0 + 0.006); window._stopGateClosed = true; } } catch (e) {}
-    out.gain.setValueAtTime(0, ts0); out.gain.linearRampToValueAtTime(1, ts0 + 0.006);
+    try { const g = window._vinylMute; if (g && g.context === ctx) { g.gain.cancelScheduledValues(ts0); g.gain.setValueAtTime(1, ts0); g.gain.linearRampToValueAtTime(0, ts0 + 0.006); } } catch (e) {} // the live MUSIC out (SWEEP and the spool sampler still come through)…
+    out.gain.setValueAtTime(0, ts0); out.gain.linearRampToValueAtTime(outLvl, ts0 + 0.006); // …and the record in
     v.scratchOn = () => { // TOUCHED: the scratch engine takes over (crossfade on its first block)
       if (v.sp) { v.wantNative = false; return; }
       const sp = ctx.createScriptProcessor(2048, 1, 2); v.sp = sp; v.wantNative = false; let first = true; const k = 1 - Math.exp(-1 / (ctx.sampleRate * 0.012));
@@ -9098,7 +9098,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     vinylOn = true; vinTok++; vinylSpinEl = null; vinylGrab = null; vinylLast = 0; try { vinylDisc(true); } catch (e) {}
     // NO SKIP, per direct request: the live music isn't cut here any more — it's cut on the audio clock at the EXACT moment the record's
     // first sample plays (see vinylPlay), with a 6ms crossfade, so the record takes over without a gap or a jump
-    if (typeof playing !== 'undefined' && playing) { window._silentPlayToggle = true; try { togglePlay(); } catch (e) {} window._silentPlayToggle = false; }
+    // (the SEQUENCER KEEPS RUNNING underneath now — muted — so PLAY, DRUMS and the rest of the top row carry on as normal, per direct request)
     try { if (ctx.state !== 'running') ctx.resume(); } catch (e) {}
     vinylPlay(V); document.body.classList.add('vinyl-on');
     try { vinylA = Math.PI + 2 * Math.PI * (vin.vis() / vin.len); const r0 = vinylR(); showDot([0.5 + r0 * Math.cos(vinylA), 0.5 + r0 * Math.sin(vinylA)]); const sv = document.querySelector('#vinylDisc .vd-spin'); if (sv) { vinylSpinEl = sv; sv.style.transform = `rotate(${((vinylA - Math.PI) * 180 / Math.PI).toFixed(2)}deg)`; } } catch (e) {} // the record and needle are drawn in the RIGHT place from the very first frame (no jump) try { _showNotice('VINYL — TAP OUTSIDE TO LEAVE'); } catch (e) {}
@@ -9107,11 +9107,11 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   function vinylStop() { if (vinPress) vinylPressCancel(); if (!vinylOn && !vin) return; vinylOn = false; vinTok++; vinylGrab = null; if (vinylRaf) { cancelAnimationFrame(vinylRaf); vinylRaf = 0; }
     const v = vin; vin = null; window._vinylPressed = null; if (v) { try { v.kill(); } catch (e) {} } // (the record is thrown away)
     document.body.classList.remove('vinyl-on', 'vinyl-touch'); try { vinylDisc(false); } catch (e) {}
-    try { _stopGateOpen(); } catch (e) {}
-    if (window._vinylWasPlaying && typeof playing !== 'undefined' && !playing) { window._vinylWasPlaying = false; setTimeout(() => { try { if (!playing) { window._silentPlayToggle = true; togglePlay(); window._silentPlayToggle = false; } } catch (e) { window._silentPlayToggle = false; } }, 60); } // back as it was
+    try { const g = window._vinylMute; if (g && g.context === ctx) { const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(1, t + 0.03); } } catch (e) {} // the live music back in — right where the sequencer has got to
+    if (!window._vinylWasPlaying && typeof playing !== 'undefined' && playing) { window._silentPlayToggle = true; try { togglePlay(); } catch (e) {} window._silentPlayToggle = false; } window._vinylWasPlaying = false; // (it was only started to press the record)
     try { if (document.body.classList.contains('modify')) showDot(pad ? [pad.x, pad.y] : null); } catch (e) {} }
   // TAP OUTSIDE THE GRAPH leaves VINYL, per direct request
-  document.addEventListener('pointerdown', e => { if (!vinylOn) return; const t = e.target; if (t && t.closest && t.closest('#nameBar, #modifyVinyl, #modifyAuto')) return; // (anywhere in the graph's own DIV — the record — stays: only OUTSIDE it leaves)
+  document.addEventListener('pointerdown', e => { if (!vinylOn) return; const t = e.target; if (t && t.closest && t.closest('#nameBar, #modifyVinyl, #modifyAuto, .transport')) return; // (anywhere in the graph's own DIV — the record — stays: only OUTSIDE it leaves)
     { const nbEl = document.getElementById('nameBar'); if (nbEl) { const r = nbEl.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return; } }
     e.stopPropagation(); e.preventDefault(); try { setPadMode(window._vinylPrevMode || 'hold'); } catch (er) {} }, true);
   const vinylXY = (cx, cy) => { const m = marks(); if (!m) return null; const rc = m.getBoundingClientRect(); if (!rc.width || !rc.height) return null; return [(cx - rc.left) / rc.width, (cy - rc.top) / rc.height]; };
@@ -9121,7 +9121,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     let da = a - g.a; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
     const dts = Math.max(0.008, (now - g.t) / 1000); g.w = g.w * 0.4 + (da / dts) * 0.6; g.a = a; g.t = now; g.xy = vinylXY(cx, cy) || g.xy; };
   const vinylUp = () => { vinylGrab = null; document.body.classList.remove('vinyl-touch'); if (vin) { try { vin.scratchOff(); } catch (e) {} let q = 0.5; try { q = vin.len / vin.sr / 4; } catch (e) {} vin.rel = { r0: vin.rt, t0: performance.now(), ms: Math.max(30, q * 1000) }; } };
-  window._vinylStop = () => { try { vinylStop(); } catch (e) {} }; window._vinylDiscRoll = () => { try { vinylDisc(true); } catch (e) {} }; // (diagnostics: re-roll the label)
+  window._vinylStop = () => { try { vinylStop(); } catch (e) {} }; window._vinylIsOn = () => vinylOn || !!vinPress; window._vinylLeave = () => { window._vinylWasPlaying = true; try { if (vinPress) vinylPressCancel(); if (vinylOn) setPadMode(window._vinylPrevMode || 'hold'); } catch (e) {} }; window._vinylDiscRoll = () => { try { vinylDisc(true); } catch (e) {} }; // (diagnostics: re-roll the label)
   function setJump(on) { if (on && vinylOn) vinylStop(); jumpOn = !!on; jumpBars = 0; if (jumpOn && !orbitOff) setOrbitAuto(false); syncAutoBtn(); } // (the orbit stops, the padlock goes on — the ring stays wherever it jumps to)
   function jumpTo(at) {
     if (!jumpOn || held || orbiting() || !document.body.classList.contains('modify')) return;
@@ -9896,6 +9896,7 @@ function _stopGateOpen() {
   const g = _stopGateOk(); if (!g) return; const t = ctx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(1, t + 0.01);
 }
 function togglePlay() {
+  if (playing && !window._silentPlayToggle && window._vinylIsOn && window._vinylIsOn()) { try { window._vinylLeave(); } catch (e) {} } // STOP in VINYL: the record goes too
   if (ctx) ctx.resume();
   if (!playing && window._stopGateClosed) { try { _stopGateOpen(); } catch (e) {} } // PLAY: the gate opens straight away
   if (!window._silentPlayToggle && playing) { try { _stopSilenceAll(); } catch (e) {} window._uiDirectOnce = true; } // STOP: everything else silenced, the stop sound round the gate
@@ -22370,6 +22371,7 @@ function wireRandomizeButton(btn, tr) {
   // wall-clock timer, so new notes can't land mid-measure.
   const doDoubleTap = () => {
     if (autoInterval) { stopAuto(); return; }
+    if (_isBeatOwnedTrack(tr)) { try { _showNotice('THIS TRACK BELONGS TO THE DRUM PATTERN — NO AUTO NOTES'); } catch (e) {} return; } // a DRUM PATTERN's own track (DISCO's hihat etc.) never goes into AUTO NOTES, per direct request
     btn.classList.add('rand-auto');
     _setRandBtnLabel(btn, true);
     _startRandAutoBreathe(tr);
@@ -26925,7 +26927,7 @@ window.masterLimiter = ctx.createDynamicsCompressor(); const masterLimiter = win
     window._drumMasterRevSend = ctx.createGain(); window._drumMasterRevSend.gain.value = 1; window._drumMasterRevSend.connect(window._reverbSendBus); // drum tracks' whole-signal reverb (REVERB ON BEAT), bypassing OVERALL
     window._reverbSendBus.connect(window._reverbConv); window._reverbSendBus._sifiConvOn = true; window._reverbConv.connect(window._reverbOutGain); window._reverbOutGain.connect(window._normalTrackFadeGain);
     window._djLP = ctx.createBiquadFilter(); window._djLP.type = 'lowpass'; window._djLP.frequency.value = 20000; window._djLP.Q.value = 0.9; window._djHP = ctx.createBiquadFilter(); window._djHP.type = 'highpass'; window._djHP.frequency.value = 20; window._djHP.Q.value = 0.9; // the AXIS MENU's FILTER (open = no effect)
-    masterGain.connect(window._normalTrackFadeGain); window._normalTrackFadeGain.connect(window._djLP); window._djLP.connect(window._djHP); window._djHP.connect(makeupGain); window._sampDuck = ctx.createGain(); window._sampDuck.gain.value = 1; makeupGain.connect(window._sampDuck); window._sampDuck.connect(window._duckGain); /* SAMPLE DUCK: the right spool's sample dips everything here — music AND SWEEP (both pass through makeup) — whatever SWEEP is doing to the music's own fade, per direct request */ window._duckGain.connect(masterLimiter); masterLimiter.connect(window._safetyLimiter); window._stopGate = ctx.createGain(); window._stopGate.gain.value = 1; window._safetyLimiter.connect(window._stopGate); window._stopGate.connect(window._postLimiterGain); /* STOP GATE (see _stopSilenceAll) */ _connectEightBitOutput(ctx); try { if (_turboOn) setTimeout(() => { try { _applyTurboState(); } catch (e) {} }, 0); } catch (e) {} /* BOOST on from the start (default ON) */
+    masterGain.connect(window._normalTrackFadeGain); window._normalTrackFadeGain.connect(window._djLP); window._djLP.connect(window._djHP); window._vinylMute = ctx.createGain(); window._vinylMute.gain.value = 1; window._djHP.connect(window._vinylMute); window._vinylMute.connect(makeupGain); /* VINYL: the live music is muted HERE while the record plays (the sequencer keeps running underneath, so the top row carries on as normal) */ window._sampDuck = ctx.createGain(); window._sampDuck.gain.value = 1; makeupGain.connect(window._sampDuck); window._sampDuck.connect(window._duckGain); /* SAMPLE DUCK: the right spool's sample dips everything here — music AND SWEEP (both pass through makeup) — whatever SWEEP is doing to the music's own fade, per direct request */ window._duckGain.connect(masterLimiter); masterLimiter.connect(window._safetyLimiter); window._stopGate = ctx.createGain(); window._stopGate.gain.value = 1; window._safetyLimiter.connect(window._stopGate); window._stopGate.connect(window._postLimiterGain); /* STOP GATE (see _stopSilenceAll) */ _connectEightBitOutput(ctx); try { if (_turboOn) setTimeout(() => { try { _applyTurboState(); } catch (e) {} }, 0); } catch (e) {} /* BOOST on from the start (default ON) */
     // REVERB MIX OVERALL send — a second, parallel reverb send tapping
     // every track's own fully-processed output (post FX/BLAST/pan, same
     // point that feeds masterGain), independent of and in addition to
@@ -27022,6 +27024,7 @@ function _initDone() { return !!(masterGain && window._postLimiterGain); }
 function _audioRefreshDue() { if (window._audioHealPending && !_audioRefreshing && ctx && !(ctx instanceof OfflineAudioContext)) return true; if (_recArmed) return false; /* REALTIME RECORDING: the recording is wired to THIS engine — swapping engines mid-take killed the take (per direct report). The swap waits until the recording ends. */ return AUDIO_REFRESH_ON && _spareReady() && !_audioRefreshing && playing && (performance.now() - (window._lastPatternAt || 0)) > 6000 /* never piled on top of a new pattern / restart — it waits for a calm bar, per the WEIRD THING reports */ && ctx && !(ctx instanceof OfflineAudioContext) && window._ctxBornAt && ((performance.now() - window._ctxBornAt) > AUDIO_REFRESH_MS || ctx.currentTime > AUDIO_REFRESH_MS / 1000) && !window._oneShot; } // ctx.currentTime = the engine's real age, which for a swapped-in spare is older than the swap itself
 async function _refreshAudioEngine() {
   if (_audioRefreshing || !ctx) return;
+  if (window._vinylIsOn && window._vinylIsOn()) return; // (never swap the audio engine out from under a VINYL record / pressing — it lives on this one)
   _audioRefreshing = true;
   const old = ctx; const _oldMaster = masterGain;
   try {
@@ -28441,6 +28444,11 @@ function _beatAutoOff() {
 // also wants (e.g. JAZZ → MOZAMBIQUE both use RIDE) are kept for it.
 var _BEAT_OWNED_KEYS = { disco: ['shihat'], jazz: ['ride', 'sidestick', 'ssnare'], mozambique: ['ride', 'sidestick', 'toms'], bossa: ['sidestick'], samba: ['sidestick'] };
 window._beatOwned = window._beatOwned || {}; // tr -> { beat, key }
+// Is this track one the current DRUM PATTERN brings with it (DISCO: the hihat; JAZZ: ride + side stick / snare; MOZAMBIQUE: ride, side
+// stick, toms; BOSSA / SAMBA (side stick variant): side stick)? Those must NEVER be in AUTO NOTES, per direct request.
+function _isBeatOwnedTrack(tr) { try { if (!beatPlaying && !(window._beatOwned && window._beatOwned[tr])) return false; if (window._beatOwned && window._beatOwned[tr]) return true; const keys = (_BEAT_OWNED_KEYS || {})[_beatType]; if (!keys) return false;
+  if (_beatType === 'samba' && typeof _sambaSnareVariant !== 'undefined' && _sambaSnareVariant !== 'sidestick') return false; return keys.includes(trackInstruments[tr]); } catch (e) { return false; } }
+setInterval(() => { try { for (let tr = 0; tr < NUM_TRACKS; tr++) if (autoShiftStops[tr] && _isBeatOwnedTrack(tr)) autoShiftStops[tr](); } catch (e) {} }, 250); // (anything that slips through — RAND, a recall — is switched straight back off)
 function _tagBeatOwned(tr, beat, key) { (window._beatOwned = window._beatOwned || {})[tr] = { beat, key }; }
 function _untagBeatOwned(tr) { if (window._beatOwned) delete window._beatOwned[tr]; }
 // Re-tags from scratch for the given beat type — every unlocked track holding
@@ -28680,7 +28688,7 @@ function _beatPickTargets(keys, essentialKeys, altKeys) {
     const pref = free.filter(tr => !essentialKeys.has(trackInstruments[tr]));
     let tr = pref.length ? pref[0] : (free.length ? free[0] : undefined);
     if (tr === undefined && window._beatForceTakeover) { tr = _beatForceTrack(used, essentialKeys); if (tr !== undefined) _beatClearForTakeover(tr); }
-    if (tr !== undefined) used.push(tr);
+    if (tr !== undefined) { used.push(tr); if (!window._beatPickDryRun) { try { if (autoShiftStops[tr]) autoShiftStops[tr](); } catch (e) {} } } // (its own track: never AUTO NOTES)
     res[key] = tr;
   });
   return res;
