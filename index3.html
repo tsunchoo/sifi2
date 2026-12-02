@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 01:25:52 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 01:33:18 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -467,7 +467,9 @@ html body #tapeReels #rightReelWrap.sampling { scale: 1.2; } /* SAMPLER: grabbin
 #leftReelWrap.spinning .reel-tint { animation: reel-wobble 1.4s ease-in-out infinite; } #leftReelWrap.spinning-reverse .reel-tint { animation: reel-wobble-fast 0.6s ease-in-out infinite; }
 #leftReelWrap { position: relative; }
 html body.vinyl-on > :is(header, .transport, #seqWrap, #slotBar, .footer, #eqMeter) { opacity: 0.15 !important; pointer-events: none !important; } html body.vinyl-on #modifyGear { opacity: 0.2 !important; pointer-events: none !important; } /* VINYL: everything else suspended, per direct request */
-html body.four-track #trackwrap-4, html body.four-track #trackwrap-5 { display: none !important; } /* 4-TRACK MODE: the bottom two tracks are gone, per direct request */
+html body.four-track #trackwrap-4, html body.four-track #trackwrap-5 { display: none !important; }
+html body.four-track:not(.modulate-mode) .slot-bar { display: flex !important; } /* 4-TRACK: the SAVE SLOTS right under the 4 tracks (even in PERFORMANCE MODE), per direct request */
+html body.four-track #seqWrap .track-row { padding-top: var(--four-pad, 0px); padding-bottom: var(--four-pad, 0px); box-sizing: content-box; } /* …and what's left of the 6 tracks' height spaces out the note rows, above and below (see _fourTrackLayout) */ /* 4-TRACK MODE: the bottom two tracks are gone, per direct request */
 #rightReelWrap.spinning .reel-tint { animation: reel-wobble-inverted 1.4s ease-in-out infinite; } #rightReelWrap.spinning-reverse .reel-tint { animation: reel-wobble-fast-inverted 0.6s ease-in-out infinite; }
 html body.night-invert #tapeReels #rightReelWrap .reel-tint, html body.night-invert #tapeReels #leftReelWrap .reel-tint { filter: invert(1); } /* (NIGHT inverts the spools — this keeps the colour true) */
 #leftReelWrap.spinning-reverse .reel { animation: reel-wobble-fast 0.6s ease-in-out infinite; }
@@ -3177,7 +3179,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 01:25:52 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 01:33:18 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -8929,7 +8931,8 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     if (vin) {
       if (vinylGrab) { if (now - vinylGrab.t > 45) vinylGrab.w *= Math.exp(-dt / 0.05); // finger still = the record held still
         const tgt = Math.max(-VINYL_MAX, Math.min(VINYL_MAX, vinylGrab.w / w0)); vin.rt += (tgt - vin.rt) * (1 - Math.exp(-dt / 0.03)); }
-      else vin.rt += (1 - vin.rt) * (1 - Math.exp(-dt / 0.45)); // the MOTOR, with momentum
+      else if (vin.rel) { const k = Math.min(1, (now - vin.rel.t0) / vin.rel.ms), e = 1 - Math.pow(1 - k, 2); vin.rt = vin.rel.r0 + (1 - vin.rel.r0) * e; if (k >= 1) { vin.rt = 1; vin.rel = null; } } // let go: the MOTOR has it back at FULL SPEED within one QUARTER NOTE, per direct request (easing in, so a flick still carries a little momentum)
+      else vin.rt += (1 - vin.rt) * (1 - Math.exp(-dt / 0.08));
       vinylA = -Math.PI / 2 + 2 * Math.PI * (vin.p / vin.len); // the needle IS the playhead
     } else vinylA += w0 * dt * 0.15; // (still pressing the record: a slow turn)
     const r = vinylR(); try { if (document.body.classList.contains('modify')) showDot([0.5 + r * Math.cos(vinylA), 0.5 + r * Math.sin(vinylA)]); } catch (e) {}
@@ -8964,11 +8967,11 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     if (window._vinylWasPlaying && typeof playing !== 'undefined' && !playing) { window._vinylWasPlaying = false; setTimeout(() => { try { if (!playing) togglePlay(); } catch (e) {} }, 90); } // back as it was
     try { if (document.body.classList.contains('modify')) showDot(pad ? [pad.x, pad.y] : null); } catch (e) {} }
   const vinylAngleAt = (cx, cy) => { const m = marks(); if (!m) return null; const rc = m.getBoundingClientRect(); if (!rc.width || !rc.height) return null; return Math.atan2((cy - rc.top) / rc.height - 0.5, (cx - rc.left) / rc.width - 0.5); };
-  const vinylDown = (cx, cy) => { const a = vinylAngleAt(cx, cy); if (a === null) return; vinylGrab = { a, t: performance.now(), w: 0 }; };
+  const vinylDown = (cx, cy) => { const a = vinylAngleAt(cx, cy); if (a === null) return; vinylGrab = { a, t: performance.now(), w: 0 }; if (vin) vin.rel = null; };
   const vinylMove = (cx, cy) => { const g = vinylGrab; if (!g) return; const a = vinylAngleAt(cx, cy); if (a === null) return; const now = performance.now();
     let da = a - g.a; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
     const dts = Math.max(0.008, (now - g.t) / 1000); g.w = g.w * 0.4 + (da / dts) * 0.6; g.a = a; g.t = now; };
-  const vinylUp = () => { vinylGrab = null; };
+  const vinylUp = () => { vinylGrab = null; if (vin) { let q = 0.5; try { q = vin.len / vin.sr / 4; } catch (e) {} vin.rel = { r0: vin.rt, t0: performance.now(), ms: Math.max(30, q * 1000) }; } };
   window._vinylStop = () => { try { vinylStop(); } catch (e) {} };
   function setJump(on) { if (on && vinylOn) vinylStop(); jumpOn = !!on; jumpBars = 0; if (jumpOn && !orbitOff) setOrbitAuto(false); syncAutoBtn(); } // (the orbit stops, the padlock goes on — the ring stays wherever it jumps to)
   function jumpTo(at) {
@@ -28908,6 +28911,7 @@ window._fourTrack = (() => { try { return localStorage.getItem('sifi4Track') ===
 function _applyFourTrack() {
   const on = !!window._fourTrack; document.body.classList.toggle('four-track', on);
   const b = document.getElementById('fourTrackBtn'); if (b) { b.textContent = '4-TRACK MODE: ' + (on ? 'ON' : 'OFF'); b.style.background = on ? '#111' : '#555'; }
+  try { _fourTrackLayout(); requestAnimationFrame(() => { try { _fourTrackLayout(); } catch (e) {} }); } catch (e) {}
   if (!on) return;
   for (let tr = 4; tr < NUM_TRACKS; tr++) {
     try { if (autoShiftStops[tr]) autoShiftStops[tr](); } catch (e) {}
@@ -28915,6 +28919,19 @@ function _applyFourTrack() {
     try { grid[tr] = grid[tr].map(() => 0); redrawTrackCells(tr); } catch (e) {}
   }
 }
+// 4-TRACK layout: the space the two missing tracks took, less the SAVE SLOTS' row, is shared out as padding above and below each
+// of the 4 note rows (8 equal parts), so the block ends where the 6 tracks did. Measured live — it follows every display mode.
+function _fourTrackLayout() {
+  const b = document.body; if (!b.classList.contains('four-track')) { b.style.removeProperty('--four-pad'); return; }
+  if (b.classList.contains('modulate-mode')) return; // (no tracks shown in MODULATE)
+  const t0 = document.getElementById('trackwrap-0'), t1 = document.getElementById('trackwrap-1'), sb = document.getElementById('slotBar'); if (!t0 || !t1 || !sb) return;
+  const cur = parseFloat(b.style.getPropertyValue('--four-pad')) || 0;
+  const pitch = (t1.getBoundingClientRect().top - t0.getBoundingClientRect().top) - 2 * cur; if (!(pitch > 0)) return; // one track + its gap, without the padding
+  const sr = sb.getBoundingClientRect(), sh = sr.height + (parseFloat(getComputedStyle(sb).marginTop) || 0);
+  const pad = Math.max(0, (2 * pitch - sh) / 8);
+  if (Math.abs(pad - cur) > 0.5) b.style.setProperty('--four-pad', pad.toFixed(1) + 'px');
+}
+setInterval(() => { try { _fourTrackLayout(); } catch (e) {} }, 700); window.addEventListener('resize', () => { try { _fourTrackLayout(); } catch (e) {} });
 function toggleFourTrack() {
   window._fourTrack = !window._fourTrack; try { localStorage.setItem('sifi4Track', window._fourTrack ? '1' : '0'); } catch (e) {}
   _applyFourTrack(); try { markModified(); } catch (e) {}
