@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 05:24:56 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 05:29:07 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3187,7 +3187,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 05:24:56 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 05:29:07 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7216,7 +7216,7 @@ function _sampAddTrack(S) {
   { const fl = Math.max(1, Math.min(Math.floor(S.len / 4), Math.round(0.004 * (S.rate || 48000)))); S = Object.assign({}, S, { L: Float32Array.from(S.L), R: Float32Array.from(S.R) }); // MICRO-FADES front and back (4ms), per direct request — no clicks
     for (let i = 0; i < fl; i++) { const g = i / fl, e = S.len - 1 - i; S.L[i] *= g; S.R[i] *= g; if (e >= 0) { S.L[e] *= g; S.R[e] *= g; } } }
   const n = ++_sampCount, key = 'samp' + n; window._sampBufs[n] = Object.assign({}, S, { n, at: Date.now() });
-  INSTRUMENTS[key] = { name: 'SAMPLE ' + n, soft: null, accent: null, group: 'sample' };
+  INSTRUMENTS[key] = { name: 'SAMPLE ' + n, soft: null, accent: null, group: 'sample' }; _sampDbPut(window._sampBufs[n]);
   try { if (autoShiftStops[tr]) autoShiftStops[tr](); } catch (e) {} try { if (trackChink[tr]) _setChink(tr, false); } catch (e) {}
   const prev = trackInstruments[tr]; try { _setInstrVolOffset(tr, prev, key); } catch (e) {}
   trackInstruments[tr] = key; try { _trackInstrumentTouched[tr] = true; } catch (e) {}
@@ -7240,17 +7240,31 @@ function _sampDelete(tr) {
   try { _sampGC(); } catch (e) {} try { _showNotice(`SAMPLE DELETED — THE NEXT ONE GOES ON TRACK ${tr + 1}`); } catch (e) {}
   return true;
 }
-function _sampGC() { // (the memory let go once a sample's no longer on any track — NOR in the A/B recall, a SAVE SLOT or a pending swap, per direct request)
+function _sampGC() { if (window._autosaveDeclinedPending || window._autosaveRestoring) return; // (not while RESTORE LAST SESSION? is still on offer) // (the memory let go once a sample's no longer on any track — NOR in the A/B recall, a SAVE SLOT or a pending swap, per direct request)
   const keep = new Set(trackInstruments); const add = sn => { try { if (sn && sn.trackInstruments) sn.trackInstruments.forEach(k => keep.add(k)); } catch (e) {} };
   try { if (typeof slots !== 'undefined') slots.forEach(add); } catch (e) {} try { if (typeof _recallSnapB !== 'undefined') add(_recallSnapB); } catch (e) {}
   try { if (typeof _playdoePreSwap !== 'undefined' && _playdoePreSwap) { add(_playdoePreSwap.snap); add(_playdoePreSwap.prevB); } } catch (e) {} try { if (typeof _tapeDrawerPre !== 'undefined' && _tapeDrawerPre) add(_tapeDrawerPre.snap); } catch (e) {}
-  Object.keys(window._sampBufs).forEach(n => { if (!keep.has('samp' + n)) delete window._sampBufs[n]; }); }
+  try { (window._tapeDrawerItems || []).forEach(it => add(it && it.snap)); } catch (e) {} // (+ the TAPES — they're kept through a restart too)
+  Object.keys(window._sampBufs).forEach(n => { if (!keep.has('samp' + n)) { delete window._sampBufs[n]; _sampDbDel(+n); } }); }
+// SAMPLES SURVIVE A RESTART, per direct report (a restart + RESTORE brought the tracks back without their samples): every sample is also kept
+// in the phone's browser database (IndexedDB — room for plenty of audio, unlike the session save), and loaded back in at startup, before a
+// RESTORE puts the tracks back. Ones no longer used by the saved session (tracks, slots, tapes) are cleared out of it.
+function _sampDB() { if (!window._sampDbP) window._sampDbP = new Promise((res, rej) => { try { const r = indexedDB.open('sifiSamples', 1); r.onupgradeneeded = () => { try { r.result.createObjectStore('s', { keyPath: 'n' }); } catch (e) {} }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); return window._sampDbP; }
+function _sampDbPut(S) { try { _sampDB().then(db => { try { db.transaction('s', 'readwrite').objectStore('s').put({ n: S.n, L: S.L, R: S.R, rate: S.rate, lvl: S.lvl, len: S.len, at: S.at }); } catch (e) {} }).catch(() => {}); } catch (e) {} }
+function _sampDbDel(n) { try { _sampDB().then(db => { try { db.transaction('s', 'readwrite').objectStore('s').delete(n); } catch (e) {} }).catch(() => {}); } catch (e) {} }
+window._sampLoadP = (() => { try { if (!window.indexedDB) return Promise.resolve(); } catch (e) { return Promise.resolve(); }
+  let saved = ''; try { saved = localStorage.getItem('_sifiAutosave') || ''; } catch (e) {}
+  return _sampDB().then(db => new Promise(res => { try { const q = db.transaction('s', 'readonly').objectStore('s').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); } catch (e) { res([]); } })).then(list => {
+    list.forEach(o => { if (!o || !o.n) return; if (saved.indexOf('"samp' + o.n + '"') < 0) { _sampDbDel(o.n); return; } // (not in the saved session any more)
+      window._sampBufs[o.n] = { L: o.L, R: o.R, rate: o.rate, lvl: o.lvl || 1, len: o.len, n: o.n, at: o.at };
+      INSTRUMENTS['samp' + o.n] = { name: 'SAMPLE ' + o.n, soft: null, accent: null, group: 'sample' }; if (o.n > _sampCount) _sampCount = o.n; });
+  }).catch(() => {}); })();
 function _playSampNote(tr, isAccent, time, stepIdx) {
   const S = _sampOf(tr); if (!S) return;
   const dest = getSynthConnectNode(tr); if (!dest) return; const ac = dest.context;
   if (!S.bufs) S.bufs = new Map(); let buf = S.bufs.get(ac); if (!buf) { buf = ac.createBuffer(2, S.len, S.rate); buf.copyToChannel(S.L, 0); buf.copyToChannel(S.R, 1); S.bufs.set(ac, buf); }
   const pv = _sampVoice[tr]; if (pv && pv.ac === ac) { try { pv.g.gain.cancelScheduledValues(time); pv.g.gain.setValueAtTime(pv.g.gain.value, time); pv.g.gain.linearRampToValueAtTime(0, time + 0.006); pv.src.stop(time + 0.012); } catch (e) {} } // a new note CUTS the last one
-  const src = ac.createBufferSource(); src.buffer = buf; const g = ac.createGain(); const lv = (S.lvl || 1) * (isAccent ? 1 : 0.6);
+  const src = ac.createBufferSource(); src.buffer = buf; const g = ac.createGain(); const lv = (S.lvl || 1) * (isAccent ? 1 : 0.6) * 1.585; /* +4dB on every sample, per direct request */
   let dur = buf.duration; try { const L = stepIdx != null && trackLegatoLen[tr] && trackLegatoLen[tr][stepIdx]; if (L) dur = Math.min(buf.duration, L * stepDuration()); } catch (e) {}
   g.gain.setValueAtTime(0, time); g.gain.linearRampToValueAtTime(lv, time + 0.004); g.gain.setValueAtTime(lv, Math.max(time + 0.005, time + dur - 0.008)); g.gain.linearRampToValueAtTime(0, time + dur);
   src.connect(g); g.connect(dest); src.start(time); src.stop(time + dur + 0.02); const me = { src, g, ac }; _sampVoice[tr] = me;
@@ -22458,7 +22472,7 @@ function wireRandomizeButton(btn, tr) {
   // wall-clock timer, so new notes can't land mid-measure.
   const doDoubleTap = () => {
     if (autoInterval) { stopAuto(); return; }
-    if (_isBeatOwnedTrack(tr) || _isSampKey(trackInstruments[tr])) { try { _showNotice(_isSampKey(trackInstruments[tr]) ? 'SAMPLE TRACKS ARE FILLED BY HAND — NO AUTO NOTES' : 'THIS TRACK BELONGS TO THE DRUM PATTERN — NO AUTO NOTES'); } catch (e) {} return; } // a DRUM PATTERN's own track (DISCO's hihat etc.) never goes into AUTO NOTES, per direct request
+    if (_isBeatOwnedTrack(tr) || _isSampKey(trackInstruments[tr])) { if (!_isSampKey(trackInstruments[tr])) { try { _showNotice('THIS TRACK BELONGS TO THE DRUM PATTERN — NO AUTO NOTES'); } catch (e) {} } return; } /* (a SAMPLE track: quietly no AUTO NOTES — no message, per direct request) */ // a DRUM PATTERN's own track (DISCO's hihat etc.) never goes into AUTO NOTES, per direct request
     btn.classList.add('rand-auto');
     _setRandBtnLabel(btn, true);
     _startRandAutoBreathe(tr);
@@ -29668,6 +29682,7 @@ function snapshotDisplay() {
   }
   window._autosaveNow = save;
   function restore(d) {
+    if (window._sampLoadP && !d._sampWaited) { d._sampWaited = true; const go = () => restore(d); window._sampLoadP.then(go, go); return; } // (the SAMPLES are loaded back in first)
     window._autosaveRestoring = true;
     window._sessionRestored = true; // BUGFIX (per direct report: "session restored" did nothing): the first tap's sample load used to roll a NEW random pattern straight over the restored one — see the end of loadSamples
     try { _pendingRandTimeouts.forEach(id => clearTimeout(id)); _pendingRandTimeouts = []; } catch (e) {} // the startup pattern's own delayed per-track work mustn't land on top of it either
@@ -29675,6 +29690,7 @@ function snapshotDisplay() {
       if (d.tapes && Array.isArray(d.tapes)) window._tapeDrawerItems = d.tapes.slice(-12);
       if (d.slots && typeof slots !== 'undefined') { for (let i = 0; i < slots.length; i++) slots[i] = d.slots[i] || null; }
       if (d.snap) restoreState(d.snap, { withMode: true });
+      try { if (trackInstruments.some(_isSampKey)) { _sampColor(); trackInstruments.forEach((k, t) => { if (_isSampKey(k)) setTrackNameColor(t, k); }); updateLegatoVisuals(); } } catch (e) {}
       if (typeof activeSlot !== 'undefined' && d.activeSlot != null) { try { activeSlot = d.activeSlot; } catch (e) {} }
       try { updateSlotButtons(); } catch (e) {}
       try { window._crashCrumb && window._crashCrumb('SESSION RESTORED (' + (d.tapes ? d.tapes.length : 0) + ' tapes)'); } catch (e) {}
