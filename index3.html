@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 05:59:27 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 06:08:12 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3187,7 +3187,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 05:59:27 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 06:08:12 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7234,6 +7234,7 @@ function _sampAddTrack(S) {
   try { if (autoShiftStops[tr]) autoShiftStops[tr](); } catch (e) {} try { if (trackChink[tr]) _setChink(tr, false); } catch (e) {}
   const prev = trackInstruments[tr]; try { _setInstrVolOffset(tr, prev, key); } catch (e) {}
   trackInstruments[tr] = key; try { _trackInstrumentTouched[tr] = true; } catch (e) {}
+  if (S.kind === 'mic') { try { trackVolume[tr] = volPosToGain(0.35); if (trackGainNodes[tr] && ctx) trackGainNodes[tr].gain.setTargetAtTime(trackVolume[tr], ctx.currentTime, 0.01); const vb = document.getElementById(`vbar-${tr}`); if (vb) _setVolFillPct(vb, 0.35); } catch (e) {} } // a MIC track's VOL slider starts at about 35%, per direct request
   trackMuted[tr] = false; try { updateTrackMute(tr); } catch (e) {} trackOffset[tr] = 0;
   grid[tr].fill(0); grid[tr][0] = 2; trackLegatoLen[tr] = { 0: _sampSteps(tr) }; try { delete trackPitchOverride[tr]; } catch (e) {} // ONE NOTE on the 1, as long as the sample
   try { const tb = document.getElementById(`tbtn-${tr}`); if (tb) tb.textContent = INSTRUMENTS[key].name; } catch (e) {}
@@ -23568,7 +23569,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
   function _sampStartTracks() {
     // the LEFT SPOOL now, per direct request: ALL the tracks that are sounding (not muted) — the drum pattern isn't a track, so it's not in it
     if (typeof playing !== 'undefined' && !playing) { try { _showNotice('PRESS PLAY FIRST — THE LEFT SPOOL SAMPLES THE TRACKS'); } catch (e) {} return; }
-    const taps = (trackEnvFilters || []).filter((n, i) => n && n.context === ctx && trackInstruments[i] && !trackMuted[i] && !(window._fourTrack && window._ftHidden && window._ftHidden.includes(i)));
+    const taps = (trackEnvFilters || []).filter((n, i) => n && n.context === ctx && trackInstruments[i] && !trackMuted[i] && !_BASS_KEYS_FOR_TRIM.has(trackInstruments[i]) /* never the BASS, per direct request */ && !(window._fourTrack && window._ftHidden && window._ftHidden.includes(i)));
     if (!taps.length) { try { _showNotice('NOTHING TO SAMPLE — NO TRACKS PLAYING'); } catch (e) {} return; }
     const sum = ctx.createGain(); taps.forEach(n => { try { n.connect(sum); } catch (e) {} });
     const sp = ctx.createScriptProcessor(4096, 2, 2), sink = ctx.createGain(); sink.gain.value = 0;
