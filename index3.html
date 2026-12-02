@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 02:43:27 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 02:50:38 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -466,7 +466,7 @@ html body #tapeReels #rightReelWrap.sampling { scale: 1.2; } /* SAMPLER: grabbin
 #rightReelWrap.sample-loaded .reel-tint, #leftReelWrap.sample-loaded .reel-tint { opacity: 1; } /* (the LEFT spool too — it plays the sample in REVERSE, per direct request) */
 #leftReelWrap.spinning .reel-tint { animation: reel-wobble 1.4s ease-in-out infinite; } #leftReelWrap.spinning-reverse .reel-tint { animation: reel-wobble-fast 0.6s ease-in-out infinite; }
 #leftReelWrap { position: relative; }
-html body.vinyl-on > :is(header, .transport, #seqWrap, #slotBar, .footer, #eqMeter) { opacity: 0.15 !important; pointer-events: none !important; } html body.vinyl-on #modifyGear { opacity: 0.2 !important; pointer-events: none !important; } html body.vinyl-on #nameEq, html body.vinyl-on #modifyGridCv, html body.vinyl-on #modifyPadMarks :is(.sp-xlab, .sp-ylab, .sp-count, .sp-tint, .sp-glow, .sp-top, .sp-bot, .sp-h, .sp-v) { visibility: hidden !important; } html body.vinyl-on.vinyl-on > #nameBar { filter: none !important; } /* VINYL is PLAYING (the record): the graph keeps its colour even though the sequencer is stopped — STOPPED greys everything out */ #vinylDisc { position: absolute; inset: 2%; pointer-events: none; z-index: 1; } #vinylGlow { position: absolute; inset: 0; pointer-events: none; z-index: 0; } html body:not(.vinyl-on) #vinylGlow { display: none; } #vinylArm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: hidden; filter: drop-shadow(0 1.5px 1.5px rgba(0,0,0,0.45)); } html body:not(.vinyl-on) #vinylArm { display: none; } #vinylDisc svg { display: block; transform-origin: 50% 50%; will-change: transform; } #vinylDisc .vd-sheen { position: absolute; inset: 1.5%; border-radius: 50%; background: conic-gradient(from 20deg, transparent 0deg, rgba(255,255,255,0.07) 25deg, transparent 55deg, transparent 180deg, rgba(255,255,255,0.05) 210deg, transparent 240deg); pointer-events: none; } html body.vinyl-on #modifyPadMarks .sp-dot { z-index: 2; color: #f2f2f2 !important; } /* (the needle shows up white on the black record) */ /* VINYL: everything else suspended, per direct request */
+html body.vinyl-on > :is(header, .transport, #seqWrap, #slotBar, .footer, #eqMeter) { pointer-events: none !important; filter: none !important; } html body.vinyl-on #modifyGear { pointer-events: none !important; } /* VINYL: the rest of the app can't be touched (a tap there leaves VINYL) — but it's NOT dimmed or greyed any more, per direct request */ html body.vinyl-on #nameEq, html body.vinyl-on #modifyGridCv, html body.vinyl-on #modifyPadMarks :is(.sp-xlab, .sp-ylab, .sp-count, .sp-tint, .sp-glow, .sp-top, .sp-bot, .sp-h, .sp-v) { visibility: hidden !important; } html body.vinyl-on.vinyl-on > #nameBar { filter: none !important; } /* VINYL is PLAYING (the record): the graph keeps its colour even though the sequencer is stopped — STOPPED greys everything out */ #vinylDisc { position: absolute; inset: 2%; pointer-events: none; z-index: 1; } #vinylGlow { position: absolute; inset: 0; pointer-events: none; z-index: 0; } html body:not(.vinyl-on) #vinylGlow { display: none; } #vinylArm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; overflow: hidden; filter: drop-shadow(0 1.5px 1.5px rgba(0,0,0,0.45)); } html body:not(.vinyl-on) #vinylArm { display: none; } #vinylDisc svg { display: block; transform-origin: 50% 50%; will-change: transform; } #vinylDisc .vd-sheen { position: absolute; inset: 1.5%; border-radius: 50%; background: conic-gradient(from 20deg, transparent 0deg, rgba(255,255,255,0.07) 25deg, transparent 55deg, transparent 180deg, rgba(255,255,255,0.05) 210deg, transparent 240deg); pointer-events: none; } html body.vinyl-on #modifyPadMarks .sp-dot { z-index: 2; color: #f2f2f2 !important; } /* (the needle shows up white on the black record) */ /* VINYL: everything else suspended, per direct request */
 html body.four-track #trackwrap-4, html body.four-track #trackwrap-5 { display: none !important; }
 html body.four-track:not(.modulate-mode) .slot-bar { display: flex !important; } /* 4-TRACK: the SAVE SLOTS right under the 4 tracks (even in PERFORMANCE MODE), per direct request */
 html body.four-track #seqWrap .track-row { padding-top: var(--four-pad, 0px); padding-bottom: var(--four-pad, 0px); box-sizing: content-box; }
@@ -3185,7 +3185,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 02:43:27 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 02:50:38 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -8980,12 +8980,18 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   function vinylPressDone(P) {
     vinylPressEnd(P); if (P.tok !== vinTok || P.T0 === null) return;
     const sr = ctx.sampleRate, len = Math.max(1, Math.round(P.Lsec * sr)), L = new Float32Array(len), R = new Float32Array(len);
-    P.chunks.forEach(c => { const off = Math.round((c.ts - P.T0) * sr); for (let i = 0; i < c.L.length; i++) { const j = off + i; if (j >= 0 && j < len) { L[j] = c.L[i]; R[j] = c.R[i]; } } });
+    // CRACKLE FIX: the blocks are laid end to end (each block's own timestamp only used to catch a REAL gap) — placing every block by
+    // its rounded timestamp could leave a 1-sample hole or overlap between blocks, a click every ~85ms
+    const F = Math.min(256, len >> 3), preL = new Float32Array(F), preR = new Float32Array(F); // + the F samples just BEFORE the 1 (for the loop seam)
+    { let pos = null; P.chunks.sort((a, b) => a.ts - b.ts).forEach(c => { const exp = Math.round((c.ts - P.T0) * sr); if (pos === null || Math.abs(exp - pos) > 64) pos = exp;
+        for (let i = 0; i < c.L.length; i++) { const j = pos + i; if (j >= 0 && j < len) { L[j] = c.L[i]; R[j] = c.R[i]; } else if (j < 0 && j >= -F) { preL[F + j] = c.L[i]; preR[F + j] = c.R[i]; } } pos += c.L.length; }); }
+    // LOOP SEAM: the record's last few ms crossfade into what was playing just before its 1, so going round again is seamless (no click)
+    for (let i = 0; i < F; i++) { const g = (i + 1) / F, k = len - F + i; L[k] = L[k] * (1 - g) + preL[i] * g; R[k] = R[k] * (1 - g) + preR[i] * g; }
     window._vinylPressed = { L, R, len, sr, bar: Math.max(1, Math.round(16 * P.sd * sr)), T0: P.T0, Lsec: P.Lsec };
     try { setPadMode('vinyl'); } catch (e) {}
   }
   function vinylPlay(V) {
-    const sp = ctx.createScriptProcessor(1024, 1, 2), out = ctx.createGain(); out.gain.value = 1;
+    const sp = ctx.createScriptProcessor(2048, 1, 2), out = ctx.createGain(); out.gain.value = 1; // (2048, was 1024 — a 1024 block ran dry on the phone now and then: crackle)
     const p0 = (((ctx.currentTime - V.T0) % V.Lsec) + V.Lsec) % V.Lsec * V.sr; // carrying straight on from where the music was
     const v = { L: V.L, R: V.R, len: V.len, sr: V.sr, bar: V.bar, ratio: V.sr / ctx.sampleRate, p: p0, r: 1, rt: 1, sp, out };
     const k = 1 - Math.exp(-1 / (ctx.sampleRate * 0.012));
