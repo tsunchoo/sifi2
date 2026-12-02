@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 06:08:12 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 06:19:00 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -472,6 +472,13 @@ html body.four-track #seqWrap .track-wrap.ft-hidden { display: none !important; 
 html body.four-track:not(.modulate-mode) .slot-bar { display: flex !important; } /* 4-TRACK: the SAVE SLOTS right under the 4 tracks (even in PERFORMANCE MODE), per direct request */
 html body.four-track #seqWrap .track-row { padding-top: var(--four-pad, 0px); padding-bottom: var(--four-pad, 0px); box-sizing: content-box; }
 html body.four-track.four-stretch #seqWrap .step-cell { aspect-ratio: auto !important; height: var(--sk-cell-h, auto); } html body.four-track.four-stretch #seqWrap .step-cell::after { scale: 1 var(--sk-sy, 1); } /* STRETCH MODE: the spare height goes INTO the note rows — the markers stretch taller, per direct request */ /* …and what's left of the 6 tracks' height spaces out the note rows, above and below (see _fourTrackLayout) */ /* 4-TRACK MODE: the bottom two tracks are gone, per direct request */
+/* STRETCH MODE, ROUND MARKERS: LOZENGES, not ovals, per direct request — the markers are stretched with a vertical scale, which squashed their round
+   corners into ovals. Each corner now gets a vertical radius divided by that same stretch (huge values, clamped by the browser to half the marker),
+   so after the stretch the corners are TRUE circles: equal curves on the top and the side, straight sides in between. */
+html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell:is(.on, .soft):not(.legato-start):not(.legato-tail):not(.split32)::after,
+html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell:not(.on):not(.soft):not(.legato-tail):not(.split32)::after { border-radius: 9999px / calc(9999px / var(--sk-sy, 1)) !important; }
+html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell.legato-start:is(.on, .soft)::after { border-top-left-radius: 9999px calc(9999px / var(--sk-sy, 1)) !important; border-bottom-left-radius: 9999px calc(9999px / var(--sk-sy, 1)) !important; }
+html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell.legato-tail.legato-end::after { border-top-right-radius: 9999px calc(9999px / var(--sk-sy, 1)) !important; border-bottom-right-radius: 9999px calc(9999px / var(--sk-sy, 1)) !important; }
 #rightReelWrap.spinning .reel-tint { animation: reel-wobble-inverted 1.4s ease-in-out infinite; } #rightReelWrap.spinning-reverse .reel-tint { animation: reel-wobble-fast-inverted 0.6s ease-in-out infinite; }
 html body.night-invert #tapeReels #rightReelWrap .reel-tint, html body.night-invert #tapeReels #leftReelWrap .reel-tint { filter: invert(1); } /* (NIGHT inverts the spools — this keeps the colour true) */
 #leftReelWrap.spinning-reverse .reel { animation: reel-wobble-fast 0.6s ease-in-out infinite; }
@@ -3187,7 +3194,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 06:08:12 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 06:19:00 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
