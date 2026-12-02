@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 04:29:31 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 04:43:47 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -1991,6 +1991,7 @@ html body.bg-dark .track-ctrl-row.row-muted.row-muted.row-muted .lock-btn.lock-b
    track actually has notes and the sequencer is playing. */
 .track-name-btn.inst-kit   { background: var(--lane-color-kit, #0b5394); color: var(--lane-color-kit-text, #fff); }
 .track-name-btn.inst-perc  { background: var(--lane-color-perc, #7baa17); color: var(--lane-color-perc-text, #fff); }
+.inst-sample, .track-name-btn.inst-sample { background: var(--lane-color-sample, #24b3a6); color: var(--lane-color-sample-text, #fff); } /* SAMPLE tracks: their own colour (see _sampColor) */
 .track-name-btn.inst-tonal { background: var(--lane-color-tonal, #fd475d); color: var(--lane-color-tonal-text, #fff); }
 .track-name-btn.inst-tonal.inst-bass { background: var(--lane-color-bass, #8d3ba8); color: var(--lane-color-bass-text, #fff); }
 .track-name-btn.inst-tonal.inst-pad  { background: var(--lane-color-pad, #FFFF39); color: var(--lane-color-pad-text, #111); }
@@ -3183,10 +3184,10 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
   <button id="installBannerClose" style="background:none;color:#f5f0e8;opacity:0.6;border:none;font-size:1.1rem;line-height:1;cursor:pointer;padding:0 2px;flex-shrink:0;">&times;</button>
 </div>
 
-<button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
+<button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 04:29:31 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 04:43:47 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -3194,6 +3195,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
     <div id="loadingStatus" style="margin-top:8px;font-size:0.85rem;color:#f17d21;font-family:'DM Sans',sans-serif;letter-spacing:1px;"></div>
   </div>
   <div id="loadingNote" style="font-size:0.7rem;color:#111;font-weight:700;letter-spacing:0.5px;font-family:'DM Sans',sans-serif;margin-top:8px;max-width:220px;line-height:1.3;">BEST WITH HEADPHONES/SPEAKERS, MAKE SURE SILENT MODE IS OFF</div>
+  <span id="splashMicToggle" role="button" style="display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:8px 12px;border:2px solid #111;border-radius:4px;font-size:0.68rem;color:#111;font-weight:700;letter-spacing:1px;font-family:'DM Sans',sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;">SPOOL SAMPLER: <b id="splashMicVal">MIC</b></span>
 </button>
 
 <!-- Sound picker: flat list for one track at a time -->
@@ -7180,7 +7182,57 @@ function _rawSynthConnectNode(tr) {
 }
 
 
+// ── SAMPLE TRACKS, per direct request ─────────────────────────────────────────────────────────────────────────────────────────────
+// Every recording from the right spool becomes a track of its own — SAMPLE 1, SAMPLE 2… — taking over a PERCUSSION track (never a tonal
+// one; when they're all used, the OLDEST sample track is replaced). It starts with one note on the 1, as long as the sample; tap in more
+// and each new note is the sample's length (a legato note — trim / extend it like any other). A new note cuts the one before (a choke).
+// The recordings live in memory only until the pattern is flipped (a new pattern) — then any no longer on a track are let go.
+window._sampBufs = window._sampBufs || {}; let _sampCount = 0; const _sampVoice = {};
+function _isSampKey(k) { return typeof k === 'string' && /^samp\d+$/.test(k); }
+function _sampOf(tr) { const k = trackInstruments[tr]; return _isSampKey(k) ? window._sampBufs[+k.slice(4)] : null; }
+function _sampSteps(tr) { const S = _sampOf(tr); if (!S) return 4; let sd = 0.125; try { sd = stepDuration(); } catch (e) {} return Math.max(1, Math.min(NUM_STEPS, Math.round(S.len / S.rate / sd))); }
+// their own COLOUR: a hue in the widest gap between the other instrument colours, 20% more saturated than them
+function _sampColor() {
+  try { const cs = _rootCS(), ks = ['kit', 'perc', 'tonal', 'bass', 'pad'], hs = []; let sat = 0, lit = 0, n = 0;
+    ks.forEach(k => { const c = _anyRgba(cs.getPropertyValue('--lane-color-' + k).trim()); if (!c) return; const [h, s0, l] = _rgbHsl(c.slice(0, 3)); hs.push(h * 360); sat += s0; lit += l; n++; });
+    if (!n) return '#24b3a6'; hs.sort((a, b) => a - b); let best = 0, at = 0; for (let i = 0; i < hs.length; i++) { const a = hs[i], b = i + 1 < hs.length ? hs[i + 1] : hs[0] + 360, gap = b - a; if (gap > best) { best = gap; at = a + gap / 2; } }
+    const rgb = _hslRgb(((at % 360) + 360) % 360 / 360, Math.min(1, (sat / n) * 1.2), Math.max(0.3, Math.min(0.62, lit / n))), col = `rgb(${rgb.join(',')})`;
+    const lum = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255; document.documentElement.style.setProperty('--lane-color-sample', col); document.documentElement.style.setProperty('--lane-color-sample-text', lum > 0.55 ? '#111' : '#fff'); return col;
+  } catch (e) { return '#24b3a6'; } }
+function _sampAddTrack(S) {
+  const top = window._fourTrack ? 4 : NUM_TRACKS, ok = tr => tr < top && !trackSweep[tr];
+  let cands = []; for (let tr = 0; tr < top; tr++) { const k = trackInstruments[tr]; if (!ok(tr) || _isSampKey(k) || TONAL_KEYS.has(k)) continue; let own = false; try { own = _isBeatOwnedTrack(tr); } catch (e) {} if (own) continue; cands.push(tr); }
+  cands.sort((a, b) => ((grid[b].some(v => v > 0) && !trackMuted[b]) ? 0 : 1) - ((grid[a].some(v => v > 0) && !trackMuted[a]) ? 0 : 1)); // (muted / empty percussion tracks go first)
+  let tr = cands.length ? cands[0] : -1;
+  if (tr < 0) { let old = -1, on = Infinity; for (let t = 0; t < top; t++) { const k = trackInstruments[t]; if (ok(t) && _isSampKey(k) && +k.slice(4) < on) { on = +k.slice(4); old = t; } } tr = old; } // all used: the OLDEST sample track
+  if (tr < 0) { try { _showNotice('NO FREE PERCUSSION TRACK FOR THE SAMPLE'); } catch (e) {} return -1; }
+  const n = ++_sampCount, key = 'samp' + n; window._sampBufs[n] = Object.assign({}, S, { n, at: Date.now() });
+  INSTRUMENTS[key] = { name: 'SAMPLE ' + n, soft: null, accent: null, group: 'sample' };
+  try { if (autoShiftStops[tr]) autoShiftStops[tr](); } catch (e) {} try { if (trackChink[tr]) _setChink(tr, false); } catch (e) {}
+  const prev = trackInstruments[tr]; try { _setInstrVolOffset(tr, prev, key); } catch (e) {}
+  trackInstruments[tr] = key; try { _trackInstrumentTouched[tr] = true; } catch (e) {}
+  trackMuted[tr] = false; try { updateTrackMute(tr); } catch (e) {} trackOffset[tr] = 0;
+  grid[tr].fill(0); grid[tr][0] = 2; trackLegatoLen[tr] = { 0: _sampSteps(tr) }; try { delete trackPitchOverride[tr]; } catch (e) {} // ONE NOTE on the 1, as long as the sample
+  try { const tb = document.getElementById(`tbtn-${tr}`); if (tb) tb.textContent = INSTRUMENTS[key].name; } catch (e) {}
+  try { _sampColor(); setTrackNameColor(tr, key); } catch (e) {} try { redrawTrackCells(tr); } catch (e) {} try { updateLegatoVisuals(); } catch (e) {} try { _syncMusicBus(); } catch (e) {} try { markModified(); } catch (e) {}
+  try { _showNotice(`SAMPLE ${n} — ON TRACK ${tr + 1}`); } catch (e) {}
+  return tr;
+}
+function _sampGC() { Object.keys(window._sampBufs).forEach(n => { if (!trackInstruments.includes('samp' + n)) delete window._sampBufs[n]; }); } // (the memory let go once a sample's no longer on any track)
+function _playSampNote(tr, isAccent, time, stepIdx) {
+  const S = _sampOf(tr); if (!S) return;
+  const dest = getSynthConnectNode(tr); if (!dest) return; const ac = dest.context;
+  if (!S.bufs) S.bufs = new Map(); let buf = S.bufs.get(ac); if (!buf) { buf = ac.createBuffer(2, S.len, S.rate); buf.copyToChannel(S.L, 0); buf.copyToChannel(S.R, 1); S.bufs.set(ac, buf); }
+  const pv = _sampVoice[tr]; if (pv && pv.ac === ac) { try { pv.g.gain.cancelScheduledValues(time); pv.g.gain.setValueAtTime(pv.g.gain.value, time); pv.g.gain.linearRampToValueAtTime(0, time + 0.006); pv.src.stop(time + 0.012); } catch (e) {} } // a new note CUTS the last one
+  const src = ac.createBufferSource(); src.buffer = buf; const g = ac.createGain(); const lv = (S.lvl || 1) * (isAccent ? 1 : 0.6);
+  let dur = buf.duration; try { const L = stepIdx != null && trackLegatoLen[tr] && trackLegatoLen[tr][stepIdx]; if (L) dur = Math.min(buf.duration, L * stepDuration()); } catch (e) {}
+  g.gain.setValueAtTime(0, time); g.gain.linearRampToValueAtTime(lv, time + 0.004); g.gain.setValueAtTime(lv, Math.max(time + 0.005, time + dur - 0.008)); g.gain.linearRampToValueAtTime(0, time + dur);
+  src.connect(g); g.connect(dest); src.start(time); src.stop(time + dur + 0.02); const me = { src, g, ac }; _sampVoice[tr] = me;
+  src.onended = () => { try { g.disconnect(); } catch (e) {} if (_sampVoice[tr] === me) delete _sampVoice[tr]; };
+}
+
 function playBuffer(key, isAccent, time, tr, stepIdx) {
+  if (_isSampKey(key)) { try { triggerFxEnvelope(tr, time); } catch (e) {} _playSampNote(tr, isAccent, time, stepIdx); return; } // a SAMPLE track
   if (key === 'toms') key = (stepIdx === 7) ? 'tomHi' : 'tomLo'; // MOZAMBIQUE's combined toms track — step 7 is the hi hit, steps 14/15 are the lo hits (see _applyMozambiqueTracksToCurrentPattern); remapped to a real sample key before anything else below touches it, so gain/buffer lookups work exactly like the old separate tracks did
   if (key === 'skick')  { triggerFxEnvelope(tr, time); playSynthKick(isAccent, time, tr); return; }
   if (key === 'shihat') { triggerFxEnvelope(tr, time); playSynthHihat(isAccent, time, tr, 0.8913 /* HIHAT instrument −1dB, per direct request (the DRUMS pattern's hats unchanged) */); return; }
@@ -8633,7 +8685,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     // when a jump lands ON a beat — the cheap ones (FILTER, BITCRUSH, DELAY TIME, NOTES, EFFECTS) still follow every jump
     // INSTRUMENTS
     const ai = axOf('inst', X0, Y0);
-    if (B.inst && !padLight) for (let tr = 0; tr < NUM_TRACKS; tr++) { if (trackSweep[tr] || !B.inst[tr]) continue;
+    if (B.inst && !padLight) for (let tr = 0; tr < NUM_TRACKS; tr++) { if (trackSweep[tr] || !B.inst[tr] || _isSampKey(B.inst[tr]) || _isSampKey(trackInstruments[tr])) continue; // (SAMPLE tracks: never swapped by the graph)
       let want = B.inst[tr]; const z = ai === null ? 0 : Math.max(-3, Math.min(3, Math.round(ai * 3)));
       if (z) { const L = pad.instPick && pad.instPick[tr]; if (L && L.length) want = L[(z < 0 ? -z - 1 : z + 2) % L.length]; }
       if (want && trackInstruments[tr] !== want && INSTRUMENTS[want]) { selectSound(tr, want); try { redrawTrackCells(tr, true); } catch (e) {} } }
@@ -15180,7 +15232,7 @@ function openSoundPicker(tr) {
 }
 function setTrackNameColor(tr, key) {
   const btn = document.getElementById(`tbtn-${tr}`); if (!btn) return;
-  btn.classList.remove('inst-kit','inst-perc','inst-tonal','inst-bass','inst-pad','names-uniform');
+  btn.classList.remove('inst-kit','inst-perc','inst-tonal','inst-bass','inst-pad','inst-sample','names-uniform');
   const g = INSTRUMENTS[key]?.group || 'perc';
   const _cs = _rootCS();
   const _laneColors = {
@@ -15190,7 +15242,7 @@ function setTrackNameColor(tr, key) {
   };
   const isBass = ['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'bitbass', 'sludge'].includes(key);
   const isPad = ['fflute', 'blunt', 'sstring', 'sleg', 'opening', 'drone', 'magic'].includes(key);
-  let laneColor = _laneColors[g] || 'var(--text)';
+  let laneColor = _laneColors[g] || 'var(--text)'; if (g === 'sample') { try { laneColor = _sampColor(); } catch (e) {} } // SAMPLE tracks: their own colour
   if (isBass) laneColor = _cs.getPropertyValue('--lane-color-bass').trim() || '#8d3ba8';
   else if (isPad) laneColor = _cs.getPropertyValue('--lane-color-pad').trim() || '#FFFF39';
   const lane = document.getElementById(`lane-${tr}`);
@@ -15936,7 +15988,7 @@ function previewNote(tr, isAccent) {
 // direct request. Shared by tapStep and the drag-paint start handlers
 // below, all three of which cycle a step's value the same way.
 const _SPLIT32_EXCLUDED_KEYS = new Set(['skick', 'tamb', 'clap', 'sstring', 'sleg', 'drone', 'dronePlus', 'sflute', 'magic', 'sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'bitbass', 'sludge']); // sflute (CLUNG) added alongside dronePlus, per direct request to match STRINGS+'s criteria
-function _stepCycleMax(tr) { return _SPLIT32_EXCLUDED_KEYS.has(trackInstruments[tr]) ? 3 : 4; }
+function _stepCycleMax(tr) { return (_SPLIT32_EXCLUDED_KEYS.has(trackInstruments[tr]) || _isSampKey(trackInstruments[tr])) ? 3 : 4; }
 function tapStep(tr, s, cell) { if (trackSweep[tr]) return; // LOCKED: no note edits on this track, per direct request
   const gs = (s - trackOffset[tr] + NUM_STEPS) % NUM_STEPS;
   grid[tr][gs] = (grid[tr][gs] + 1) % _stepCycleMax(tr);
@@ -16095,6 +16147,7 @@ const BASS_LEGATO_CAP_STEPS = 8;
 // instruments".
 const PAD_LEGATO_KEYS = new Set(['sstring', 'sleg', 'drone', 'damask', 'yamask', 'jibul', 'amlgm', 'denial', 'boog']);
 function _legatoCapForKey(key) {
+  if (_isSampKey(key)) return NUM_STEPS; // (a SAMPLE note can be as long as the bar)
   return (key === 'dronePlus' || key === 'denial' /* KATHEDRA: a drone — notes can hold across the whole bar */) ? NUM_STEPS : (BASS_LEGATO_KEYS.has(key) || PAD_LEGATO_KEYS.has(key) || key === 'tralaarp' || key === 'ballsac') /* TRALAARP: longer legato, per direct request */ ? BASS_LEGATO_CAP_STEPS : LEGATO_CAP_STEPS; // sflute (CLUNG) added alongside dronePlus, per direct request to match STRINGS+'s criteria
 }
 
@@ -16249,6 +16302,8 @@ document.addEventListener('touchend', () => {
         grid[tr][gs] = 0;
         delete trackLegatoLen[tr][gs];
       }
+    } else if (_isSampKey(trackInstruments[tr]) && grid[tr][gs] === 0) { // a SAMPLE track: a new note is the SAMPLE'S LENGTH (legato), per direct request
+      grid[tr][gs] = 2; (trackLegatoLen[tr] = trackLegatoLen[tr] || {})[gs] = _sampSteps(tr); try { setTimeout(updateLegatoVisuals, 0); } catch (e) {}
     } else {
       grid[tr][gs] = (grid[tr][gs] + 1) % _stepCycleMax(tr);
       if (trackLegatoLen[tr]) delete trackLegatoLen[tr][gs];
@@ -16331,6 +16386,8 @@ document.addEventListener('mouseup', () => {
         grid[tr][gs] = 0;
         delete trackLegatoLen[tr][gs];
       }
+    } else if (_isSampKey(trackInstruments[tr]) && grid[tr][gs] === 0) { // a SAMPLE track: a new note is the SAMPLE'S LENGTH (legato), per direct request
+      grid[tr][gs] = 2; (trackLegatoLen[tr] = trackLegatoLen[tr] || {})[gs] = _sampSteps(tr); try { setTimeout(updateLegatoVisuals, 0); } catch (e) {}
     } else {
       grid[tr][gs] = (grid[tr][gs] + 1) % _stepCycleMax(tr);
       if (trackLegatoLen[tr]) delete trackLegatoLen[tr][gs];
@@ -19217,6 +19274,7 @@ function _snapCascadeGhosts() {
   window._cascadeGhostSnap = out;
 }
 function randAll(mode, opts) {
+  setTimeout(() => { try { _sampGC(); } catch (e) {} }, 4000); // (a NEW PATTERN: samples no longer on any track are let go)
   try { window._padNewPattern && window._padNewPattern(); } catch (e) {} // the MODULATE graph off + back to its defaults, per direct request
   window._allocHistory = []; window._barKey = 0; // a new pattern: the song-name FX/REVERB swipe history belongs to the old one (and its colour starts from its own)
   { // RANDO BUTTON REVERB / FX rows OFF: every track keeps the R / FX it had before this new pattern
@@ -19410,7 +19468,7 @@ function randAll(mode, opts) {
     if (trackSweep[tr]) lockedInstruments.add(trackInstruments[tr]);
   }
   // Prefer non-locked instruments but allow locked ones if category is depleted
-  const percKeysAll = Object.keys(INSTRUMENTS).filter(k => k !== 'toms' && !TONAL_KEYS.has(k) && !(k === 'shihat' && (_beatType === 'reggae' || _beatType === 'reggae2' || _beatType === 'samba' || _beatType === 'cumbia' || _beatType === 'afrobeat' || _beatType === 'jazz')) && !((k === 'skick' || k === 'ssnare' || k === 'sidestick') && _beatType === 'samba') && !(k === 'skick' && _beatType === 'cumbia') && !((k === 'skick' || k === 'ssnare' || k === 'shihat') && _beatType === 'mozambique') && !((k === 'ride' || k === 'sidestick') && _beatType === 'mozambique') && !(k === 'sidestick' && _beatType === 'bossa') && !((k === 'ride' || k === 'sidestick' || k === 'ssnare') && _beatType === 'jazz')); // 'toms' excluded — MOZAMBIQUE-only, assigned directly by _applyMozambiqueTracksToCurrentPattern/the mozambique RAND branch, not through this general pool (it has no real samples of its own outside that fixed step-7-is-hi/else-is-lo context); KICK/SNARE/HIHAT also excluded for MOZAMBIQUE specifically — that beat's own kick/hihat are BEAT-menu-only synthesis, never tracks, so having a track-based kick/snare/hihat competing alongside them doesn't fit the style. SIDESTICK also excluded for SAMBA now (was missing — only SKICK/SSNARE were excluded there) — SAMBA's own kick/hihat/snare-or-sidestick are all fixed BEAT-menu-only hits (see the samba branches above), never tracks, so a track independently getting SIDESTICK assigned meant a second, unrelated sidestick pattern competing against the beat engine's own fixed one, but only whenever the samba variant happened to roll sidestick rather than snare — since SSNARE was already excluded, this only ever glitched in the sidestick version, exactly as reported.
+  const percKeysAll = Object.keys(INSTRUMENTS).filter(k => !_isSampKey(k) && k !== 'toms' && !TONAL_KEYS.has(k) && !(k === 'shihat' && (_beatType === 'reggae' || _beatType === 'reggae2' || _beatType === 'samba' || _beatType === 'cumbia' || _beatType === 'afrobeat' || _beatType === 'jazz')) && !((k === 'skick' || k === 'ssnare' || k === 'sidestick') && _beatType === 'samba') && !(k === 'skick' && _beatType === 'cumbia') && !((k === 'skick' || k === 'ssnare' || k === 'shihat') && _beatType === 'mozambique') && !((k === 'ride' || k === 'sidestick') && _beatType === 'mozambique') && !(k === 'sidestick' && _beatType === 'bossa') && !((k === 'ride' || k === 'sidestick' || k === 'ssnare') && _beatType === 'jazz')); // 'toms' excluded — MOZAMBIQUE-only, assigned directly by _applyMozambiqueTracksToCurrentPattern/the mozambique RAND branch, not through this general pool (it has no real samples of its own outside that fixed step-7-is-hi/else-is-lo context); KICK/SNARE/HIHAT also excluded for MOZAMBIQUE specifically — that beat's own kick/hihat are BEAT-menu-only synthesis, never tracks, so having a track-based kick/snare/hihat competing alongside them doesn't fit the style. SIDESTICK also excluded for SAMBA now (was missing — only SKICK/SSNARE were excluded there) — SAMBA's own kick/hihat/snare-or-sidestick are all fixed BEAT-menu-only hits (see the samba branches above), never tracks, so a track independently getting SIDESTICK assigned meant a second, unrelated sidestick pattern competing against the beat engine's own fixed one, but only whenever the samba variant happened to roll sidestick rather than snare — since SSNARE was already excluded, this only ever glitched in the sidestick version, exactly as reported.
   // General rule, per direct request: ANY beat type that forces its own fixed
   // track(s) (MOZAMBIQUE's RIDE+SIDESTICK, BOSSA's SIDESTICK, JAZZ's
   // RIDE+SIDESTICK-or-SSNARE) must also exclude those exact keys from this
@@ -19429,7 +19487,7 @@ function randAll(mode, opts) {
   const tonalKeys = tonalKeysAll.filter(k => !lockedInstruments.has(k)).length > 0
     ? tonalKeysAll.filter(k => !lockedInstruments.has(k))
     : tonalKeysAll;
-  const allKeys = Object.keys(INSTRUMENTS);
+  const allKeys = Object.keys(INSTRUMENTS).filter(k => !_isSampKey(k));
   // All 6 tracks are now equally poolable — track 1 is no longer reserved.
   const REAL_TRACK_COUNT = window._fourTrack ? 4 : NUM_TRACKS; // 4-TRACK MODE: the pool is built for 4
 
@@ -20294,7 +20352,7 @@ function randAll(mode, opts) {
       // (hihat → perc → lead → mid → bass → kick). Dropping a lead/pad
       // instrument in there was exactly the bug just reported; percussion
       // is at least in the right neighborhood, not at the very top.
-      const replacementPool = Object.keys(INSTRUMENTS).filter(k => !bassKeys.has(k) && k !== 'amlgm' && k !== 'drone' && INSTRUMENTS[k].group !== 'tonal');
+      const replacementPool = Object.keys(INSTRUMENTS).filter(k => !_isSampKey(k) && !bassKeys.has(k) && k !== 'amlgm' && k !== 'drone' && INSTRUMENTS[k].group !== 'tonal');
       bassTracks.forEach(tr => {
         if (tr === keepTr || trackSweep[tr]) return;
         const replacement = replacementPool[Math.floor(Math.random() * replacementPool.length)];
@@ -21294,7 +21352,7 @@ function restoreState(snap, opts) {
 // visually distinguishing a legato tail from a genuinely empty step.
 function updateLegatoVisuals() {
   for (let tr = 0; tr < NUM_TRACKS; tr++) {
-    const eligible = TONAL_KEYS.has(trackInstruments[tr]) && !trackChop[tr];
+    const eligible = (TONAL_KEYS.has(trackInstruments[tr]) || _isSampKey(trackInstruments[tr])) && !trackChop[tr]; // (+ SAMPLE tracks — their notes are legato too)
     if (!eligible) {
       for (let s = 0; s < NUM_STEPS; s++) {
         const el = document.querySelector(`.step-cell[data-track="${tr}"][data-step="${s}"]`);
@@ -22372,7 +22430,7 @@ function wireRandomizeButton(btn, tr) {
   // wall-clock timer, so new notes can't land mid-measure.
   const doDoubleTap = () => {
     if (autoInterval) { stopAuto(); return; }
-    if (_isBeatOwnedTrack(tr)) { try { _showNotice('THIS TRACK BELONGS TO THE DRUM PATTERN — NO AUTO NOTES'); } catch (e) {} return; } // a DRUM PATTERN's own track (DISCO's hihat etc.) never goes into AUTO NOTES, per direct request
+    if (_isBeatOwnedTrack(tr) || _isSampKey(trackInstruments[tr])) { try { _showNotice(_isSampKey(trackInstruments[tr]) ? 'SAMPLE TRACKS ARE FILLED BY HAND — NO AUTO NOTES' : 'THIS TRACK BELONGS TO THE DRUM PATTERN — NO AUTO NOTES'); } catch (e) {} return; } // a DRUM PATTERN's own track (DISCO's hihat etc.) never goes into AUTO NOTES, per direct request
     btn.classList.add('rand-auto');
     _setRandBtnLabel(btn, true);
     _startRandAutoBreathe(tr);
@@ -23417,35 +23475,67 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
   // restarts it). Nothing runs while it isn't being held, so it costs nothing the rest of the time.
   let _spoolTapPending = false, _sampHoldT = 0, _samp = null, _sampRec = null, _sampSrc = null;
   const SAMP_MAX = 5;
-  function _sampStart() {
-    if (!ctx || ctx instanceof OfflineAudioContext || _sampRec) return;
-    // WITHOUT THE DRUM PATTERN, per direct request: it listens to the six TRACKS only (each one's own output, FX and all) — not the
-    // DRUMS beat engine, and not the shared reverb (the drums feed that too)
-    // TONAL, NON-BASS tracks only, per direct request — no percussion, no basses (and never the drum pattern, which isn't on these taps)
+  // THE MICROPHONE, per direct request: holding the spool now records from the phone's MIC (the first time, the phone asks for
+  // permission). Playback pauses while it listens — so the speaker isn't recorded back in — and carries on when you let go.
+  window._sampMic = (() => { try { const v = localStorage.getItem('sifiSampMic'); return v === null ? true : v === '1'; } catch (e) { return true; } })(); // SPOOL SAMPLER source — MIC (default) or TRACKS — set on the splash page, REMEMBERED, per direct request
+  { const sync = () => { const v = document.getElementById('splashMicVal'); if (v) v.textContent = window._sampMic ? 'MIC' : 'TRACKS'; };
+    const wire = () => { const t = document.getElementById('splashMicToggle'); if (!t || t._w) return; t._w = true; sync();
+      const flip = e => { e.stopPropagation(); e.preventDefault(); window._sampMic = !window._sampMic; try { localStorage.setItem('sifiSampMic', window._sampMic ? '1' : '0'); } catch (er) {} sync(); };
+      t.addEventListener('click', flip); ['pointerdown', 'pointerup', 'touchstart', 'mousedown', 'mouseup'].forEach(k => t.addEventListener(k, e => e.stopPropagation()));
+      t.addEventListener('touchend', flip, { passive: false }); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire(); }
+  // MIC chosen: permission is asked for right there on the splash tap (switched straight off again — it's only opened while the spool is held)
+  window._splashMicAsk = () => { if (!window._sampMic || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(st => { st.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); }).catch(() => {}); };
+  function _sampResume(r) { if (r && r.wasPlaying && typeof playing !== 'undefined' && !playing) { setTimeout(() => { try { if (!playing) { window._silentPlayToggle = true; togglePlay(); window._silentPlayToggle = false; } } catch (e) { window._silentPlayToggle = false; } }, 30); } }
+  // the TRACKS way (the original): taps the tonal, non-bass tracks — used when the splash page's SPOOL SAMPLER is set to TRACKS
+  function _sampStartTracks() {
     const _sampOk = k => k && TONAL_KEYS.has(k) && !_BASS_KEYS_FOR_TRIM.has(k);
     const taps = (trackEnvFilters || []).filter((n, i) => n && n.context === ctx && _sampOk(trackInstruments[i]));
     if (!taps.length) { try { _showNotice('NOTHING TO SAMPLE — NO TONAL (NON-BASS) TRACKS'); } catch (e) {} return; }
     const sum = ctx.createGain(); taps.forEach(n => { try { n.connect(sum); } catch (e) {} });
     const sp = ctx.createScriptProcessor(4096, 2, 2), sink = ctx.createGain(); sink.gain.value = 0;
-    const L = [], R = []; let n = 0; const max = Math.round(SAMP_MAX * ctx.sampleRate);
-    sp.onaudioprocess = ev => { if (n >= max) return; const a = ev.inputBuffer.getChannelData(0), b = ev.inputBuffer.numberOfChannels > 1 ? ev.inputBuffer.getChannelData(1) : a;
-      const k = Math.min(a.length, max - n); L.push(a.slice(0, k)); R.push(b.slice(0, k)); n += k; if (n >= max) _sampStop(); };
+    const R0 = { pending: false, L: [], R: [], rate: ctx.sampleRate, lvl: 1, n: 0, tracks: true, sum, taps, sp, sink }; const max = Math.round(SAMP_MAX * ctx.sampleRate);
+    sp.onaudioprocess = ev => { if (R0.n >= max) return; const a = ev.inputBuffer.getChannelData(0), b = ev.inputBuffer.numberOfChannels > 1 ? ev.inputBuffer.getChannelData(1) : a;
+      const k = Math.min(a.length, max - R0.n); R0.L.push(a.slice(0, k)); R0.R.push(b.slice(0, k)); R0.n += k; if (R0.n >= max) setTimeout(_sampStop, 0); };
     sum.connect(sp); sp.connect(sink); sink.connect(ctx.destination);
-    let lvl = 1; try { lvl = (masterGain ? masterGain.gain.value : 1) * (window._makeupGain ? window._makeupGain.gain.value : 1); } catch (e) {} // (the tracks are tapped before the master level — played back at the level they had in the mix)
-    _sampRec = { sum, sp, sink, taps, L, R, rate: ctx.sampleRate, lvl, get n() { return n; } };
-    wrap.classList.add('sampling'); try { _showNotice('SAMPLING…'); } catch (e) {}
+    try { R0.lvl = (masterGain ? masterGain.gain.value : 1) * (window._makeupGain ? window._makeupGain.gain.value : 1); } catch (e) {} // (played back at the level they had in the mix)
+    _sampRec = R0; wrap.classList.add('sampling'); try { _showNotice('SAMPLING…'); } catch (e) {}
+  }
+  function _sampStart() {
+    if (!ctx || ctx instanceof OfflineAudioContext || _sampRec) return;
+    if (!window._sampMic) { _sampStartTracks(); return; } // (SPOOL SAMPLER: TRACKS — set on the splash page)
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { try { _showNotice('NO MICROPHONE HERE'); } catch (e) {} return; }
+    const R0 = { pending: true, cancelled: false, L: [], R: [], rate: ctx.sampleRate, lvl: 1, wasPlaying: typeof playing !== 'undefined' && playing, n: 0 };
+    _sampRec = R0; wrap.classList.add('sampling'); try { _showNotice('MIC…'); } catch (e) {}
+    if (R0.wasPlaying) { window._silentPlayToggle = true; try { togglePlay(); } catch (e) {} window._silentPlayToggle = false; try { _stopSilenceAll(); } catch (e) {} } // (playback paused while it listens)
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(stream => {
+      if (R0.cancelled || _sampRec !== R0) { stream.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); return; }
+      try { if (ctx.state !== 'running') ctx.resume(); } catch (e) {} try { _stopGateOpen(); } catch (e) {}
+      const src = ctx.createMediaStreamSource(stream), sp = ctx.createScriptProcessor(4096, 2, 2), sink = ctx.createGain(); sink.gain.value = 0;
+      const max = Math.round(SAMP_MAX * ctx.sampleRate);
+      sp.onaudioprocess = ev => { if (R0.n >= max || R0.cancelled) return; const a = ev.inputBuffer.getChannelData(0), b = ev.inputBuffer.numberOfChannels > 1 ? ev.inputBuffer.getChannelData(1) : a;
+        const k = Math.min(a.length, max - R0.n); R0.L.push(a.slice(0, k)); R0.R.push(b.slice(0, k)); R0.n += k; if (R0.n >= max) setTimeout(_sampStop, 0); };
+      src.connect(sp); sp.connect(sink); sink.connect(ctx.destination);
+      Object.assign(R0, { pending: false, stream, src, sp, sink }); try { _showNotice('RECORDING FROM THE MIC…'); } catch (e) {}
+    }).catch(e => { console.warn('mic', e); if (_sampRec === R0) { _sampRec = null; wrap.classList.remove('sampling'); } try { _showNotice('MIC NOT ALLOWED — CHECK SETTINGS > SAFARI > MICROPHONE'); } catch (er) {} _sampResume(R0); });
   }
   function _sampStop() {
     const r = _sampRec; if (!r) return; _sampRec = null; wrap.classList.remove('sampling');
-    try { r.taps.forEach(t => { try { t.disconnect(r.sum); } catch (e) {} }); r.sum.disconnect(); r.sp.disconnect(); r.sink.disconnect(); r.sp.onaudioprocess = null; } catch (e) {}
+    if (r.pending) { r.cancelled = true; try { _showNotice('HOLD THE SPOOL A LITTLE LONGER'); } catch (e) {} _sampResume(r); return; } // (let go before the mic was ready)
+    if (r.tracks) { try { r.taps.forEach(t => { try { t.disconnect(r.sum); } catch (e) {} }); r.sum.disconnect(); r.sp.disconnect(); r.sink.disconnect(); r.sp.onaudioprocess = null; } catch (e) {} }
+    else { try { r.src.disconnect(); r.sp.disconnect(); r.sink.disconnect(); r.sp.onaudioprocess = null; } catch (e) {} try { r.stream.getTracks().forEach(t => t.stop()); } catch (e) {} } // (the mic is switched straight off again)
+    _sampResume(r);
+    if (!r.tracks) { let pk = 0; r.L.forEach(c => { for (let i = 0; i < c.length; i++) { const v = Math.abs(c[i]); if (v > pk) pk = v; } }); r.R.forEach(c => { for (let i = 0; i < c.length; i++) { const v = Math.abs(c[i]); if (v > pk) pk = v; } });
+      if (pk > 0.0005) { const g = 0.8 / pk; r.L.forEach(c => { for (let i = 0; i < c.length; i++) c[i] *= g; }); r.R.forEach(c => { for (let i = 0; i < c.length; i++) c[i] *= g; }); } } // (the mic take brought up to a healthy level)
     const total = r.L.reduce((a, c) => a + c.length, 0); if (total < r.rate * 0.05) { try { _showNotice('TOO SHORT — HOLD THE SPOOL'); } catch (e) {} return; }
     // ROUNDED BACK TO WHOLE QUARTER NOTES, per direct request: the grab is trimmed down to the nearest whole number of quarter notes at the
     // tempo (never less than one — a grab shorter than a quarter is padded with silence up to it), so it plays back in time
     let qn = Math.round(r.rate * 0.5); try { qn = Math.max(1, Math.round(stepDuration() * 4 * r.rate)); } catch (e) {}
     const len = Math.max(1, Math.floor(total / qn)) * qn;
     const join = parts => { const o = new Float32Array(len); let i = 0; for (const c of parts) { if (i >= len) break; const k = Math.min(c.length, len - i); o.set(k === c.length ? c : c.subarray(0, k), i); i += k; } return o; };
-    _samp = { L: join(r.L), R: join(r.R), rate: r.rate, lvl: r.lvl || 1 }; wrap.classList.add('sample-loaded'); { const lw = document.getElementById('leftReelWrap'); if (lw) lw.classList.add('sample-loaded'); } // (the spool takes the ACTIVE glyph colour while a sample is loaded)
-    try { const nq = len / qn; _showNotice('SAMPLE ' + nq + (nq === 1 ? ' BEAT' : ' BEATS') + ' — TAP THE SPOOL TO PLAY'); } catch (e) {}
+    { const L = join(r.L), R = join(r.R); _sampAddTrack({ L, R, rate: r.rate, lvl: r.lvl || 1, len: L.length }); } _samp = null; if (false) wrap.classList.add('sample-loaded'); // → a new SAMPLE TRACK (the spools don't play it any more — track only, per direct request) { const lw = document.getElementById('leftReelWrap'); if (lw) lw.classList.add('sample-loaded'); } // (the spool takes the ACTIVE glyph colour while a sample is loaded)
+    if (false) try { const nq = len / qn; _showNotice('SAMPLE ' + nq + (nq === 1 ? ' BEAT' : ' BEATS') + ' — TAP THE SPOOL TO PLAY'); } catch (e) {}
   }
   function _sampPlay(rev) {
     if (!_samp) { try { _showNotice('HOLD THE RIGHT SPOOL TO SAMPLE'); } catch (e) {} return; }
@@ -28449,7 +28539,7 @@ window._beatOwned = window._beatOwned || {}; // tr -> { beat, key }
 // stick, toms; BOSSA / SAMBA (side stick variant): side stick)? Those must NEVER be in AUTO NOTES, per direct request.
 function _isBeatOwnedTrack(tr) { try { if (!beatPlaying && !(window._beatOwned && window._beatOwned[tr])) return false; if (window._beatOwned && window._beatOwned[tr]) return true; const keys = (_BEAT_OWNED_KEYS || {})[_beatType]; if (!keys) return false;
   if (_beatType === 'samba' && typeof _sambaSnareVariant !== 'undefined' && _sambaSnareVariant !== 'sidestick') return false; return keys.includes(trackInstruments[tr]); } catch (e) { return false; } }
-setInterval(() => { try { for (let tr = 0; tr < NUM_TRACKS; tr++) if (autoShiftStops[tr] && _isBeatOwnedTrack(tr)) autoShiftStops[tr](); } catch (e) {} }, 250); // (anything that slips through — RAND, a recall — is switched straight back off)
+setInterval(() => { try { for (let tr = 0; tr < NUM_TRACKS; tr++) if (autoShiftStops[tr] && (_isBeatOwnedTrack(tr) || _isSampKey(trackInstruments[tr]))) autoShiftStops[tr](); } catch (e) {} }, 250); // (anything that slips through — RAND, a recall — is switched straight back off)
 function _tagBeatOwned(tr, beat, key) { (window._beatOwned = window._beatOwned || {})[tr] = { beat, key }; }
 function _untagBeatOwned(tr) { if (window._beatOwned) delete window._beatOwned[tr]; }
 // Re-tags from scratch for the given beat type — every unlocked track holding
@@ -29604,8 +29694,8 @@ function snapshotDisplay() {
     ['#randomizeReverbIconBtn', 'REVERB + DELAY', 'Drag DOWN for new reverb settings without touching the pattern (drag again to switch it back off). Hold to open the menu: reverb MIX, SIZE and ON BEAT, plus DELAY — TIME, LEVEL and DIRTY — for every track on its DL stop.'],
     ['#beatCount', '1-2-3-4 COUNT', 'Tap to cycle through the 3 count modes: count / count with an audible click / hidden.'],
     ['#topTempoReadout', 'TEMPO', 'The current tempo in BPM. Tap to LOCK the tempo; hold for the tempo menu: NUDGE (push/pull while held), the TEMPO slider, the lock and RE-UP to restart the pattern and count.'],
-    ['#leftReelWrap', 'LEFT TAPE SPOOL', 'Hold it like a vinyl record — releasing restarts from the 1. You can also drag onto it from a held SWEEP. Once the right spool has a sample, a TAP here plays it in reverse.'],
-    ['#rightReelWrap', 'RIGHT TAPE SPOOL', 'HOLD to sample what the tonal tracks are playing — no basses, no percussion, not the DRUMS pattern (up to 5 seconds, trimmed to whole beats). TAP to play it, straight away (the LEFT spool plays it backwards). Double-tap to reset the drums if they\'ve been offset in the DRUMS menu.'],
+    ['#leftReelWrap', 'LEFT TAPE SPOOL', 'Hold it like a vinyl record — releasing restarts from the 1. You can also drag onto it from a held SWEEP.'],
+    ['#rightReelWrap', 'RIGHT TAPE SPOOL', 'HOLD to record — from the MIC (playback pauses while it listens) or from the tonal tracks, whichever SPOOL SAMPLER is set to on the splash page (up to 5 seconds, trimmed to whole beats). Each recording becomes its own SAMPLE track, on a percussion track (the oldest sample is replaced when they\'re used up), with a note on the 1 — tap in more, each the sample\'s length. A new pattern lets them go. Double-tap to reset the drums if they\'ve been offset in the DRUMS menu.'],
     ['#tapeWindow', 'TAPE WINDOW · TAPE DRAWER', 'Tap for SETTINGS. Drag DOWN for the TAPE DRAWER — every pattern is kept there automatically (12 max, the oldest drops off). Tap a tape to loop it (tap again to stop), or PLAY ALL — a rewind plays between tapes with different tempos.'],
     ['#modifyVinyl', 'VINYL', 'Tap to press a record of what\'s playing, modulation and all — from the next downbeat, for one ORBIT lap, four JUMPs, one bar in HOLD, or 4 bars in SPRING. Then the graph is the record (one turn = the whole pressing) and the cursor its needle: spin it forwards or backwards, hold it to stop it, let go and it\'s back up to speed within a quarter note. Everything else waits while it\'s on. Tap outside the graph to leave.'],
     ['#modifyAuto', 'GRAPH MODE', 'Tap to step through: SPRING (the circle — springs back to the centre when you let go), HOLD (the anchor — stays where you leave it; the default), ORBIT (circles by itself — tap or drag the graph to size it and place the cursor, pinch with two fingers for an oval; HOLD this button for the lap length, 4 bars by default) and JUMP (teleports to a new spot on the beat — pinch with two fingers to draw the box it stays inside; HOLD this button for how often, 1 bar by default). In JUMP the settings switch on the beat with a tiny fade.'],
