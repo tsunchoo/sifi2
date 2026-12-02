@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 03:08:01 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 03:13:33 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3186,7 +3186,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 03:08:01 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 03:13:33 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -8944,12 +8944,12 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     let lap = 2; try { lap = vin ? vin.len / vin.sr : stepDuration() * 16; } catch (e) {} const w0 = 2 * Math.PI / lap; // one turn = the WHOLE record (everything that was pressed), per direct request
     if (vin) {
       if (vinylGrab) { if (now - vinylGrab.t > 45) vinylGrab.w *= Math.exp(-dt / 0.05); // finger still = the record held still
-        const tgt = Math.max(-VINYL_MAX, Math.min(VINYL_MAX, vinylGrab.w / w0 / 1.3)); vin.rt += (tgt - vin.rt) * (1 - Math.exp(-dt / 0.039)); } // 30% more RESISTANCE under the finger, per direct request: it takes 30% more finger movement for the same speed, and it answers 30% more heavily
+        const tgt = Math.max(-VINYL_MAX, Math.min(VINYL_MAX, vinylGrab.w / w0 / 1.15)); vin.rt += (tgt - vin.rt) * (1 - Math.exp(-dt / 0.0345)); } // 15% more RESISTANCE (was 30% — split the difference, per direct request) under the finger, per direct request: it takes 30% more finger movement for the same speed, and it answers 30% more heavily
       else if (vin.rel) { const k = Math.min(1, (now - vin.rel.t0) / vin.rel.ms), e = 1 - Math.pow(1 - k, 2); vin.rt = vin.rel.r0 + (1 - vin.rel.r0) * e; if (k >= 1) { vin.rt = 1; vin.rel = null; } } // let go: back at FULL SPEED within one QUARTER NOTE
       else vin.rt += (1 - vin.rt) * (1 - Math.exp(-dt / 0.08));
       vinylA = Math.PI + 2 * Math.PI * ((vin.vis ? vin.vis() : vin.p) / vin.len); // the needle IS the playhead — one revolution = the whole pressing, its start at 9 O'CLOCK
     }
-    const r = vinylR(); try { if (document.body.classList.contains('modify')) showDot([0.5 + r * Math.cos(vinylA), 0.5 + r * Math.sin(vinylA)]); } catch (e) {}
+    try { if (vinylGrab && vinylGrab.xy && document.body.classList.contains('modify')) showDot(vinylGrab.xy); } catch (e) {} // (touched: the cursor sits UNDER THE FINGER — untouched it's hidden, so it isn't redrawn at all) // (touched: the cursor sits UNDER THE FINGER, per direct request)
     try { const sv = vinylSpinEl || (vinylSpinEl = document.querySelector('#vinylDisc .vd-spin')); if (sv && sv.isConnected) sv.style.transform = `rotate(${((vinylA - Math.PI) * 180 / Math.PI).toFixed(2)}deg)`; else vinylSpinEl = null; } catch (e) {} // the RECORD turns with the needle
     vinylRaf = requestAnimationFrame(vinylTick);
   }
@@ -8991,25 +8991,42 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     window._vinylPressed = { L, R, len, sr, bar: Math.max(1, Math.round(16 * P.sd * sr)), T0: P.T0, Lsec: P.Lsec };
     try { setPadMode('vinyl'); } catch (e) {}
   }
+  // GLITCH FIX, per direct request: left alone, the record now plays on the phone's own audio engine (a looping buffer — rock solid,
+  // nothing for the screen to interrupt). The hand-made scratch engine (which runs alongside the screen and could stutter when it was
+  // busy) only takes over while the record is being TOUCHED, crossfading in and back out again once it's back to full speed.
   function vinylPlay(V) {
-    const sp = ctx.createScriptProcessor(2048, 1, 2), out = ctx.createGain(); out.gain.value = 0; // (2048, was 1024 — a 1024 block ran dry on the phone now and then: crackle) (silent until its first block lands — see below)
-    const at = t => (((t - V.T0) % V.Lsec) + V.Lsec) % V.Lsec * V.sr; // where the music is at audio time t
-    const p0 = at(ctx.currentTime + 2048 / ctx.sampleRate); // (a best guess for the picture until the first block says exactly)
-    const v = { L: V.L, R: V.R, len: V.len, sr: V.sr, bar: V.bar, ratio: V.sr / ctx.sampleRate, p: p0, r: 1, rt: 1, sp, out, started: false };
-    const k = 1 - Math.exp(-1 / (ctx.sampleRate * 0.012));
-    sp.onaudioprocess = ev => {
-      if (!v.started) { v.started = true; const ts = ev.playbackTime; v.p = at(ts); // the FIRST block: start exactly where the live music is at the moment it plays…
-        try { const g = window._stopGate; if (g && g.context === ctx) { g.gain.cancelScheduledValues(ts); g.gain.setValueAtTime(1, ts); g.gain.linearRampToValueAtTime(0, ts + 0.006); window._stopGateClosed = true; } } catch (e) {} // …the live music out…
-        try { out.gain.cancelScheduledValues(ts); out.gain.setValueAtTime(0, ts); out.gain.linearRampToValueAtTime(1, ts + 0.006); } catch (e) {} } // …and the record in, together
-      const oL = ev.outputBuffer.getChannelData(0), oR = ev.outputBuffer.getChannelData(1), n = oL.length, N = v.len; let p = v.p, r = v.r; const rt = v.rt;
-      v.bT = ev.playbackTime; v.bP = p; v.bR = r; // (for the picture: where this block starts, when, and how fast)
-      for (let i = 0; i < n; i++) { r += (rt - r) * k; p += r * v.ratio; if (p >= N) p -= N; else if (p < 0) p += N;
-        const i0 = p | 0, f = p - i0, i1 = i0 + 1 < N ? i0 + 1 : 0, a = Math.min(1, Math.abs(r) / 0.08); // (silent when held still — no DC hum)
-        oL[i] = (v.L[i0] + (v.L[i1] - v.L[i0]) * f) * a; oR[i] = (v.R[i0] + (v.R[i1] - v.R[i0]) * f) * a; }
-      v.p = p; v.r = r; };
-    // the PICTURE follows the audio clock smoothly (not in block-sized steps): where the record is at this very moment
-    v.vis = () => { try { const N = v.len; if (v.bT === undefined) return at(ctx.currentTime); let q = v.bP + (ctx.currentTime - v.bT) * v.bR * v.ratio * ctx.sampleRate; q %= N; if (q < 0) q += N; return q; } catch (e) { return v.p; } };
-    sp.connect(out); out.connect(ctx.destination); vin = v;
+    const sr = V.sr, out = ctx.createGain(), nG = ctx.createGain(), sG = ctx.createGain(); out.gain.value = 0; nG.gain.value = 1; sG.gain.value = 0;
+    nG.connect(out); sG.connect(out); out.connect(ctx.destination);
+    const buf = ctx.createBuffer(2, V.len, sr); buf.copyToChannel(V.L, 0); buf.copyToChannel(V.R, 1);
+    const at = t => (((t - V.T0) % V.Lsec) + V.Lsec) % V.Lsec * sr; // where the music is at audio time t (in samples)
+    const v = { L: V.L, R: V.R, len: V.len, sr, bar: V.bar, ratio: sr / ctx.sampleRate, p: 0, r: 1, rt: 1, out, nG, sG, buf, mode: 'native', src: null, nT: 0, nP: 0, sp: null };
+    const startNative = (ts, pos) => { const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(nG); src.start(ts, ((pos % v.len) + v.len) % v.len / sr); v.src = src; v.nT = ts; v.nP = pos; v.mode = 'native'; };
+    const nativePos = t => { const q = (v.nP + (t - v.nT) * sr) % v.len; return q < 0 ? q + v.len : q; };
+    // the start: the live music out and the record in, together, on the audio clock — exactly where the music is at that moment
+    const ts0 = ctx.currentTime + 0.06; startNative(ts0, at(ts0));
+    try { const g = window._stopGate; if (g && g.context === ctx) { g.gain.cancelScheduledValues(ts0); g.gain.setValueAtTime(1, ts0); g.gain.linearRampToValueAtTime(0, ts0 + 0.006); window._stopGateClosed = true; } } catch (e) {}
+    out.gain.setValueAtTime(0, ts0); out.gain.linearRampToValueAtTime(1, ts0 + 0.006);
+    v.scratchOn = () => { // TOUCHED: the scratch engine takes over (crossfade on its first block)
+      if (v.sp) { v.wantNative = false; return; }
+      const sp = ctx.createScriptProcessor(2048, 1, 2); v.sp = sp; v.wantNative = false; let first = true; const k = 1 - Math.exp(-1 / (ctx.sampleRate * 0.012));
+      sp.onaudioprocess = ev => { const oL = ev.outputBuffer.getChannelData(0), oR = ev.outputBuffer.getChannelData(1), n = oL.length, N = v.len, ts = ev.playbackTime;
+        if (first) { first = false; v.p = nativePos(ts); v.r = 1; try { nG.gain.cancelScheduledValues(ts); nG.gain.setValueAtTime(1, ts); nG.gain.linearRampToValueAtTime(0, ts + 0.008); sG.gain.cancelScheduledValues(ts); sG.gain.setValueAtTime(0, ts); sG.gain.linearRampToValueAtTime(1, ts + 0.008); const o = v.src; v.src = null; if (o) o.stop(ts + 0.02); } catch (e) {} v.mode = 'sp'; }
+        let p = v.p, r = v.r; const rt = v.rt; v.bT = ts; v.bP = p; v.bR = r;
+        for (let i = 0; i < n; i++) { r += (rt - r) * k; p += r * v.ratio; if (p >= N) p -= N; else if (p < 0) p += N;
+          const i0 = p | 0, f = p - i0, i1 = i0 + 1 < N ? i0 + 1 : 0, a = Math.min(1, Math.abs(r) / 0.08); // (silent when held still — no DC hum)
+          oL[i] = (v.L[i0] + (v.L[i1] - v.L[i0]) * f) * a; oR[i] = (v.R[i0] + (v.R[i1] - v.R[i0]) * f) * a; }
+        v.p = p; v.r = r;
+        if (v.wantNative && Math.abs(r - 1) < 0.002 && Math.abs(rt - 1) < 1e-6) { // back to full speed and let go: hand back to the solid engine
+          v.wantNative = false; const tn = ts + n / ctx.sampleRate; startNative(tn, p);
+          try { nG.gain.cancelScheduledValues(tn); nG.gain.setValueAtTime(0, tn); nG.gain.linearRampToValueAtTime(1, tn + 0.008); sG.gain.cancelScheduledValues(tn); sG.gain.setValueAtTime(1, tn); sG.gain.linearRampToValueAtTime(0, tn + 0.008); } catch (e) {}
+          const me = sp; setTimeout(() => { try { me.onaudioprocess = null; me.disconnect(); } catch (e) {} if (v.sp === me) v.sp = null; }, Math.max(60, (tn - ctx.currentTime) * 1000 + 80)); } };
+      sp.connect(sG); };
+    v.scratchOff = () => { v.wantNative = true; }; // (it hands back once it's at full speed again)
+    // the PICTURE follows the audio clock smoothly: where the record is at this very moment
+    v.vis = () => { try { const N = v.len; if (v.mode === 'native') return nativePos(ctx.currentTime); if (v.bT === undefined) return v.p; let q = v.bP + (ctx.currentTime - v.bT) * v.bR * v.ratio * ctx.sampleRate; q %= N; if (q < 0) q += N; return q; } catch (e) { return v.p; } };
+    v.kill = () => { try { const t = ctx.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(0, t + 0.03); } catch (e) {}
+      setTimeout(() => { try { if (v.src) v.src.stop(); } catch (e) {} try { if (v.sp) { v.sp.onaudioprocess = null; v.sp.disconnect(); } } catch (e) {} try { out.disconnect(); nG.disconnect(); sG.disconnect(); } catch (e) {} }, 80); };
+    vin = v;
   }
   // THE RECORD, per direct request: a black disc with grooves, its LABEL in the song name bar's colour with the song's initials as a
   // 'logo' (in the inverse colour) and a few dummy lines of text under it — it turns with the needle. (The EQ display is hidden.)
@@ -9087,7 +9104,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     if (!vinylRaf) vinylRaf = requestAnimationFrame(vinylTick);
   }
   function vinylStop() { if (vinPress) vinylPressCancel(); if (!vinylOn && !vin) return; vinylOn = false; vinTok++; vinylGrab = null; if (vinylRaf) { cancelAnimationFrame(vinylRaf); vinylRaf = 0; }
-    const v = vin; vin = null; window._vinylPressed = null; if (v) { try { const t = ctx.currentTime; v.out.gain.setValueAtTime(v.out.gain.value, t); v.out.gain.linearRampToValueAtTime(0, t + 0.03); } catch (e) {} setTimeout(() => { try { v.sp.onaudioprocess = null; v.sp.disconnect(); v.out.disconnect(); } catch (e) {} }, 80); } // (the record is thrown away)
+    const v = vin; vin = null; window._vinylPressed = null; if (v) { try { v.kill(); } catch (e) {} } // (the record is thrown away)
     document.body.classList.remove('vinyl-on', 'vinyl-touch'); try { vinylDisc(false); } catch (e) {}
     try { _stopGateOpen(); } catch (e) {}
     if (window._vinylWasPlaying && typeof playing !== 'undefined' && !playing) { window._vinylWasPlaying = false; setTimeout(() => { try { if (!playing) { window._silentPlayToggle = true; togglePlay(); window._silentPlayToggle = false; } } catch (e) { window._silentPlayToggle = false; } }, 60); } // back as it was
@@ -9096,12 +9113,13 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   document.addEventListener('pointerdown', e => { if (!vinylOn) return; const t = e.target; if (t && t.closest && t.closest('#nameBar, #modifyVinyl, #modifyAuto')) return; // (anywhere in the graph's own DIV — the record — stays: only OUTSIDE it leaves)
     { const nbEl = document.getElementById('nameBar'); if (nbEl) { const r = nbEl.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return; } }
     e.stopPropagation(); e.preventDefault(); try { setPadMode(window._vinylPrevMode || 'hold'); } catch (er) {} }, true);
+  const vinylXY = (cx, cy) => { const m = marks(); if (!m) return null; const rc = m.getBoundingClientRect(); if (!rc.width || !rc.height) return null; return [(cx - rc.left) / rc.width, (cy - rc.top) / rc.height]; };
   const vinylAngleAt = (cx, cy) => { const m = marks(); if (!m) return null; const rc = m.getBoundingClientRect(); if (!rc.width || !rc.height) return null; return Math.atan2((cy - rc.top) / rc.height - 0.5, (cx - rc.left) / rc.width - 0.5); };
-  const vinylDown = (cx, cy) => { const a = vinylAngleAt(cx, cy); if (a === null) return; document.body.classList.add('vinyl-touch'); vinylGrab = { a, t: performance.now(), w: 0 }; if (vin) vin.rel = null; };
+  const vinylDown = (cx, cy) => { const a = vinylAngleAt(cx, cy); if (a === null) return; document.body.classList.add('vinyl-touch'); vinylGrab = { a, t: performance.now(), w: 0, xy: vinylXY(cx, cy) }; if (vin) { vin.rel = null; try { vin.scratchOn(); } catch (e) {} } };
   const vinylMove = (cx, cy) => { const g = vinylGrab; if (!g) return; const a = vinylAngleAt(cx, cy); if (a === null) return; const now = performance.now();
     let da = a - g.a; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
-    const dts = Math.max(0.008, (now - g.t) / 1000); g.w = g.w * 0.4 + (da / dts) * 0.6; g.a = a; g.t = now; };
-  const vinylUp = () => { vinylGrab = null; document.body.classList.remove('vinyl-touch'); if (vin) { let q = 0.5; try { q = vin.len / vin.sr / 4; } catch (e) {} vin.rel = { r0: vin.rt, t0: performance.now(), ms: Math.max(30, q * 1000) }; } };
+    const dts = Math.max(0.008, (now - g.t) / 1000); g.w = g.w * 0.4 + (da / dts) * 0.6; g.a = a; g.t = now; g.xy = vinylXY(cx, cy) || g.xy; };
+  const vinylUp = () => { vinylGrab = null; document.body.classList.remove('vinyl-touch'); if (vin) { try { vin.scratchOff(); } catch (e) {} let q = 0.5; try { q = vin.len / vin.sr / 4; } catch (e) {} vin.rel = { r0: vin.rt, t0: performance.now(), ms: Math.max(30, q * 1000) }; } };
   window._vinylStop = () => { try { vinylStop(); } catch (e) {} }; window._vinylDiscRoll = () => { try { vinylDisc(true); } catch (e) {} }; // (diagnostics: re-roll the label)
   function setJump(on) { if (on && vinylOn) vinylStop(); jumpOn = !!on; jumpBars = 0; if (jumpOn && !orbitOff) setOrbitAuto(false); syncAutoBtn(); } // (the orbit stops, the padlock goes on — the ring stays wherever it jumps to)
   function jumpTo(at) {
@@ -25739,6 +25757,7 @@ try { const v = localStorage.getItem('sifiNameEq'); if (v) window._nameEqStyle =
 function _nameEqTick(now) {
   requestAnimationFrame(_nameEqTick);
   const cv = document.getElementById('nameEq'); if (!cv) return;
+  if (document.body.classList.contains('vinyl-on')) return; // VINYL: the EQ is hidden — don't spend the phone's time drawing it (it was starving the record's audio)
   let style = window._nameEqStyle;
   if (!document.body.classList.contains('modify')) style = 'off'; // MAIN: no EQ graphic — the song name is just its bar colour again, per direct request (HYBRID / MODULATE keep it)
   // MODIFY / MODULATE, per direct request: no LINE or LEDS there — a display mode that brings one gets BARS or VERT instead (picked
