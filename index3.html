@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 04:58:38 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 05:07:49 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3187,7 +3187,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 04:58:38 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 05:07:49 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -3195,7 +3195,6 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
     <div id="loadingStatus" style="margin-top:8px;font-size:0.85rem;color:#f17d21;font-family:'DM Sans',sans-serif;letter-spacing:1px;"></div>
   </div>
   <div id="loadingNote" style="font-size:0.7rem;color:#111;font-weight:700;letter-spacing:0.5px;font-family:'DM Sans',sans-serif;margin-top:8px;max-width:220px;line-height:1.3;">BEST WITH HEADPHONES/SPEAKERS, MAKE SURE SILENT MODE IS OFF</div>
-  <span id="splashMicToggle" style="display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:16px;font-family:'DM Sans',sans-serif;-webkit-tap-highlight-color:transparent;"><span style="font-size:0.6rem;color:#111;font-weight:700;letter-spacing:1px;">TAPE SPOOL SAMPLES FROM</span><span style="display:inline-flex;border:2px solid #111;border-radius:4px;overflow:hidden;"><span class="smt-opt" data-v="1" role="button" style="padding:7px 14px;font-size:0.68rem;font-weight:700;letter-spacing:1px;cursor:pointer;">MIC</span><span class="smt-opt" data-v="0" role="button" style="padding:7px 14px;font-size:0.68rem;font-weight:700;letter-spacing:1px;cursor:pointer;border-left:2px solid #111;">TRACKS</span></span><b id="splashMicVal" style="display:none;"></b></span>
 </button>
 
 <!-- Sound picker: flat list for one track at a time -->
@@ -23479,7 +23478,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
   const SAMP_MAX = 5;
   // THE MICROPHONE, per direct request: holding the spool now records from the phone's MIC (the first time, the phone asks for
   // permission). Playback pauses while it listens — so the speaker isn't recorded back in — and carries on when you let go.
-  window._sampMic = (() => { try { const v = localStorage.getItem('sifiSampMic2'); return v === null ? true : v === '1'; } catch (e) { return true; } })(); // (sifiSampMic2: a fresh start at MIC — the first version of the switch was easy to flip by mistake) // SPOOL SAMPLER source — MIC (default) or TRACKS — set on the splash page, REMEMBERED, per direct request
+  window._sampMic = true; // the spool records from the MIC — the TRACKS option is gone, per direct request (kept in code only) // (sifiSampMic2: a fresh start at MIC — the first version of the switch was easy to flip by mistake) // SPOOL SAMPLER source — MIC (default) or TRACKS — set on the splash page, REMEMBERED, per direct request
   { // the splash page's choice: two clear options, MIC / TRACKS — the chosen one solid, per direct request (it read like a mic-permission button)
     const sync = () => { document.querySelectorAll('#splashMicToggle .smt-opt').forEach(o => { const on = (o.dataset.v === '1') === !!window._sampMic; o.style.background = on ? '#111' : 'transparent'; o.style.color = on ? '#f5f0e8' : '#111'; }); };
     const wire = () => { const t = document.getElementById('splashMicToggle'); if (!t || t._w) return; t._w = true; sync();
@@ -23495,7 +23494,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
   try { window._audioSessionPlayback(); } catch (e) {}
   window._splashMicAsk = () => { return; /* (switched off — see above) */ if (!window._sampMic || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(st => { st.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); }).catch(() => {}); };
-  function _sampResume(r) { if (r && r.wasPlaying && typeof playing !== 'undefined' && !playing) { setTimeout(() => { try { if (!playing) { window._silentPlayToggle = true; togglePlay(); window._silentPlayToggle = false; } } catch (e) { window._silentPlayToggle = false; } }, 30); } }
+  function _sampResume(r) { if (r && r.wasPlaying && typeof playing !== 'undefined' && !playing) { setTimeout(() => { /* (after a MIC take: a moment's pause first, so Bluetooth is back in full quality before the music comes back in) */ try { if (!playing) { window._silentPlayToggle = true; togglePlay(); window._silentPlayToggle = false; } } catch (e) { window._silentPlayToggle = false; } }, (r && r.tracks) ? 30 : 900); } }
   // the TRACKS way (the original): taps the tonal, non-bass tracks — used when the splash page's SPOOL SAMPLER is set to TRACKS
   function _sampStartTracks() {
     const _sampOk = k => k && TONAL_KEYS.has(k) && !_BASS_KEYS_FOR_TRIM.has(k);
@@ -23527,9 +23526,17 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
       if (typeof MediaRecorder !== 'undefined') {
         let mime = ''; try { mime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'].find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || ''; } catch (e) {}
         let rec = null; try { rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); } catch (e) { rec = null; }
-        if (rec) { const chunks = []; rec.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); }; try { rec.start(); } catch (e) {}
-          Object.assign(R0, { pending: false, stream, rec, chunks, mime: rec.mimeType || mime, t0: performance.now() }); try { _showNotice('RECORDING FROM THE MIC…'); } catch (e) {}
-          R0.maxT = setTimeout(() => { if (_sampRec === R0) _sampStop(); }, SAMP_MAX * 1000); return; } }
+        if (rec) { const chunks = []; rec.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+          // A BEEP when it's ready to record, per direct request — and the recording starts just AFTER it (so the beep isn't in the sample).
+          // The mic can take a moment to open on the phone: make your sound after the beep.
+          try { const t = ctx.currentTime + 0.01, o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = 1320;
+            g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.22, t + 0.005); g.gain.setValueAtTime(0.22, t + 0.06); g.gain.linearRampToValueAtTime(0, t + 0.075);
+            o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.09); o.onended = () => { try { g.disconnect(); } catch (e) {} }; } catch (e) {}
+          Object.assign(R0, { stream, rec, chunks, mime: rec.mimeType || mime });
+          setTimeout(() => { if (R0.cancelled || _sampRec !== R0) { try { stream.getTracks().forEach(t => t.stop()); } catch (e) {} return; }
+            try { rec.start(); } catch (e) {} R0.pending = false; R0.t0 = performance.now(); try { _showNotice('RECORDING — MAKE YOUR SOUND'); } catch (e) {}
+            R0.maxT = setTimeout(() => { if (_sampRec === R0) _sampStop(); }, SAMP_MAX * 1000); }, 160);
+          return; } }
       const src = ctx.createMediaStreamSource(stream), sp = ctx.createScriptProcessor(4096, 2, 2), sink = ctx.createGain(); sink.gain.value = 0;
       const max = Math.round(SAMP_MAX * ctx.sampleRate);
       sp.onaudioprocess = ev => { if (R0.n >= max || R0.cancelled) return; const a = ev.inputBuffer.getChannelData(0), b = ev.inputBuffer.numberOfChannels > 1 ? ev.inputBuffer.getChannelData(1) : a;
@@ -23540,7 +23547,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
   }
   function _sampStop() {
     const r = _sampRec; if (!r) return; _sampRec = null; wrap.classList.remove('sampling');
-    if (r.pending) { r.cancelled = true; try { _showNotice('HOLD THE SPOOL A LITTLE LONGER'); } catch (e) {} _sampResume(r); return; } // (let go before the mic was ready)
+    if (r.pending) { r.cancelled = true; try { if (r.stream) r.stream.getTracks().forEach(t => t.stop()); } catch (e) {} try { window._audioSessionPlayback(); } catch (e) {} try { _showNotice('HOLD THE SPOOL UNTIL THE BEEP, THEN MAKE YOUR SOUND'); } catch (e) {} _sampResume(r); return; } // (let go before the mic was ready)
     if (r.rec) { clearTimeout(r.maxT); // the RECORDER take: stop it, decode it, then the same as any other take
       r.rec.onstop = () => { try { r.stream.getTracks().forEach(t => t.stop()); } catch (e) {} try { window._audioSessionPlayback(); } catch (e) {} _sampResume(r); // (Bluetooth back to full quality)
         const blob = new Blob(r.chunks, { type: r.mime || 'audio/mp4' }); try { _showNotice('MIC — …'); } catch (e) {}
@@ -23553,8 +23560,18 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     _sampResume(r); _sampFinish(Object.assign(r, { mic: !r.tracks }));
   }
   function _sampFinish(r) { // (every take ends up here: the mic one brought up to level, trimmed to whole beats, onto its own SAMPLE track)
+    if (r.mic) { // the LAST 150ms off — that's your finger letting go of the spool (it was the loudest thing in a quiet take, so it became the sample)
+      const cat = parts => { const n = parts.reduce((a, c) => a + c.length, 0), o = new Float32Array(n); let i = 0; parts.forEach(c => { o.set(c, i); i += c.length; }); return o; };
+      const L0 = cat(r.L), R0 = cat(r.R), cut = Math.round(r.rate * 0.15); if (L0.length > cut + r.rate * 0.06) { r.L = [L0.slice(0, L0.length - cut)]; r.R = [R0.slice(0, R0.length - cut)]; } }
     if (r.mic) { let pk = 0; r.L.forEach(c => { for (let i = 0; i < c.length; i++) { const v = Math.abs(c[i]); if (v > pk) pk = v; } }); r.R.forEach(c => { for (let i = 0; i < c.length; i++) { const v = Math.abs(c[i]); if (v > pk) pk = v; } });
       if (pk > 0.0005) { const g = 0.8 / pk; r.L.forEach(c => { for (let i = 0; i < c.length; i++) c[i] *= g; }); r.R.forEach(c => { for (let i = 0; i < c.length; i++) c[i] *= g; }); } } // (the mic take brought up to a healthy level)
+    // SILENCE OFF THE FRONT, per direct request: the take starts where the sound does (the first moment it's above about −30dB of the
+    // levelled take), less 5ms so the attack isn't clipped, with a 3ms fade in — so its note lands right on the beat
+    { const cat = parts => { const n = parts.reduce((a, c) => a + c.length, 0), o = new Float32Array(n); let i = 0; parts.forEach(c => { o.set(c, i); i += c.length; }); return o; };
+      const L0 = cat(r.L), R0 = cat(r.R), th = 0.025; let st = 0; while (st < L0.length && Math.abs(L0[st]) < th && Math.abs(R0[st]) < th) st++;
+      if (st >= L0.length) { try { _showNotice('NOTHING HEARD — TRY AGAIN, A LITTLE LOUDER'); } catch (e) {} return; }
+      st = Math.max(0, st - Math.round(r.rate * 0.005)); const L1 = L0.slice(st), R1 = R0.slice(st), F = Math.min(L1.length, Math.round(r.rate * 0.003));
+      for (let i = 0; i < F; i++) { const g = i / F; L1[i] *= g; R1[i] *= g; } r.L = [L1]; r.R = [R1]; }
     const total = r.L.reduce((a, c) => a + c.length, 0); if (total < r.rate * 0.05) { try { _showNotice('TOO SHORT — HOLD THE SPOOL'); } catch (e) {} return; }
     // ROUNDED BACK TO WHOLE QUARTER NOTES, per direct request: the grab is trimmed down to the nearest whole number of quarter notes at the
     // tempo (never less than one — a grab shorter than a quarter is padded with silence up to it), so it plays back in time
@@ -29732,7 +29749,7 @@ function snapshotDisplay() {
     ['#beatCount', '1-2-3-4 COUNT', 'Tap to cycle through the 3 count modes: count / count with an audible click / hidden.'],
     ['#topTempoReadout', 'TEMPO', 'The current tempo in BPM. Tap to LOCK the tempo; hold for the tempo menu: NUDGE (push/pull while held), the TEMPO slider, the lock and RE-UP to restart the pattern and count.'],
     ['#leftReelWrap', 'LEFT TAPE SPOOL', 'Hold it like a vinyl record — releasing restarts from the 1. You can also drag onto it from a held SWEEP.'],
-    ['#rightReelWrap', 'RIGHT TAPE SPOOL', 'HOLD to record — from the MIC (playback pauses while it listens) or from the tonal tracks, whichever SPOOL SAMPLER is set to on the splash page (up to 5 seconds, trimmed to whole beats). Each recording becomes its own SAMPLE track, on a percussion track (the oldest sample is replaced when they\'re used up), with a note on the 1 — tap in more, each the sample\'s length. A new pattern lets them go. Double-tap to reset the drums if they\'ve been offset in the DRUMS menu.'],
+    ['#rightReelWrap', 'RIGHT TAPE SPOOL', 'HOLD to record from the MIC — playback pauses while it listens (up to 5 seconds, trimmed to whole beats). Each recording becomes its own SAMPLE track, on a percussion track (the oldest sample is replaced when they\'re used up), with a note on the 1 — tap in more, each the sample\'s length. A new pattern lets them go. Double-tap to reset the drums if they\'ve been offset in the DRUMS menu.'],
     ['#tapeWindow', 'TAPE WINDOW · TAPE DRAWER', 'Tap for SETTINGS. Drag DOWN for the TAPE DRAWER — every pattern is kept there automatically (12 max, the oldest drops off). Tap a tape to loop it (tap again to stop), or PLAY ALL — a rewind plays between tapes with different tempos.'],
     ['#modifyVinyl', 'VINYL', 'Tap to press a record of what\'s playing, modulation and all — from the next downbeat, for one ORBIT lap, four JUMPs, one bar in HOLD, or 4 bars in SPRING. Then the graph is the record (one turn = the whole pressing) and the cursor its needle: spin it forwards or backwards, hold it to stop it, let go and it\'s back up to speed within a quarter note. Everything else waits while it\'s on. Tap outside the graph to leave.'],
     ['#modifyAuto', 'GRAPH MODE', 'Tap to step through: SPRING (the circle — springs back to the centre when you let go), HOLD (the anchor — stays where you leave it; the default), ORBIT (circles by itself — tap or drag the graph to size it and place the cursor, pinch with two fingers for an oval; HOLD this button for the lap length, 4 bars by default) and JUMP (teleports to a new spot on the beat — pinch with two fingers to draw the box it stays inside; HOLD this button for how often, 1 bar by default). In JUMP the settings switch on the beat with a tiny fade.'],
