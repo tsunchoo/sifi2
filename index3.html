@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 03:17:22 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 03:23:28 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3186,7 +3186,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 03:17:22 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 03:23:28 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -8488,7 +8488,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   let jumpEvery = 4; try { const v = +localStorage.getItem('sifiJumpBeats2'); /* DEFAULT 1 BAR now (4 beats), per direct request */ if ([0.25, 0.5, 1, 2, 4, 8, 16].includes(v)) jumpEvery = v; } catch (e) {} // JUMP (teleport) every N BEATS — 1 beat by default now, per direct request (was 4 bars; the choices are 1 / 2 beats, 1 / 2 / 4 bars) — HOLD the MODE button to change it
   const nb = () => document.getElementById('nameBar');
   const ORBIT_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="display:block;pointer-events:none;"><path d="M19.48 11.41 A7.5 7.5 0 1 1 12.59 4.52" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17.3" cy="6.7" r="2.9" fill="currentColor"/></svg>';
-  const VINYL_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="display:block;pointer-events:none;"><circle cx="12" cy="12" r="8.6" stroke="currentColor" stroke-width="2"/><path d="M12 6.6 A5.4 5.4 0 0 1 17.4 12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="12" cy="12" r="2.3" fill="currentColor"/></svg>'; // VINYL: a record — the outer edge, a groove, the label
+  const VINYL_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="display:block;pointer-events:none;"><circle cx="12" cy="12" r="6.4" stroke="currentColor" stroke-width="5.2"/></svg>'; // VINYL: just a record — a thick ring, the label a see-through hole, per direct request
   const JUMP_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="display:block;pointer-events:none;"><circle cx="5.8" cy="18.2" r="2.4" stroke="currentColor" stroke-width="1.8"/><path d="M6.6 14.2 Q7.6 5.8 14 5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="1.6 2.6"/><circle cx="18.2" cy="5.8" r="3" fill="currentColor"/></svg>'; // JUMP: from one place to the next
   const SPRING_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="display:block;"><circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="2.4"/></svg>'; // MOMENTARY (spring): just a circle, per direct request
   const LOCK_SVG = on => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="display:block;"${on ? '' : ' opacity="0.55"'}><circle cx="12" cy="4.8" r="2.1" stroke="currentColor" stroke-width="2"/><path d="M12 6.9V20.2M7.6 10.6h8.8M4.6 13.6a7.4 7.4 0 0 0 14.8 0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M2.8 15.4l1.8-1.9 1.9 1.8M21.2 15.4l-1.8-1.9-1.9 1.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`; // an ANCHOR now (was the PADLOCK), per direct request — HOLD stays where you leave it
@@ -9286,6 +9286,23 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   // stop the tap's click), so a tap on it only ever toggles the latch
   const onLock = e => e.target && e.target.closest && e.target.closest('#modifyLock, #modifyAuto, #modifyVinyl, #modifyOrbit, #modifyGear');
   ['touchstart', 'touchend', 'mousedown', 'mouseup', 'dblclick'].forEach(t => window.addEventListener(t, e => { if (onLock(e)) e.stopPropagation(); }, true));
+  // DEAD ZONES round the corner buttons, per direct request: the margin between the VINYL / MODE buttons and the graph's top and right
+  // edges — and the SAME margin to their left and below them — does nothing when touched (no cursor, no orbit / box, no scratch), and
+  // the same goes round the GEAR in the top-left corner. Touches on the buttons themselves work as normal.
+  const deadZone = e => { if (!document.body.classList.contains('modify')) return false; const pt = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e; const x = pt.clientX, y = pt.clientY; if (typeof x !== 'number') return false;
+    const r = id => { const el = document.getElementById(id); if (!el) return null; const b = el.getBoundingClientRect(); return b.width ? b : null; };
+    const bar = nb(); if (!bar) return false; const B = bar.getBoundingClientRect(), v = r('modifyVinyl'), a = r('modifyAuto'), g = r('modifyGear');
+    if (a) { const left = Math.min(a.left, v ? v.left : a.left), top = Math.min(a.top, v ? v.top : a.top), bottom = Math.max(a.bottom, v ? v.bottom : a.bottom), m = Math.max(2, B.right - a.right);
+      if (x >= left - m && x <= B.right && y >= top - m && y <= bottom + m) return true; }
+    if (g) { const m = Math.max(2, g.left - B.left); if (x >= B.left && x <= g.right + m && y >= g.top - m && y <= g.bottom + m) return true; }
+    return false; };
+  ['touchstart', 'touchmove', 'touchend', 'mousedown', 'mouseup', 'click', 'dblclick', 'pointerdown'].forEach(t => window.addEventListener(t, e => {
+    if (onLock(e)) return;
+    const start = t === 'touchstart' || t === 'mousedown' || t === 'pointerdown', end = t === 'touchend' || t === 'mouseup' || t === 'click' || t === 'dblclick';
+    if (start) { if (t === 'touchstart' && e.touches && e.touches.length > 1 && !window._dzTouch) return; if (!deadZone(e)) { if (t !== 'pointerdown') window._dzTouch = false; return; } window._dzTouch = true; }
+    else if (!window._dzTouch) return; // (a touch that STARTED in a dead zone stays dead until it lifts)
+    if (t === 'touchend' || t === 'mouseup') setTimeout(() => { window._dzTouch = false; }, 0);
+    e.stopImmediatePropagation(); e.stopPropagation(); if (e.cancelable && t !== 'pointerdown') e.preventDefault(); }, { capture: true, passive: false }));
   // DOUBLE TAP / DOUBLE CLICK ANYWHERE IN THE GRAPH, per direct request: the ring eases back to the centre and the graph resets —
   // the pattern goes back to how it was (effects the pad already took away stay gone, as always)
   let lastDown = 0;
