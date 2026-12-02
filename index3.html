@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 04:12:48 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 04:29:31 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3186,7 +3186,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 04:12:48 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 04:29:31 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -8965,14 +8965,15 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     const sum = ctx.createGain(); let src = [];
     try { if (window._eightBitDryGain && window._eightBitDryGain.context === ctx) { src.push(window._eightBitDryGain); if (window._eightBitWetGain) src.push(window._eightBitWetGain); } else if (window._postLimiterGain) src.push(window._postLimiterGain); } catch (e) {}
     src.forEach(n => { try { n.connect(sum); } catch (e) {} });
-    const sp = ctx.createScriptProcessor(16384, 2, 2), sink = ctx.createGain(); sink.gain.value = 0; // (PRESSING in big 16384-sample blocks — far fewer chances for a busy phone to drop one, which baked a glitch into the record)
+    const sp = ctx.createScriptProcessor(4096, 2, 2), sink = ctx.createGain(); sink.gain.value = 0; // (back to 4096 — the 16384 blocks never arrived on the phone, so the pressing never finished)
     const P = { bars, Lsec, sd, t0, T0: null, chunks: [], sum, sp, sink, src, tok: ++vinTok, done: false };
-    sp.onaudioprocess = ev => { if (P.done) return; const ts = ev.playbackTime, ib = ev.inputBuffer;
+    sp.onaudioprocess = ev => { if (P.done) return; const ib = ev.inputBuffer, ts = (typeof ev.playbackTime === 'number' && isFinite(ev.playbackTime) && ev.playbackTime > 0) ? ev.playbackTime : ctx.currentTime; // (fallback clock if the browser gives no playbackTime)
       P.chunks.push({ ts, L: ib.getChannelData(0).slice(), R: (ib.numberOfChannels > 1 ? ib.getChannelData(1) : ib.getChannelData(0)).slice() });
       if (P.T0 === null) { const b = window._barStartAt; if (typeof b === 'number' && b > P.t0 + 0.02) P.T0 = b; }
       while (P.chunks.length > 2 && P.T0 === null && P.chunks.length * ib.length / ctx.sampleRate > 6) P.chunks.shift(); // (waiting for the downbeat: don't hoard)
       if (P.T0 !== null && ts + ib.length / ctx.sampleRate >= P.T0 + P.Lsec + 0.01) { P.done = true; setTimeout(() => vinylPressDone(P), 0); } };
     sum.connect(sp); sp.connect(sink); sink.connect(ctx.destination); vinPress = P;
+    setTimeout(() => { if (vinPress === P && !P.done) { vinylPressCancel(); try { _showNotice('VINYL — COULDN\'T PRESS THE RECORD · TRY AGAIN'); } catch (e) {} } }, (Lsec + 16 * sd + 4) * 1000); // (never left flashing: if it hasn't finished well after it should have, it gives up)
     const b = vinylBtn(); if (b) b.classList.add('vinyl-pressing');
     try { _showNotice(`VINYL — PRESSING ${bars} BAR${bars > 1 ? 'S' : ''}…`); } catch (e) {}
   }
