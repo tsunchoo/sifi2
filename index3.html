@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 02:30:23 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 02:37:53 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3185,7 +3185,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 02:30:23 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 02:37:53 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -8953,7 +8953,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     vinylRaf = requestAnimationFrame(vinylTick);
   }
   // how long the record is: the graph's loop
-  const vinylBars = md => md === 'orbit' ? Math.max(1, Math.min(16, Math.ceil(orbitBars))) : md === 'jump' ? Math.max(1, Math.min(16, Math.round(jumpEvery))) : 4;
+  const vinylBars = md => md === 'orbit' ? Math.max(1, Math.min(16, Math.ceil(orbitBars))) : md === 'jump' ? Math.max(1, Math.min(16, Math.round(jumpEvery))) : md === 'hold' ? 1 : 4; // HOLD (the anchor): nothing's moving, so ONE bar is all it needs, per direct request
   const vinylBtn = () => document.getElementById('modifyVinyl');
   function vinylPress() {
     if (vinPress || vinylOn || !ctx) return;
@@ -9051,7 +9051,8 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     if (window._vinylWasPlaying && typeof playing !== 'undefined' && !playing) { window._vinylWasPlaying = false; setTimeout(() => { try { if (!playing) { window._silentPlayToggle = true; togglePlay(); window._silentPlayToggle = false; } } catch (e) { window._silentPlayToggle = false; } }, 60); } // back as it was
     try { if (document.body.classList.contains('modify')) showDot(pad ? [pad.x, pad.y] : null); } catch (e) {} }
   // TAP OUTSIDE THE GRAPH leaves VINYL, per direct request
-  document.addEventListener('pointerdown', e => { if (!vinylOn) return; const t = e.target; if (t && t.closest && t.closest('#modifyPadMarks, #modifyVinyl, #modifyAuto')) return;
+  document.addEventListener('pointerdown', e => { if (!vinylOn) return; const t = e.target; if (t && t.closest && t.closest('#nameBar, #modifyVinyl, #modifyAuto')) return; // (anywhere in the graph's own DIV — the record — stays: only OUTSIDE it leaves)
+    { const nbEl = document.getElementById('nameBar'); if (nbEl) { const r = nbEl.getBoundingClientRect(); if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) return; } }
     e.stopPropagation(); e.preventDefault(); try { setPadMode(window._vinylPrevMode || 'hold'); } catch (er) {} }, true);
   const vinylAngleAt = (cx, cy) => { const m = marks(); if (!m) return null; const rc = m.getBoundingClientRect(); if (!rc.width || !rc.height) return null; return Math.atan2((cy - rc.top) / rc.height - 0.5, (cx - rc.left) / rc.width - 0.5); };
   const vinylDown = (cx, cy) => { const a = vinylAngleAt(cx, cy); if (a === null) return; vinylGrab = { a, t: performance.now(), w: 0 }; if (vin) vin.rel = null; };
@@ -29512,7 +29513,7 @@ function snapshotDisplay() {
     ['#leftReelWrap', 'LEFT TAPE SPOOL', 'Hold it like a vinyl record — releasing restarts from the 1. You can also drag onto it from a held SWEEP. Once the right spool has a sample, a TAP here plays it in reverse.'],
     ['#rightReelWrap', 'RIGHT TAPE SPOOL', 'HOLD to sample what the tonal tracks are playing — no basses, no percussion, not the DRUMS pattern (up to 5 seconds, trimmed to whole beats). TAP to play it, straight away (the LEFT spool plays it backwards). Double-tap to reset the drums if they\'ve been offset in the DRUMS menu.'],
     ['#tapeWindow', 'TAPE WINDOW · TAPE DRAWER', 'Tap for SETTINGS. Drag DOWN for the TAPE DRAWER — every pattern is kept there automatically (12 max, the oldest drops off). Tap a tape to loop it (tap again to stop), or PLAY ALL — a rewind plays between tapes with different tempos.'],
-    ['#modifyVinyl', 'VINYL', 'Tap to press a record of what\'s playing, modulation and all — from the next downbeat, for one ORBIT lap, four JUMPs, or 4 bars (1 to 16). Then the graph is the record and the cursor its needle: spin it forwards or backwards, hold it to stop it, let go and it\'s back up to speed within a quarter note. Everything else waits while it\'s on. Tap outside the graph to leave.'],
+    ['#modifyVinyl', 'VINYL', 'Tap to press a record of what\'s playing, modulation and all — from the next downbeat, for one ORBIT lap, four JUMPs, one bar in HOLD, or 4 bars in SPRING. Then the graph is the record and the cursor its needle: spin it forwards or backwards, hold it to stop it, let go and it\'s back up to speed within a quarter note. Everything else waits while it\'s on. Tap outside the graph to leave.'],
     ['#modifyAuto', 'GRAPH MODE', 'Tap to step through: SPRING (the circle — springs back to the centre when you let go), HOLD (the anchor — stays where you leave it; the default), ORBIT (circles by itself — tap or drag the graph to size it and place the cursor, pinch with two fingers for an oval; HOLD this button for the lap length, 4 bars by default) and JUMP (teleports to a new spot on the beat — pinch with two fingers to draw the box it stays inside; HOLD this button for how often, 1 bar by default). In JUMP the settings switch on the beat with a tiny fade.'],
     ['#modifyGear', 'GRAPH AXES', 'Opens the GRAPH AXES menu: tick what the X-AXIS (left / right) and Y-AXIS (down / up) control — NOTES, EFFECTS, INSTRUMENTS, REVERB SIZE, DELAY TIME, FILTER, BITCRUSH, DRUM PATTERN, KEY and SCALE. Each one can be on one axis at a time. ✕ closes it.'],
     ['#nameBar', 'SONG NAME', (x, y) => {
