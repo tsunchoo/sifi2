@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 03:23:28 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 03:46:13 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3186,7 +3186,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 03:23:28 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 03:46:13 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -8965,7 +8965,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     const sum = ctx.createGain(); let src = [];
     try { if (window._eightBitDryGain && window._eightBitDryGain.context === ctx) { src.push(window._eightBitDryGain); if (window._eightBitWetGain) src.push(window._eightBitWetGain); } else if (window._postLimiterGain) src.push(window._postLimiterGain); } catch (e) {}
     src.forEach(n => { try { n.connect(sum); } catch (e) {} });
-    const sp = ctx.createScriptProcessor(4096, 2, 2), sink = ctx.createGain(); sink.gain.value = 0;
+    const sp = ctx.createScriptProcessor(16384, 2, 2), sink = ctx.createGain(); sink.gain.value = 0; // (PRESSING in big 16384-sample blocks — far fewer chances for a busy phone to drop one, which baked a glitch into the record)
     const P = { bars, Lsec, sd, t0, T0: null, chunks: [], sum, sp, sink, src, tok: ++vinTok, done: false };
     sp.onaudioprocess = ev => { if (P.done) return; const ts = ev.playbackTime, ib = ev.inputBuffer;
       P.chunks.push({ ts, L: ib.getChannelData(0).slice(), R: (ib.numberOfChannels > 1 ? ib.getChannelData(1) : ib.getChannelData(0)).slice() });
@@ -8984,10 +8984,11 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     // CRACKLE FIX: the blocks are laid end to end (each block's own timestamp only used to catch a REAL gap) — placing every block by
     // its rounded timestamp could leave a 1-sample hole or overlap between blocks, a click every ~85ms
     const F = Math.min(256, len >> 3), preL = new Float32Array(F), preR = new Float32Array(F); // + the F samples just BEFORE the 1 (for the loop seam)
-    { let pos = null; P.chunks.sort((a, b) => a.ts - b.ts).forEach(c => { const exp = Math.round((c.ts - P.T0) * sr); if (pos === null || Math.abs(exp - pos) > 64) pos = exp;
+    { let pos = null; P.chunks.sort((a, b) => a.ts - b.ts).forEach(c => { const exp = Math.round((c.ts - P.T0) * sr); if (pos === null || Math.abs(exp - pos) > 64) { if (pos !== null) P.gaps = (P.gaps || 0) + 1; pos = exp; }
         for (let i = 0; i < c.L.length; i++) { const j = pos + i; if (j >= 0 && j < len) { L[j] = c.L[i]; R[j] = c.R[i]; } else if (j < 0 && j >= -F) { preL[F + j] = c.L[i]; preR[F + j] = c.R[i]; } } pos += c.L.length; }); }
     // LOOP SEAM: the record's last few ms crossfade into what was playing just before its 1, so going round again is seamless (no click)
     for (let i = 0; i < F; i++) { const g = (i + 1) / F, k = len - F + i; L[k] = L[k] * (1 - g) + preL[i] * g; R[k] = R[k] * (1 - g) + preR[i] * g; }
+    if (P.gaps) { try { _showNotice('VINYL — SOME AUDIO WAS DROPPED · LEAVE AND PRESS AGAIN'); } catch (e) {} }
     window._vinylPressed = { L, R, len, sr, bar: Math.max(1, Math.round(16 * P.sd * sr)), T0: P.T0, Lsec: P.Lsec };
     try { setPadMode('vinyl'); } catch (e) {}
   }
