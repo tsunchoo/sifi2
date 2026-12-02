@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 22:09:11 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 22:21:10 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3194,7 +3194,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 22:09:11 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 22:21:10 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -23571,7 +23571,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
   try { window._audioSessionPlayback(); } catch (e) {}
   window._splashMicAsk = () => { return; /* (switched off — see above) */ if (!window._sampMic || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(st => { st.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); }).catch(() => {}); };
-  function _sampResume(r) { if (r && r.wasPlaying && typeof playing !== 'undefined' && !playing) { setTimeout(() => { /* (after a MIC take: a moment's pause first, so Bluetooth is back in full quality before the music comes back in) */ try { if (!playing) { window._silentPlayToggle = true; togglePlay(); window._silentPlayToggle = false; } } catch (e) { window._silentPlayToggle = false; } }, (r && r.tracks) ? 30 : 900); } }
+  function _sampResume(r) { clearTimeout(window._micBusyT); window._micBusyT = setTimeout(() => { window._micBusy = false; }, 3500); /* (the OVERLOAD guard back on once things have settled) */ if (r && r.wasPlaying && typeof playing !== 'undefined' && !playing) { setTimeout(() => { /* (after a MIC take: a moment's pause first, so Bluetooth is back in full quality before the music comes back in) */ try { if (!playing) { window._silentPlayToggle = true; togglePlay(); window._silentPlayToggle = false; } } catch (e) { window._silentPlayToggle = false; } }, (r && r.tracks) ? 30 : 900); } }
   // the TRACKS way (the original): taps the tonal, non-bass tracks — used when the splash page's SPOOL SAMPLER is set to TRACKS
   function _sampStartTracks() {
     // the LEFT SPOOL now, per direct request: ALL the tracks that are sounding (not muted) — the drum pattern isn't a track, so it's not in it
@@ -23602,10 +23602,17 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     for (let i = 0; i < 4; i++) { try { const t = tB + i * q, last = i === 3, o = ctx.createOscillator(), g = ctx.createGain(), pk = last ? 0.22 : 0.16; o.type = 'sine'; o.frequency.value = last ? 1320 : 880;
       g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(pk, t + 0.005); g.gain.setValueAtTime(pk, t + (last ? 0.06 : 0.04)); g.gain.linearRampToValueAtTime(0, t + (last ? 0.075 : 0.055));
       o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + (last ? 0.09 : 0.07)); o.onended = () => { try { g.disconnect(); } catch (e) {} }; R0.oscs.push(o); } catch (e) {}
-      const lab = ['3', '2', '1', 'GO'][i]; R0.timers.push(setTimeout(() => { if (_sampRec === R0 && R0.pending) try { _showNotice(i < 3 ? `MIC IN ${lab}…` : 'GO'); } catch (e) {} }, Math.max(0, (tB + i * q - ctx.currentTime) * 1000))); }
+      const lab = ['3', '2', '1', 'GO'][i]; R0.timers.push(setTimeout(() => { if (_sampRec === R0 && R0.pending) try { _showNotice(i < 3 ? `MIC IN ${lab}…` : 'GET READY…'); } catch (e) {} }, Math.max(0, (tB + i * q - ctx.currentTime) * 1000))); }
     if (R0.wasPlaying && masterGain) { try { const g = masterGain.gain, f0 = R0.goAt - Math.min(0.3, q * 0.6), f1 = R0.goAt - 0.03; g.cancelScheduledValues(ctx.currentTime); g.setValueAtTime(g.value, Math.max(ctx.currentTime, f0)); g.linearRampToValueAtTime(0, f1); R0.faded = true; } catch (e) {}
       R0.timers.push(setTimeout(() => { if (_sampRec !== R0) return; R0.paused = true; window._silentPlayToggle = true; try { togglePlay(); } catch (e) {} window._silentPlayToggle = false; try { _stopSilenceAll(); } catch (e) {} // (playback paused while it listens)
         setTimeout(() => { try { masterGain.gain.cancelScheduledValues(ctx.currentTime); masterGain.gain.setValueAtTime(_masterOut(), ctx.currentTime); } catch (e) {} R0.faded = false; }, 60); }, Math.max(0, (R0.goAt - 0.02 - ctx.currentTime) * 1000))); }
+    // THE MIC OPENS ONLY AFTER THE 4TH BEEP has left the speaker, per direct report: opening it at the start of the countdown flipped the phone
+    // into headset-call mode mid-countdown, so the beeps came out of the PHONE instead of the Bluetooth, and the audio stalling under the
+    // still-playing music set off the OVERLOAD guard (and crashes). Now all 4 beeps go wherever the music goes, the music is already paused,
+    // and THEN the mic opens; recording starts the moment it's ready.
+    window._micBusy = true; // (the OVERLOAD guard sits out the mic's route change)
+    let _latO = 0.1; try { _latO = Math.max(0.03, (ctx.outputLatency || 0) + (ctx.baseLatency || 0)) || 0.1; if (!ctx.outputLatency) _latO = Math.max(_latO, 0.12); } catch (e) {}
+    const _openMic = () => { if (R0.cancelled || _sampRec !== R0) return; try { _showNotice('OPENING THE MIC…'); } catch (e) {}
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(stream => { try { window._micStreams.add(stream); } catch (e) {}
       if (R0.cancelled || _sampRec !== R0) { try { window._micRelease(); } catch (e) {} return; }
@@ -23624,18 +23631,20 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
           // NEVER THE BEEP IN THE TAKE, per direct report: the recording waits for the beep to have actually LEFT the speaker — its 90ms plus the
           // phone's output delay (much longer on Bluetooth) plus a margin — instead of a fixed 160ms. (And _sampFinish cuts out any beep left anyway.)
           let _lat = 0.1; try { _lat = Math.max(0.03, (ctx.outputLatency || 0) + (ctx.baseLatency || 0)) || 0.1; if (!ctx.outputLatency) _lat = Math.max(_lat, 0.12); } catch (e) {}
-          const _beepWait = Math.round(Math.max(0, (R0.goAt - ctx.currentTime) * 1000) + Math.min(650, 100 + _lat * 1000 + 80)); // (from the 4th beep — however long the mic took to open)
+          const _beepWait = Math.round(Math.max(30, (R0.goAt + 0.09 + _lat + 0.05 - ctx.currentTime) * 1000)); // (the 4th beep's long gone by now — the mic only opened after it)
           setTimeout(() => { if (R0.cancelled || _sampRec !== R0) { try { window._micRelease(); } catch (e) {} return; }
             try { rec.start(); } catch (e) {} R0.pending = false; R0.t0 = performance.now(); try { _showNotice('RECORDING — MAKE YOUR SOUND'); } catch (e) {}
             R0.maxT = setTimeout(() => { if (_sampRec === R0) { R0.maxed = true; _sampStop(); } }, _sampMaxNow() * 1000); }, _beepWait);
           return; } }
       const src = ctx.createMediaStreamSource(stream), sp = ctx.createScriptProcessor(4096, 2, 2), sink = ctx.createGain(); sink.gain.value = 0;
       const max = Math.round(_sampMaxNow() * ctx.sampleRate);
-      const armAt = R0.goAt + 0.25; sp.onaudioprocess = ev => { if (R0.n >= max || R0.cancelled || ctx.currentTime < armAt) return; const a = ev.inputBuffer.getChannelData(0), b = ev.inputBuffer.numberOfChannels > 1 ? ev.inputBuffer.getChannelData(1) : a;
+      const armAt = 0; sp.onaudioprocess = ev => { if (R0.n >= max || R0.cancelled || ctx.currentTime < armAt) return; const a = ev.inputBuffer.getChannelData(0), b = ev.inputBuffer.numberOfChannels > 1 ? ev.inputBuffer.getChannelData(1) : a;
         const k = Math.min(a.length, max - R0.n); R0.L.push(a.slice(0, k)); R0.R.push(b.slice(0, k)); R0.n += k; if (R0.n >= max) { R0.maxed = true; setTimeout(_sampStop, 0); } };
       src.connect(sp); sp.connect(sink); sink.connect(ctx.destination);
       Object.assign(R0, { pending: false, stream, src, sp, sink }); try { _showNotice('RECORDING FROM THE MIC…'); } catch (e) {}
     }).catch(e => { console.warn('mic', e); try { (R0.timers || []).forEach(t => clearTimeout(t)); (R0.oscs || []).forEach(o => { try { o.stop(); } catch (er) {} }); if (R0.faded && !R0.paused) { masterGain.gain.cancelScheduledValues(ctx.currentTime); masterGain.gain.setTargetAtTime(_masterOut(), ctx.currentTime, 0.03); } } catch (er) {} try { window._micRelease(); } catch (er) {} if (_sampRec === R0) { _sampRec = null; wrap.classList.remove('sampling'); } try { _showNotice('MIC NOT ALLOWED — CHECK SETTINGS > SAFARI > MICROPHONE'); } catch (er) {} _sampResume(R0); });
+    };
+    R0.timers.push(setTimeout(_openMic, Math.max(0, (R0.goAt + 0.09 + Math.min(0.5, _latO) + 0.05 - ctx.currentTime) * 1000)));
   }
   function _sampStop() {
     const r = _sampRec; if (!r) return; _sampRec = null; wrap.classList.remove('sampling'); try { if (r.wrapEl) r.wrapEl.classList.remove('sampling'); } catch (e) {}
@@ -29371,7 +29380,10 @@ function _fourTrackLayout() {
     else { b.style.removeProperty('--sk-extra'); b.style.removeProperty('--sk-cell-h'); b.style.removeProperty('--sk-sy'); } }
   // STRETCH MODE: the LEGATO bars' rounded ends use the SAME corner radius as a single note's (half its width), per direct request — they were
   // rounding to half the BAR's height, so a fat bar (a bass) got big D-shaped ends unlike the notes above. Measured off a real marker.
-  if (stretch) { try { const c = t0.querySelector('.step-cell:not(.legato-start):not(.legato-tail):not(.split32)') || t0.querySelector('.step-cell'); const w = c ? parseFloat(getComputedStyle(c, '::after').width) : 0;
+  // (measured off a real NOTE — not an empty step, which with the TIME RULER on is just a thin tick and gave a ~1px corner, per direct report;
+  // no single note showing → the round marker's size worked out from the cell)
+  if (stretch) { try { const sel = k => document.querySelector(`#seqWrap .track-wrap:not(.ft-hidden) .step-cell.${k}:not(.legato-start):not(.legato-tail):not(.split32):not(.playing):not(.popping)`), c = sel('on') || sel('soft') || document.querySelector('#seqWrap .step-cell:is(.on, .soft):not(.legato-start):not(.legato-tail):not(.split32):not(.playing):not(.popping)');
+    let w = c ? parseFloat(getComputedStyle(c, '::after').width) : 0; if (!(w > 4)) { const cc = t0.querySelector('.step-cell'); const cw0 = cc ? cc.getBoundingClientRect().width : 0; w = cw0 * 0.62; }
     if (w > 0 && Math.abs((parseFloat(b.style.getPropertyValue('--sk-note-r')) || 0) - w / 2) > 0.3) b.style.setProperty('--sk-note-r', (w / 2).toFixed(1) + 'px'); } catch (e) {} }
 }
 setInterval(() => { try { _fourTrackLayout(); } catch (e) {} }, 700); window.addEventListener('resize', () => { try { _fourTrackLayout(); } catch (e) {} });
@@ -29617,6 +29629,7 @@ let _reelHoldTimer = null;
     const now = performance.now(), gap = now - lastTick; lastTick = now;
     if (open || now < coolUntil || document.visibilityState !== 'visible' || typeof playing === 'undefined' || !playing || !ok() || ctx.state !== 'running') { samples = []; bsHist = []; return; }
     if (window._audioRefreshing) { samples = []; return; } // an engine swap in progress isn't an overload
+    if (window._micBusy) { samples = []; bsHist = []; lastTick = now; return; } // nor is the MIC opening / closing (the phone stalls the audio while it switches over)
     const st = window._crashStats || {};
     let why = null;
     if (gap > LIM.freezeMs) why = 'the page froze for ' + Math.round(gap) + 'ms';
