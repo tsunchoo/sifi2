@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 02:50:38 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 02:52:56 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3185,7 +3185,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 02:50:38 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 02:52:56 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -8946,7 +8946,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
         const tgt = Math.max(-VINYL_MAX, Math.min(VINYL_MAX, vinylGrab.w / w0)); vin.rt += (tgt - vin.rt) * (1 - Math.exp(-dt / 0.03)); }
       else if (vin.rel) { const k = Math.min(1, (now - vin.rel.t0) / vin.rel.ms), e = 1 - Math.pow(1 - k, 2); vin.rt = vin.rel.r0 + (1 - vin.rel.r0) * e; if (k >= 1) { vin.rt = 1; vin.rel = null; } } // let go: back at FULL SPEED within one QUARTER NOTE
       else vin.rt += (1 - vin.rt) * (1 - Math.exp(-dt / 0.08));
-      vinylA = Math.PI + 2 * Math.PI * (vin.p / vin.len); // the needle IS the playhead — one revolution = the whole pressing, its start at 9 O'CLOCK
+      vinylA = Math.PI + 2 * Math.PI * ((vin.vis ? vin.vis() : vin.p) / vin.len); // the needle IS the playhead — one revolution = the whole pressing, its start at 9 O'CLOCK
     }
     const r = vinylR(); try { if (document.body.classList.contains('modify')) showDot([0.5 + r * Math.cos(vinylA), 0.5 + r * Math.sin(vinylA)]); } catch (e) {}
     try { const sv = vinylSpinEl || (vinylSpinEl = document.querySelector('#vinylDisc .vd-spin')); if (sv && sv.isConnected) sv.style.transform = `rotate(${((vinylA - Math.PI) * 180 / Math.PI).toFixed(2)}deg)`; else vinylSpinEl = null; } catch (e) {} // the RECORD turns with the needle
@@ -8991,15 +8991,23 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     try { setPadMode('vinyl'); } catch (e) {}
   }
   function vinylPlay(V) {
-    const sp = ctx.createScriptProcessor(2048, 1, 2), out = ctx.createGain(); out.gain.value = 1; // (2048, was 1024 — a 1024 block ran dry on the phone now and then: crackle)
-    const p0 = (((ctx.currentTime - V.T0) % V.Lsec) + V.Lsec) % V.Lsec * V.sr; // carrying straight on from where the music was
-    const v = { L: V.L, R: V.R, len: V.len, sr: V.sr, bar: V.bar, ratio: V.sr / ctx.sampleRate, p: p0, r: 1, rt: 1, sp, out };
+    const sp = ctx.createScriptProcessor(2048, 1, 2), out = ctx.createGain(); out.gain.value = 0; // (2048, was 1024 — a 1024 block ran dry on the phone now and then: crackle) (silent until its first block lands — see below)
+    const at = t => (((t - V.T0) % V.Lsec) + V.Lsec) % V.Lsec * V.sr; // where the music is at audio time t
+    const p0 = at(ctx.currentTime + 2048 / ctx.sampleRate); // (a best guess for the picture until the first block says exactly)
+    const v = { L: V.L, R: V.R, len: V.len, sr: V.sr, bar: V.bar, ratio: V.sr / ctx.sampleRate, p: p0, r: 1, rt: 1, sp, out, started: false };
     const k = 1 - Math.exp(-1 / (ctx.sampleRate * 0.012));
-    sp.onaudioprocess = ev => { const oL = ev.outputBuffer.getChannelData(0), oR = ev.outputBuffer.getChannelData(1), n = oL.length, N = v.len; let p = v.p, r = v.r; const rt = v.rt;
+    sp.onaudioprocess = ev => {
+      if (!v.started) { v.started = true; const ts = ev.playbackTime; v.p = at(ts); // the FIRST block: start exactly where the live music is at the moment it plays…
+        try { const g = window._stopGate; if (g && g.context === ctx) { g.gain.cancelScheduledValues(ts); g.gain.setValueAtTime(1, ts); g.gain.linearRampToValueAtTime(0, ts + 0.006); window._stopGateClosed = true; } } catch (e) {} // …the live music out…
+        try { out.gain.cancelScheduledValues(ts); out.gain.setValueAtTime(0, ts); out.gain.linearRampToValueAtTime(1, ts + 0.006); } catch (e) {} } // …and the record in, together
+      const oL = ev.outputBuffer.getChannelData(0), oR = ev.outputBuffer.getChannelData(1), n = oL.length, N = v.len; let p = v.p, r = v.r; const rt = v.rt;
+      v.bT = ev.playbackTime; v.bP = p; v.bR = r; // (for the picture: where this block starts, when, and how fast)
       for (let i = 0; i < n; i++) { r += (rt - r) * k; p += r * v.ratio; if (p >= N) p -= N; else if (p < 0) p += N;
         const i0 = p | 0, f = p - i0, i1 = i0 + 1 < N ? i0 + 1 : 0, a = Math.min(1, Math.abs(r) / 0.08); // (silent when held still — no DC hum)
         oL[i] = (v.L[i0] + (v.L[i1] - v.L[i0]) * f) * a; oR[i] = (v.R[i0] + (v.R[i1] - v.R[i0]) * f) * a; }
       v.p = p; v.r = r; };
+    // the PICTURE follows the audio clock smoothly (not in block-sized steps): where the record is at this very moment
+    v.vis = () => { try { const N = v.len; if (v.bT === undefined) return at(ctx.currentTime); let q = v.bP + (ctx.currentTime - v.bT) * v.bR * v.ratio * ctx.sampleRate; q %= N; if (q < 0) q += N; return q; } catch (e) { return v.p; } };
     sp.connect(out); out.connect(ctx.destination); vin = v;
   }
   // THE RECORD, per direct request: a black disc with grooves, its LABEL in the song name bar's colour with the song's initials as a
@@ -9069,10 +9077,12 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   function vinylStart() {
     if (vinylOn) return; const V = window._vinylPressed; if (!V || !ctx) { vinylPress(); return; } // (no record yet: make one first — VINYL comes on when it's ready)
     vinylOn = true; vinTok++; vinylSpinEl = null; vinylGrab = null; vinylLast = 0; try { vinylDisc(true); } catch (e) {}
-    try { _cancelFutureStarts(); } catch (e) {} try { _stopSilenceAll(); } catch (e) {} // the live music cut, straight into the record
+    // NO SKIP, per direct request: the live music isn't cut here any more — it's cut on the audio clock at the EXACT moment the record's
+    // first sample plays (see vinylPlay), with a 6ms crossfade, so the record takes over without a gap or a jump
     if (typeof playing !== 'undefined' && playing) { window._silentPlayToggle = true; try { togglePlay(); } catch (e) {} window._silentPlayToggle = false; }
     try { if (ctx.state !== 'running') ctx.resume(); } catch (e) {}
-    vinylPlay(V); document.body.classList.add('vinyl-on'); try { _showNotice('VINYL — TAP OUTSIDE TO LEAVE'); } catch (e) {}
+    vinylPlay(V); document.body.classList.add('vinyl-on');
+    try { vinylA = Math.PI + 2 * Math.PI * (vin.vis() / vin.len); const r0 = vinylR(); showDot([0.5 + r0 * Math.cos(vinylA), 0.5 + r0 * Math.sin(vinylA)]); const sv = document.querySelector('#vinylDisc .vd-spin'); if (sv) { vinylSpinEl = sv; sv.style.transform = `rotate(${((vinylA - Math.PI) * 180 / Math.PI).toFixed(2)}deg)`; } } catch (e) {} // the record and needle are drawn in the RIGHT place from the very first frame (no jump) try { _showNotice('VINYL — TAP OUTSIDE TO LEAVE'); } catch (e) {}
     if (!vinylRaf) vinylRaf = requestAnimationFrame(vinylTick);
   }
   function vinylStop() { if (vinPress) vinylPressCancel(); if (!vinylOn && !vin) return; vinylOn = false; vinTok++; vinylGrab = null; if (vinylRaf) { cancelAnimationFrame(vinylRaf); vinylRaf = 0; }
