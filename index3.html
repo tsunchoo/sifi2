@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 03:13:33 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 03:17:22 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -160,7 +160,7 @@ header h1 { font-family: 'DM Sans', sans-serif; font-size: 2.0671rem; line-heigh
    state color cycle (CSS animation) and note-jump mode (inline JS color)
    both still correctly take over once playing starts, regardless of this. */
 #siFiTitle { color: #000; }
-#trackCountBadge { display: inline-block; margin-left: 0.24em; font-size: 0.62em; font-weight: inherit; letter-spacing: 0; vertical-align: 0.06em; cursor: pointer; padding: 0 0.12em; -webkit-tap-highlight-color: transparent; } /* 4 / 6 TRACKS toggle, part of the logo, per direct request */
+#trackCountBadge { display: inline-block; margin-left: 0.24em; font-size: 0.62em; font-weight: inherit; -webkit-text-stroke: 0.05em currentColor; /* the SAME stroke weight as the logo's S, per direct request — at 62% size a plain bold reads thinner, so the stroke makes up the difference */ letter-spacing: 0; vertical-align: 0.06em; cursor: pointer; padding: 0 0.12em; -webkit-tap-highlight-color: transparent; } /* 4 / 6 TRACKS toggle, part of the logo, per direct request */
 /* LOAD meter — LCD-style segmented bargraph under the logo, per direct
    request ("doesn't have to be super accurate or fast"). 5 segments:
    2 green (low), 1 yellow (mid), 2 red (high) — same 3-zone idiom as a
@@ -3186,7 +3186,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 03:13:33 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 03:17:22 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
