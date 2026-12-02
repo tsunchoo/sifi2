@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 02:37:53 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-02 02:43:27 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3185,7 +3185,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 02:37:53 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 02:43:27 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -8940,13 +8940,13 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   function vinylTick(now) {
     vinylRaf = 0; if (!vinylOn) return;
     const dt = Math.min(0.1, Math.max(0, (now - (vinylLast || now)) / 1000)); vinylLast = now;
-    let lap = 2; try { lap = vin ? vin.bar / vin.sr : stepDuration() * 16; } catch (e) {} const w0 = 2 * Math.PI / lap; // one turn = one BAR
+    let lap = 2; try { lap = vin ? vin.len / vin.sr : stepDuration() * 16; } catch (e) {} const w0 = 2 * Math.PI / lap; // one turn = the WHOLE record (everything that was pressed), per direct request
     if (vin) {
       if (vinylGrab) { if (now - vinylGrab.t > 45) vinylGrab.w *= Math.exp(-dt / 0.05); // finger still = the record held still
         const tgt = Math.max(-VINYL_MAX, Math.min(VINYL_MAX, vinylGrab.w / w0)); vin.rt += (tgt - vin.rt) * (1 - Math.exp(-dt / 0.03)); }
       else if (vin.rel) { const k = Math.min(1, (now - vin.rel.t0) / vin.rel.ms), e = 1 - Math.pow(1 - k, 2); vin.rt = vin.rel.r0 + (1 - vin.rel.r0) * e; if (k >= 1) { vin.rt = 1; vin.rel = null; } } // let go: back at FULL SPEED within one QUARTER NOTE
       else vin.rt += (1 - vin.rt) * (1 - Math.exp(-dt / 0.08));
-      vinylA = Math.PI + 2 * Math.PI * ((vin.p % vin.bar) / vin.bar); // the needle IS the playhead — every bar's 1 at 9 O'CLOCK
+      vinylA = Math.PI + 2 * Math.PI * (vin.p / vin.len); // the needle IS the playhead — one revolution = the whole pressing, its start at 9 O'CLOCK
     }
     const r = vinylR(); try { if (document.body.classList.contains('modify')) showDot([0.5 + r * Math.cos(vinylA), 0.5 + r * Math.sin(vinylA)]); } catch (e) {}
     try { const sv = vinylSpinEl || (vinylSpinEl = document.querySelector('#vinylDisc .vd-spin')); if (sv && sv.isConnected) sv.style.transform = `rotate(${((vinylA - Math.PI) * 180 / Math.PI).toFixed(2)}deg)`; else vinylSpinEl = null; } catch (e) {} // the RECORD turns with the needle
@@ -9026,14 +9026,39 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
       let c = tv ? _anyRgba(tv) : null; if (!c) { const rb = document.getElementById('randBtn'); if (rb) c = _anyRgba(getComputedStyle(rb).backgroundColor); }
       if (!c || (c[3] !== undefined && c[3] < 0.5)) c = _anyRgba(_currentBarColor);
       if (c) { let sat = 1; try { sat = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top-row-saturation')) || 1; } catch (e) {}
-        const [h, s0, l] = _rgbHsl(c.slice(0, 3)); bc = _hslRgb(h, Math.min(1, s0 * sat * 1.15), l); } } catch (e) {}
+        const [h, s0, l] = _rgbHsl(c.slice(0, 3)); bc = _hslRgb(h, Math.min(1, s0 * sat * 1.15 * 1.2), l); } } catch (e) {} // (+ another 20%, per direct request)
     const lum = c => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; let ic = bc.map(v => 255 - v); if (Math.abs(lum(bc) - lum(ic)) < 0.35) ic = lum(bc) > 0.5 ? [17, 17, 17] : [245, 245, 245]; // (the INVERSE colour — or black / white when the inverse is too close to read, e.g. a mid grey)
     const lab = `rgb(${bc.join(',')})`, inv = `rgb(${ic.join(',')})`;
     const nm = String(window._currentSpecies || (typeof _currentSpecies !== 'undefined' ? _currentSpecies : '') || 'SI FI').trim();
     const ab = (nm.split(/\s+/).filter(w => w && !/^[IVXLC]+$/.test(w)).map(w => w[0]).join('').slice(0, 3) || 'SF').toUpperCase();
     let g = ''; for (let r = 21; r <= 46.5; r += 1.35) g += `<circle cx="50" cy="50" r="${r.toFixed(2)}" fill="none" stroke="#262626" stroke-width="${(r % 4.05 < 1.35 ? 0.55 : 0.3).toFixed(2)}"/>`;
     if (!d) { d = document.createElement('div'); d.id = 'vinylDisc'; d.setAttribute('aria-hidden', 'true'); m.insertBefore(d, m.firstChild); }
-    d.innerHTML = `<svg class="vd-spin" viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="48.5" fill="#0d0d0d"/>${g}<circle cx="50" cy="50" r="17.5" fill="${lab}"/><circle cx="50" cy="50" r="16.2" fill="none" stroke="${inv}" stroke-width="0.35" opacity="0.5"/><text x="50" y="47.2" text-anchor="middle" font-family="DM Sans, sans-serif" font-weight="800" font-size="${ab.length > 2 ? 7.2 : 9}" letter-spacing="0.4" fill="${inv}">${ab}</text><rect x="43" y="51.4" width="14" height="1.3" rx="0.4" fill="${inv}" opacity="0.75"/><rect x="45" y="54" width="10" height="1.1" rx="0.4" fill="${inv}" opacity="0.6"/><rect x="41.5" y="56.4" width="7" height="1.1" rx="0.4" fill="${inv}" opacity="0.6"/><rect x="50.5" y="56.4" width="8" height="1.1" rx="0.4" fill="${inv}" opacity="0.6"/><rect x="46" y="58.8" width="8" height="1" rx="0.4" fill="${inv}" opacity="0.45"/><circle cx="50" cy="50" r="1.3" fill="#0d0d0d"/></svg><div class="vd-sheen"></div>`;
+    // JAZZED UP, per direct request: every record's label is rolled fresh — a palette from the seed colour (its complement, neighbours,
+    // a dark and a light), one of several label designs, one of several fonts, the logo sometimes BIGGER than the label (spilling
+    // onto the grooves), and the dummy text laid out differently each time
+    const R = a => a[Math.floor(Math.random() * a.length)], rnd = (a, b) => a + Math.random() * (b - a);
+    const [sh, ss, sl] = _rgbHsl(bc), hue = d0 => (((sh * 360 + d0) % 360) + 360) % 360 / 360;
+    const pal = [bc, _hslRgb(hue(180), Math.min(1, ss + 0.15), Math.max(0.3, Math.min(0.65, sl))), _hslRgb(hue(R([30, -30, 45, -45])), Math.min(1, ss + 0.1), Math.max(0.35, Math.min(0.7, sl + rnd(-0.1, 0.1)))), _hslRgb(hue(R([150, 210, 120])), Math.min(1, ss * 0.9 + 0.1), rnd(0.45, 0.62)), _hslRgb(sh, Math.min(1, ss), 0.14), _hslRgb(sh, Math.min(1, ss * 0.5), 0.92)];
+    const rgb = c => `rgb(${c.join(',')})`, contrast = (c, opts) => opts.slice().sort((x, y) => Math.abs(lum(y) - lum(c)) - Math.abs(lum(x) - lum(c)))[0];
+    const base = bc, alt = R([pal[1], pal[2], pal[3]]), ink = contrast(base, [ic, pal[4], pal[5], pal[1], alt]);
+    const style = R(['solid', 'split', 'ring', 'stripes', 'rays', 'dot', 'solid']);
+    let labelSvg = `<circle cx="50" cy="50" r="17.5" fill="${rgb(base)}"/>`;
+    if (style === 'split') labelSvg += `<path d="M 32.5 50 A 17.5 17.5 0 0 0 67.5 50 Z" fill="${rgb(alt)}" transform="rotate(${Math.round(rnd(-40, 40))} 50 50)"/>`;
+    else if (style === 'ring') labelSvg += `<circle cx="50" cy="50" r="${rnd(12.5, 15).toFixed(1)}" fill="none" stroke="${rgb(alt)}" stroke-width="${rnd(1.2, 3).toFixed(1)}"/>`;
+    else if (style === 'stripes') { const n = R([2, 3, 4]); for (let k = 0; k < n; k++) labelSvg += `<rect x="30" y="${(61.5 - k * 3.4).toFixed(1)}" width="40" height="1.7" fill="${rgb(alt)}" clip-path="url(#vdLab)"/>`; }
+    else if (style === 'rays') { const n = R([8, 12, 16]); for (let k = 0; k < n; k += 2) { const a0 = k / n * 2 * Math.PI, a1 = (k + 1) / n * 2 * Math.PI; labelSvg += `<path d="M50 50 L ${(50 + 17.5 * Math.cos(a0)).toFixed(2)} ${(50 + 17.5 * Math.sin(a0)).toFixed(2)} A 17.5 17.5 0 0 1 ${(50 + 17.5 * Math.cos(a1)).toFixed(2)} ${(50 + 17.5 * Math.sin(a1)).toFixed(2)} Z" fill="${rgb(alt)}" opacity="0.55"/>`; } }
+    else if (style === 'dot') labelSvg += `<circle cx="${rnd(42, 58).toFixed(1)}" cy="${rnd(42, 58).toFixed(1)}" r="${rnd(6, 10).toFixed(1)}" fill="${rgb(alt)}"/>`;
+    if (Math.random() < 0.6) labelSvg += `<circle cx="50" cy="50" r="16.2" fill="none" stroke="${rgb(ink)}" stroke-width="0.35" opacity="0.5"/>`;
+    const font = R([['DM Sans, sans-serif', 800, 'normal'], ['Georgia, serif', 700, 'italic'], ['"Courier New", monospace', 700, 'normal'], ['"Arial Black", "Helvetica Neue", sans-serif', 900, 'normal'], ['Impact, "Arial Narrow", sans-serif', 400, 'normal'], ['"Times New Roman", serif', 700, 'normal'], ['"Trebuchet MS", sans-serif', 700, 'italic'], ['"Brush Script MT", "Snell Roundhand", cursive', 400, 'italic'], ['"American Typewriter", "Courier New", serif', 700, 'normal'], ['Futura, "Avenir Next", sans-serif', 800, 'normal']]);
+    const big = Math.random() < 0.3, fs = big ? rnd(15, 24) : rnd(6.5, 10) * (ab.length > 2 ? 0.82 : 1); // sometimes BIGGER than the label
+    const lx = big ? 50 : rnd(48, 52), ly = big ? 50 + fs * 0.34 : rnd(44, 48.5), rot = Math.random() < 0.35 ? rnd(-14, 14) : 0;
+    const logoCol = big ? R([ink, pal[5], pal[1], alt]) : ink;
+    const logo = `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-family='${font[0]}' font-weight="${font[1]}" font-style="${font[2]}" font-size="${fs.toFixed(1)}" letter-spacing="${rnd(-0.3, 0.8).toFixed(2)}" fill="${rgb(logoCol)}"${big ? ` opacity="${rnd(0.85, 1).toFixed(2)}"` : ''} transform="rotate(${rot.toFixed(1)} 50 50)"${big && Math.random() < 0.5 ? ` stroke="${rgb(base)}" stroke-width="0.4"` : ''}>${ab}</text>`;
+    let blocks = ''; const rows = R([2, 3, 4, 5]), y0 = big ? R([39, 58]) : rnd(51, 53);
+    for (let k = 0; k < rows; k++) { const w = rnd(5, 15), y = y0 + k * rnd(2.1, 2.7); if (y > 63 || y < 36) continue; const split = Math.random() < 0.3; const op = rnd(0.45, 0.8).toFixed(2);
+      if (split) { const w1 = w * 0.45; blocks += `<rect x="${(50 - w / 2 - 0.6).toFixed(2)}" y="${y.toFixed(2)}" width="${w1.toFixed(2)}" height="1.1" rx="0.4" fill="${rgb(ink)}" opacity="${op}"/><rect x="${(50 - w / 2 + w1 + 0.6).toFixed(2)}" y="${y.toFixed(2)}" width="${(w - w1).toFixed(2)}" height="1.1" rx="0.4" fill="${rgb(ink)}" opacity="${op}"/>`; }
+      else blocks += `<rect x="${(50 - w / 2).toFixed(2)}" y="${y.toFixed(2)}" width="${w.toFixed(2)}" height="${R([1, 1.1, 1.3])}" rx="0.4" fill="${rgb(ink)}" opacity="${op}"/>`; }
+    d.innerHTML = `<svg class="vd-spin" viewBox="0 0 100 100" width="100%" height="100%"><defs><clipPath id="vdLab"><circle cx="50" cy="50" r="17.5"/></clipPath></defs><circle cx="50" cy="50" r="48.5" fill="#0d0d0d"/>${g}${labelSvg}${big ? blocks + logo : logo + blocks}<circle cx="50" cy="50" r="1.3" fill="#0d0d0d"/></svg><div class="vd-sheen"></div>`;
   }
   function vinylStart() {
     if (vinylOn) return; const V = window._vinylPressed; if (!V || !ctx) { vinylPress(); return; } // (no record yet: make one first — VINYL comes on when it's ready)
@@ -9060,7 +9085,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     let da = a - g.a; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
     const dts = Math.max(0.008, (now - g.t) / 1000); g.w = g.w * 0.4 + (da / dts) * 0.6; g.a = a; g.t = now; };
   const vinylUp = () => { vinylGrab = null; if (vin) { let q = 0.5; try { q = vin.len / vin.sr / 4; } catch (e) {} vin.rel = { r0: vin.rt, t0: performance.now(), ms: Math.max(30, q * 1000) }; } };
-  window._vinylStop = () => { try { vinylStop(); } catch (e) {} };
+  window._vinylStop = () => { try { vinylStop(); } catch (e) {} }; window._vinylDiscRoll = () => { try { vinylDisc(true); } catch (e) {} }; // (diagnostics: re-roll the label)
   function setJump(on) { if (on && vinylOn) vinylStop(); jumpOn = !!on; jumpBars = 0; if (jumpOn && !orbitOff) setOrbitAuto(false); syncAutoBtn(); } // (the orbit stops, the padlock goes on — the ring stays wherever it jumps to)
   function jumpTo(at) {
     if (!jumpOn || held || orbiting() || !document.body.classList.contains('modify')) return;
@@ -29513,7 +29538,7 @@ function snapshotDisplay() {
     ['#leftReelWrap', 'LEFT TAPE SPOOL', 'Hold it like a vinyl record — releasing restarts from the 1. You can also drag onto it from a held SWEEP. Once the right spool has a sample, a TAP here plays it in reverse.'],
     ['#rightReelWrap', 'RIGHT TAPE SPOOL', 'HOLD to sample what the tonal tracks are playing — no basses, no percussion, not the DRUMS pattern (up to 5 seconds, trimmed to whole beats). TAP to play it, straight away (the LEFT spool plays it backwards). Double-tap to reset the drums if they\'ve been offset in the DRUMS menu.'],
     ['#tapeWindow', 'TAPE WINDOW · TAPE DRAWER', 'Tap for SETTINGS. Drag DOWN for the TAPE DRAWER — every pattern is kept there automatically (12 max, the oldest drops off). Tap a tape to loop it (tap again to stop), or PLAY ALL — a rewind plays between tapes with different tempos.'],
-    ['#modifyVinyl', 'VINYL', 'Tap to press a record of what\'s playing, modulation and all — from the next downbeat, for one ORBIT lap, four JUMPs, one bar in HOLD, or 4 bars in SPRING. Then the graph is the record and the cursor its needle: spin it forwards or backwards, hold it to stop it, let go and it\'s back up to speed within a quarter note. Everything else waits while it\'s on. Tap outside the graph to leave.'],
+    ['#modifyVinyl', 'VINYL', 'Tap to press a record of what\'s playing, modulation and all — from the next downbeat, for one ORBIT lap, four JUMPs, one bar in HOLD, or 4 bars in SPRING. Then the graph is the record (one turn = the whole pressing) and the cursor its needle: spin it forwards or backwards, hold it to stop it, let go and it\'s back up to speed within a quarter note. Everything else waits while it\'s on. Tap outside the graph to leave.'],
     ['#modifyAuto', 'GRAPH MODE', 'Tap to step through: SPRING (the circle — springs back to the centre when you let go), HOLD (the anchor — stays where you leave it; the default), ORBIT (circles by itself — tap or drag the graph to size it and place the cursor, pinch with two fingers for an oval; HOLD this button for the lap length, 4 bars by default) and JUMP (teleports to a new spot on the beat — pinch with two fingers to draw the box it stays inside; HOLD this button for how often, 1 bar by default). In JUMP the settings switch on the beat with a tiny fade.'],
     ['#modifyGear', 'GRAPH AXES', 'Opens the GRAPH AXES menu: tick what the X-AXIS (left / right) and Y-AXIS (down / up) control — NOTES, EFFECTS, INSTRUMENTS, REVERB SIZE, DELAY TIME, FILTER, BITCRUSH, DRUM PATTERN, KEY and SCALE. Each one can be on one axis at a time. ✕ closes it.'],
     ['#nameBar', 'SONG NAME', (x, y) => {
