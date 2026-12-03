@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-03 00:22:16 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-03 00:42:38 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -2797,6 +2797,8 @@ html body.modify #modifyLock, html body.modify #modifyOrbit { display: none !imp
 /* GEAR (top-LEFT of the graph), per direct request: opens the AXIS MENU (what the graph's axes control) — that used to be a hold on A */
 #modifyGear { display: none; position: absolute; left: 6px; top: calc(var(--modify-strip-h, 56.08px) + 4px + 6px); z-index: 3; width: 34px; height: 34px; padding: 0; border: none; border-radius: 4px; background: rgba(0,0,0,0.12); color: inherit; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; opacity: 0.45; }
 html body.modify #modifyGear { display: flex; }
+#modifyKeyLbl { display: none; position: absolute; left: 46px; top: calc(var(--modify-strip-h, 56.08px) + 4px + 6px); z-index: 3; height: 34px; line-height: 34px; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 31px; letter-spacing: 0; color: #000; opacity: 1; /* BLACK, per direct request */ pointer-events: none; white-space: nowrap; } /* THE KEY, right of the gear — while KEY is on an axis, per direct request */
+html body.modify.key-axis #modifyKeyLbl { display: block; } #modifyKeyLbl .acc { font-size: 0.62em; vertical-align: 0.48em; margin-left: 1px; }
 html body.modify #modifyPadMarks .sp-ylab { top: 46px; } /* (the side label starts below the gear) */
 /* ORBIT button (a circle with a node on its path), per direct request: switches the orbit on / off — same footprint and colours as A, just to its left */
 #modifyOrbit { display: none; position: absolute; right: 86px; top: calc(var(--modify-strip-h, 56.08px) + 4px + 6px); z-index: 3; width: 34px; height: 34px; padding: 0; border: none; border-radius: 4px; background: rgba(0,0,0,0.12); color: inherit; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
@@ -3211,7 +3213,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-03 00:22:16 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-03 00:42:38 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -8741,7 +8743,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
       gr.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="display:block;pointer-events:none;"><circle cx="12" cy="12" r="6" stroke="currentColor" stroke-width="3"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="3" stroke-dasharray="3.3 3.77"/></svg>';
       gr.style.webkitTouchCallout = 'none'; gr.style.userSelect = 'none'; gr.addEventListener('contextmenu', e => e.preventDefault());
       gr.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); if (document.getElementById('axisMenu')) { closeAxisMenu(); window._axisMenuOpen = false; return; } openAxisMenu(); try { playUiSound('tinyclick'); } catch (er) {} });
-      b.appendChild(gr); syncAutoBtn(); try { axisLabels(); } catch (er) {}
+      b.appendChild(gr); { const kl = document.createElement('div'); kl.id = 'modifyKeyLbl'; kl.setAttribute('aria-hidden', 'true'); b.appendChild(kl); } syncAutoBtn(); try { axisLabels(); } catch (er) {}
       setTimeout(() => showDot(pad ? [pad.x, pad.y] : null), 0); // ring + colour showing from the start
     }
     return m;
@@ -9734,6 +9736,13 @@ function _setModify(on, quiet) {
   try { if (on) { if (window._eqOpBeforeModify === undefined) window._eqOpBeforeModify = window._nameEqOpacity; setNameEqOpacity(60); } else if (window._eqOpBeforeModify !== undefined) { const v = window._eqOpBeforeModify; window._eqOpBeforeModify = undefined; setNameEqOpacity(v); } } catch (e) {}
   b.classList.toggle('hide-tape', !on && b.classList.contains('live-layout')); // MODIFY keeps the TAPE graphic (LIVE hides it), per direct request
 }
+// THE KEY LETTER next to the gear, per direct request: shown while KEY is on one of the graph's axes (so you can see it changing) — the
+// root as a capital letter, with a sharp or flat (C C♯ D E♭ E F F♯ G A♭ A B♭ B).
+setInterval(() => { try { const b = document.body, am = window._axisMap || {}, on = b.classList.contains('modify') && [...(am.x || []), ...(am.y || [])].includes('key');
+  b.classList.toggle('key-axis', on); if (!on) return; const el = document.getElementById('modifyKeyLbl'); if (!el) return;
+  const f = (typeof globalScaleRoot === 'number' && globalScaleRoot > 0) ? globalScaleRoot : 110; const pc = ((Math.round(12 * Math.log2(f / 440)) % 12) + 12 + 9) % 12;
+  const N = [['C', ''], ['C', '♯'], ['D', ''], ['E', '♭'], ['E', ''], ['F', ''], ['F', '♯'], ['G', ''], ['A', '♭'], ['A', ''], ['B', '♭'], ['B', '']][pc];
+  const h = N[0] + (N[1] ? `<span class="acc">${N[1]}</span>` : ''); if (el._h !== h) { el._h = h; el.innerHTML = h; } } catch (e) {} }, 150);
 function setCaSymMix(v) { v = Math.max(0, Math.min(100, +v || 0)); window._caSymMix = v / 100; try { window._padDotRefresh && window._padDotRefresh(); } catch (e) {} const r = document.getElementById('caSymVal'); if (r) r.textContent = Math.round(v) + '%'; const sl = document.getElementById('caSymSlider'); if (sl && +sl.value !== v) sl.value = v; try { localStorage.setItem('sifiCaSym', String(v)); } catch (e) {} }
 window._caSymMix = 0.5; // ABERRATION COLOUR fixed at 50%, per direct request (the slider was removed)
 // MODIFY COUNT settings (SETTINGS), per direct request — remembered on this device
