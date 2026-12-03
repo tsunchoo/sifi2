@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-03 01:29:32 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-03 01:48:22 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3215,7 +3215,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-03 01:29:32 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-03 01:48:22 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -9151,7 +9151,14 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   //   ORBIT  — it circles on its own                      JUMP — a new place every N bars (HOLD the button for N)
   const MODES = ['spring', 'hold', 'orbit', 'jump']; // (VINYL has its own button now, per direct request)
   function padMode() { return vinylOn ? 'vinyl' : jumpOn ? 'jump' : !orbitOff ? 'orbit' : window._padLatch ? 'hold' : 'spring'; }
+  // LEAVING JUMP RIGHT AFTER A JUMP, per direct request: if it jumped within the last second (or the jump hasn't even landed yet), you were
+  // reacting to where it WAS — so it goes back to the previous position and stays there.
+  let lastJump = null;
+  function jumpRevert() { const J = lastJump; lastJump = null; if (!J || performance.now() - J.land > 1000) return false;
+    try { cancelAnimationFrame(jumpRaf); jumpRaf = 0; } catch (e) {} if (!pad) pad = capture(); pad.x = J.prev[0]; pad.y = J.prev[1];
+    try { padDeferAt = 0; apply(J.prev[0], J.prev[1]); } catch (e) {} try { if (document.body.classList.contains('modify')) showDot(J.prev); } catch (e) {} return true; }
   function setPadMode(m) {
+    window._jumpReverted = false; if (m !== 'jump' && jumpOn) window._jumpReverted = jumpRevert();
     if (m !== 'vinyl' && vinylOn) vinylStop();
     if (m === 'vinyl') { setLatch(true, true); if (jumpOn) { jumpOn = false; jumpBars = 0; } if (!orbitOff) setOrbitAuto(false); vinylStart(); }
     else if (m === 'orbit') { setLatch(true, true); setOrbitAuto(true); }
@@ -9162,7 +9169,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   window._setPadMode = setPadMode; window._padMode = () => { try { return padMode(); } catch (e) { return 'hold'; } };
   // ORBIT: an 8th-note COUNT inside the cursor, per direct request — 1 to 8 through each bar, in time with what you hear (the audio clock,
   // less the output delay). Only while ORBIT is going and the music's playing; empty otherwise.
-  setInterval(() => { try { const m = marks(); const d = m && m.querySelector('.sp-dot'); if (!d) return; let c = d.querySelector('.sp-8th');
+  if (false) setInterval(() => { try { const m = marks(); const d = m && m.querySelector('.sp-dot'); if (!d) return; let c = d.querySelector('.sp-8th'); /* (the 8th-note count in the cursor — taken out, per direct request) */
     const on = document.body.classList.contains('modify') && padMode() === 'orbit' && typeof playing !== 'undefined' && playing && ctx && typeof window._barStartAt === 'number';
     if (!on) { if (c && c.textContent) c.textContent = ''; return; }
     if (!c) { c = document.createElement('span'); c.className = 'sp-8th'; d.appendChild(c); }
@@ -9372,6 +9379,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     const bw = Math.max(0, bx1 - bx0), bh = Math.max(0, by1 - by0), minD = 0.25 * Math.min(1, Math.max(bw, bh) / (1 - 2 * Math.min(mx, my)));
     let x, y, n = 0; do { x = bx0 + Math.random() * bw; y = by0 + Math.random() * bh; } while (++n < 12 && Math.hypot(x - pad.x, y - pad.y) < minD); // somewhere properly new ("properly" scaled to the box)
     const x0 = pad.x, y0 = pad.y; try { springStop(); } catch (e) {}
+    try { lastJump = { prev: [x0, y0], land: performance.now() + Math.max(0, ((at && ctx) ? at - ctx.currentTime : 0)) * 1000 }; } catch (e) {} /* (remembered — see jumpRevert) */
     padDeferAt = (at && ctx) ? at : 0; try { apply(x, y); } finally { padDeferAt = 0; } // (the mix settings switch ON the 1 — see padLater)
     cancelAnimationFrame(jumpRaf); const t0 = performance.now(); let D = 220; try { if (at && ctx) D = Math.max(120, Math.min(1500, (at - ctx.currentTime) * 1000)); } catch (e) {} // the ring glides in, landing ON the 1
     const step = now => { if (held || orbiting()) { jumpRaf = 0; return; } const k = Math.min(1, (now - t0) / D), q = 1 - Math.pow(1 - k, 3); showDot([x0 + (x - x0) * q, y0 + (y - y0) * q]); jumpRaf = k < 1 ? requestAnimationFrame(step) : 0; };
@@ -9625,7 +9633,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   const onCursor = (cx, cy) => { const m = marks(); const d = m && m.querySelector('.sp-dot'); if (!d) return null; const r = d.getBoundingClientRect(); if (!r.width) return null;
     const x = r.left + r.width / 2, y = r.top + r.height / 2; return Math.hypot(cx - x, cy - y) <= Math.max(30, r.width / 2 + 14) ? [x, y] : null; };
   const cursorFreeze = (cx, cy) => { if (!jumpOn) return false; /* JUMP only now — in ORBIT a tap sets the diameter */ const c = onCursor(cx, cy); if (!c) return false;
-    clearTimeout(jumpPendT); jumpPend = null; boxGrab = false; orbitGrab = false; try { setPadMode('hold'); } catch (e) {} start(c[0], c[1]); return true; };
+    clearTimeout(jumpPendT); jumpPend = null; boxGrab = false; orbitGrab = false; try { setPadMode('hold'); } catch (e) {} if (!window._jumpReverted) start(c[0], c[1]); return true; }; /* (just jumped → it went back to where it was, so the tap doesn't move it) */
   const jumpPendFire = () => { clearTimeout(jumpPendT); jumpPendT = 0; const p = jumpPend; jumpPend = null; if (!p || boxGrab) return; try { setPadMode('hold'); } catch (e) {} start(p.x, p.y); };
   const orbitPinch = (t0, t1) => { const m = document.getElementById('modifyPadMarks'); if (!m) return; const rc = m.getBoundingClientRect(); if (!rc.width || !rc.height) return;
     const dx = Math.abs(t0.clientX - t1.clientX) / rc.width, dy = Math.abs(t0.clientY - t1.clientY) / rc.height; orbitPinched = true;
