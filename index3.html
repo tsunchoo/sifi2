@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-02 23:41:32 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-03 00:13:24 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -1926,7 +1926,9 @@ html body.bg-dark .track-ctrl-row.row-muted.row-muted.row-muted .lock-btn.lock-b
 #sampWin.visible { display: flex; }
 #sampWin .samp-win-inner { background: #f5f0e8; min-width: 320px; max-width: 94vw; padding: 16px 16px 26px; box-shadow: 0 8px 30px rgba(0,0,0,0.4); position: relative; max-height: 80vh; overflow-y: auto; overscroll-behavior-y: contain; }
 #sampWin .samp-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(0,0,0,0.12); font-family: 'DM Sans', sans-serif; }
-#sampWin .samp-row.current .samp-name { background: var(--lane-color-sample, #c8a); color: #fff; }
+#sampWin .samp-row.current .samp-name { background: var(--play-flash-color, #f8ff00); color: #111; animation: sampCurPulse 0.9s ease-in-out infinite; } /* the sample ON the track pulses with the PLAYHEAD's colour and glow */
+@keyframes sampCurPulse { 0%, 100% { box-shadow: 0 0 6px 1px color-mix(in srgb, var(--play-flash-color, #f8ff00) 70%, transparent); filter: brightness(1); } 50% { box-shadow: 0 0 18px 5px color-mix(in srgb, var(--play-flash-color, #f8ff00) 85%, transparent); filter: brightness(1.12); } }
+#sampWin .samp-name[readonly] { cursor: pointer; caret-color: transparent; -webkit-user-select: none; user-select: none; } #sampWin .samp-row.editing .samp-name { background: #fff; outline: 2px solid #555; }
 #sampWin .samp-play, #sampWin .samp-use { border: none; background: #555; color: #fff; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 0.72rem; letter-spacing: 1px; height: 36px; min-width: 40px; padding: 0 10px; touch-action: manipulation; }
 #sampWin .samp-use[disabled] { background: #999; }
 #sampWin .samp-name { flex: 1; min-width: 0; height: 36px; border: none; background: #e4ddd0; padding: 0 8px; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: 1px; text-transform: uppercase; color: #222; border-radius: 0; }
@@ -2752,6 +2754,7 @@ html body.modify #beatCount { visibility: hidden !important; }
 /* the cursor ring PULSES on every quarter note (it follows the count), per direct request */
 @keyframes sp-dot-pulse { 0% { transform: scale(1.45); opacity: 1; } 100% { transform: scale(1); opacity: 0.9; } }
 #modifyPadMarks .sp-dot.sp-beat { animation: sp-dot-pulse 0.28s ease-out; }
+#modifyPadMarks .sp-dot .sp-8th { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'DM Sans', sans-serif; font-weight: 800; font-size: 11px; line-height: 1; color: currentColor; pointer-events: none; } html body.modulate-mode #modifyPadMarks .sp-dot .sp-8th { font-size: 19px; } /* ORBIT's 8th-note count inside the cursor */
 /* NEW PATTERN (>> etc.) in MODIFY: the ring EASES back to the centre over about the time the new pattern takes to come in, and the
    pad's colour eases back with it, per direct request */
 #modifyPadMarks .sp-tint { position: absolute; inset: 0; transition: background-color 0.5s ease-out; } /* the whole-pad wash (always on) */
@@ -3208,7 +3211,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-02 23:41:32 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-03 00:13:24 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7306,12 +7309,14 @@ function _openSampWin(tr) {
   all.forEach(S => { const key = 'samp' + S.n, cur = trackInstruments[tr] === key;
     const row = document.createElement('div'); row.className = 'samp-row' + (cur ? ' current' : '');
     const play = document.createElement('button'); play.className = 'samp-play'; play.textContent = '▶'; play.addEventListener('click', e => { e.stopPropagation(); _sampPreview(S); });
-    const nm = document.createElement('input'); nm.className = 'samp-name'; nm.value = S.name || INSTRUMENTS[key]?.name || key; nm.maxLength = 18; nm.spellcheck = false; nm.autocapitalize = 'characters';
-    const commit = () => { _sampRename(S.n, nm.value); nm.value = S.name; }; nm.addEventListener('change', commit); nm.addEventListener('blur', commit); nm.addEventListener('keydown', e => { if (e.key === 'Enter') nm.blur(); });
-    const info = document.createElement('span'); info.className = 'samp-info'; const bt = Math.max(1, Math.round(S.len / S.rate / qn)); info.textContent = bt + (bt === 1 ? ' BEAT' : ' BEATS');
-    const use = document.createElement('button'); use.className = 'samp-use'; use.textContent = cur ? 'ON TRACK' : 'USE'; use.disabled = cur;
-    use.addEventListener('click', e => { e.stopPropagation(); _sampUse(tr, S.n); _openSampWin(tr); });
-    row.append(play, nm, info, use); list.appendChild(row); });
+    /* TAP A NAME = that sample goes on the track (and plays), per direct request; ✎ renames it. The one on the track pulses like the playhead. */
+    const nm = document.createElement('input'); nm.className = 'samp-name'; nm.value = S.name || INSTRUMENTS[key]?.name || key; nm.maxLength = 18; nm.spellcheck = false; nm.autocapitalize = 'characters'; nm.readOnly = true;
+    nm.addEventListener('click', e => { if (!nm.readOnly) return; e.preventDefault(); nm.blur(); _sampPreview(S); if (trackInstruments[tr] !== key) { _sampUse(tr, S.n); _openSampWin(tr); } });
+    const commit = () => { if (nm.readOnly) return; nm.readOnly = true; _sampRename(S.n, nm.value); nm.value = S.name; row.classList.remove('editing'); };
+    nm.addEventListener('change', commit); nm.addEventListener('blur', commit); nm.addEventListener('keydown', e => { if (e.key === 'Enter') nm.blur(); });
+    const ed = document.createElement('button'); ed.className = 'samp-play samp-edit'; ed.textContent = '✎'; ed.setAttribute('aria-label', 'Rename');
+    ed.addEventListener('click', e => { e.stopPropagation(); nm.readOnly = false; row.classList.add('editing'); nm.focus(); try { nm.select(); } catch (er) {} });
+    row.append(play, nm, ed); list.appendChild(row); });
   w.classList.add('visible');
 }
 function _sampGC() { if (window._autosaveDeclinedPending || window._autosaveRestoring) return; // (not while RESTORE LAST SESSION? is still on offer) // (the memory let go once a sample's no longer on any track — NOR in the A/B recall, a SAVE SLOT or a pending swap, per direct request)
@@ -9074,14 +9079,21 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     let per = 8; try { per = Math.max(0.1, Math.min(120, stepDuration() * 16 * orbitBars)); } catch (e) {} // one lap every ORBIT bars (1 / 2 / 4 / 8 / 16 — HOLD the MODE button in ORBIT; 4 by default) // one lap every 4 bars (was 2 — half the speed), per direct request
     const asp = 1; // the track is set in the graph's OWN units: a circle on MODULATE, an OVAL across the full width on MODIFY's wide graph, per direct request
     if (orbitA === null) orbitStart(); // AUTO always STARTS at 3 o'clock on the circle, per direct request
-    orbitA += 2 * Math.PI * dt / per; { const k = Math.min(1, dt * 3); orbitRX += (Math.min(orbitTargetRX, orbitMaxX()) - orbitRX) * k; orbitRY += (Math.min(orbitTargetRY, orbitMaxY()) - orbitRY) * k; } // (never off the graph — MODIFY's short graph caps it) /* 77% of the graph's height (10% bigger than 70%), per direct request */ // (eases out to the circle from wherever it was)
+    /* LOCKED TO THE BEAT, per direct request: the orbit's angle comes straight from the audio clock (what you hear), so the cursor is at
+       12 O'CLOCK on every lap's first downbeat — a lap is ORBIT bars long, counted from the bar it started on (and re-counted from the
+       current bar whenever the lap length or the tempo changes). Falls back to free-running if there's no clock yet. */
+    { let locked = false; try { const bs = window._barStartAt; if (typeof bs === 'number' && ctx && !(ctx instanceof OfflineAudioContext)) {
+        if (window._orbEpoch == null || Math.abs(per - (window._orbPer || 0)) > 1e-6) { window._orbEpoch = bs; window._orbPer = per; }
+        const t = ctx.currentTime - (ctx.outputLatency || 0) - (ctx.baseLatency || 0); let ph = ((t - window._orbEpoch) / per) % 1; if (ph < 0) ph += 1;
+        orbitA = -Math.PI / 2 + 2 * Math.PI * ph; locked = true; } } catch (e) {}
+      if (!locked) orbitA += 2 * Math.PI * dt / per; } { const k = Math.min(1, dt * 3); orbitRX += (Math.min(orbitTargetRX, orbitMaxX()) - orbitRX) * k; orbitRY += (Math.min(orbitTargetRY, orbitMaxY()) - orbitRY) * k; } // (never off the graph — MODIFY's short graph caps it) /* 77% of the graph's height (10% bigger than 70%), per direct request */ // (eases out to the circle from wherever it was)
     const x = 0.5 + orbitRX * Math.cos(orbitA) / asp, y = 0.5 + orbitRY * Math.sin(orbitA); // +angle with y pointing down = CLOCKWISE on screen
     pad.x = x; pad.y = y; if (document.body.classList.contains('modify')) showDot([x, y]);
     if (now - orbitApplyAt > 60) { orbitApplyAt = now; try { apply(x, y); } catch (e) {} } // the sound follows ~16x a second
     orbitRaf = requestAnimationFrame(orbitTick);
   }
   // the orbit's START: the ring at the 3 O'CLOCK point of the circle (90° round from the top), per direct request
-  function orbitStart() { if (!pad) pad = capture();
+  function orbitStart() { if (!pad) pad = capture(); window._orbEpoch = null; /* (a fresh lap count from the current bar) */
     orbitA = 0; orbitRX = Math.min(orbitTargetRX, orbitMaxX()); orbitRY = Math.min(orbitTargetRY, orbitMaxY()); pad.x = 0.5 + orbitRX; pad.y = 0.5; if (document.body.classList.contains('modify')) showDot([pad.x, pad.y]); try { apply(pad.x, pad.y); } catch (e) {} }
   // A = JUMP, per direct request: while A is engaged the cursor moves to a NEW RANDOM POSITION on the graph every 4 BARS, on the
   // downbeat (the first one straight after A goes on). The ring glides there; the sound lands with the bar. Only while playing.
@@ -9100,6 +9112,14 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     syncAutoBtn();
   }
   window._setPadMode = setPadMode; window._padMode = () => { try { return padMode(); } catch (e) { return 'hold'; } };
+  // ORBIT: an 8th-note COUNT inside the cursor, per direct request — 1 to 8 through each bar, in time with what you hear (the audio clock,
+  // less the output delay). Only while ORBIT is going and the music's playing; empty otherwise.
+  setInterval(() => { try { const m = marks(); const d = m && m.querySelector('.sp-dot'); if (!d) return; let c = d.querySelector('.sp-8th');
+    const on = document.body.classList.contains('modify') && padMode() === 'orbit' && typeof playing !== 'undefined' && playing && ctx && typeof window._barStartAt === 'number';
+    if (!on) { if (c && c.textContent) c.textContent = ''; return; }
+    if (!c) { c = document.createElement('span'); c.className = 'sp-8th'; d.appendChild(c); }
+    const e8 = stepDuration() * 2, t = ctx.currentTime - (ctx.outputLatency || 0) - (ctx.baseLatency || 0); const k = (((Math.floor((t - window._barStartAt) / e8)) % 8) + 8) % 8 + 1;
+    if (c.textContent !== String(k)) c.textContent = String(k); } catch (e) {} }, 25);
   // ── VINYL, per direct request (v3): pressing VINYL makes a record of WHAT'S PLAYING — modulation and all. From the next downbeat it
   // records the real output for as long as the graph's loop runs (ORBIT: one lap; JUMP: four jumps; otherwise 4 bars — 1 to 16 bars),
   // then the rest of the app is SUSPENDED (sequencer stopped, everything outside the graph dimmed) and that recording becomes the
@@ -9116,7 +9136,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     let lap = 2; try { lap = vin ? vin.len / vin.sr : stepDuration() * 16; } catch (e) {} const w0 = 2 * Math.PI / lap; // one turn = the WHOLE record (everything that was pressed), per direct request
     if (vin) {
       if (vinylGrab) { if (now - vinylGrab.t > 45) vinylGrab.w *= Math.exp(-dt / 0.05); // finger still = the record held still
-        const tgt = Math.max(-VINYL_MAX, Math.min(VINYL_MAX, vinylGrab.w / w0 / 1.15)); vin.rt += (tgt - vin.rt) * (1 - Math.exp(-dt / 0.0345)); } // 15% more RESISTANCE (was 30% — split the difference, per direct request) under the finger, per direct request: it takes 30% more finger movement for the same speed, and it answers 30% more heavily
+        const tgt = Math.max(-VINYL_MAX, Math.min(VINYL_MAX, vinylGrab.w / w0)); vin.rt += (tgt - vin.rt) * (1 - Math.exp(-dt / 0.03)); } /* RESISTANCE back to the ORIGINAL feel, per direct request (no extra drag: 1:1 with the finger, 30ms response) */ // 15% more RESISTANCE (was 30% — split the difference, per direct request) under the finger, per direct request: it takes 30% more finger movement for the same speed, and it answers 30% more heavily
       else if (vin.rel) { const k = Math.min(1, (now - vin.rel.t0) / vin.rel.ms), e = 1 - Math.pow(1 - k, 2); vin.rt = vin.rel.r0 + (1 - vin.rel.r0) * e; if (k >= 1) { vin.rt = 1; vin.rel = null; } } // let go: back at FULL SPEED within one QUARTER NOTE
       else vin.rt += (1 - vin.rt) * (1 - Math.exp(-dt / 0.08));
       vinylA = Math.PI + 2 * Math.PI * ((vin.vis ? vin.vis() : vin.p) / vin.len); // the needle IS the playhead — one revolution = the whole pressing, its start at 9 O'CLOCK
@@ -23664,21 +23684,34 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
       navigator.mediaDevices.getUserMedia({ audio: true }).then(st => { try { window._micStreams.add(st); } catch (e) {} window._micGranted = true; done(true); }).catch(() => done(false));
       return; }
     /* TAP TO RECORD, TAP TO STOP — simple and reliable, per direct request (the hold + count-in-over-the-music was flaky): TAP the spool → the
-       music stops, the mic opens (badge: MIC…), then a 3-2-1 count at the tempo on a big badge, then ● REC (red) — make your sound — TAP again
+       music stops, a 1 2 3 4 count-in at the tempo (beeps + a big badge), then ● REC (red) — make your sound — TAP again
        to stop (or it stops itself after a bar). Badge: SAVING… then the new track's name, then it clears. A tap before ● REC cancels. A
        watchdog resets everything if anything ever hangs, so the badge can't get stuck. */
     const R0 = { pending: true, cancelled: false, L: [], R: [], rate: ctx.sampleRate, lvl: 1, wasPlaying: typeof playing !== 'undefined' && playing, n: 0, timers: [], oscs: [] };
-    _sampRec = R0; wrap.classList.add('counting'); _recBadge('MIC…');
+    _sampRec = R0; wrap.classList.add('counting');
     window._micBusy = true; /* (the OVERLOAD guard sits out the mic's route change) */
     if (R0.wasPlaying) { R0.paused = true; window._silentPlayToggle = true; try { togglePlay(); } catch (e) {} window._silentPlayToggle = false; try { _stopSilenceAll(); } catch (e) {} }
     let q = 0.5; try { q = Math.max(0.35, Math.min(0.8, stepDuration() * 4)); } catch (e) {} R0.q = q;
     clearTimeout(window._recWatch); window._recWatch = setTimeout(() => { if (_sampRec === R0) { console.warn('rec watchdog'); _sampAbort(R0, 'SOMETHING STUCK — TRY AGAIN'); } }, (8 + q * 9) * 1000);
-    const goLive = () => { if (_sampRec !== R0 || R0.cancelled) return;
-      let k = 1; const tick = () => { if (_sampRec !== R0 || R0.cancelled) return; /* a FULL COUNT-IN: 1 2 3 4, then ● REC on the next 1, per direct request (it was 3 2 1) */
-        if (k <= 4) { _recBadge(String(k)); wrap.classList.remove('count-tick'); void wrap.offsetWidth; wrap.classList.add('count-tick'); k++; R0.timers.push(setTimeout(tick, q * 1000)); return; }
-        R0.pending = false; R0.Dperf = performance.now(); wrap.classList.remove('counting', 'count-tick'); wrap.classList.add('sampling'); _recBadge('● REC', 'rec');
-        R0.maxT = setTimeout(() => { if (_sampRec === R0) { R0.maxed = true; _sampStop(); } }, (q * 4 + 0.1) * 1000); };
-      tick(); };
+    /* COUNT-IN WITH BEEPS, per direct request (it was silent): 1 2 3 4 — a beep on each, the 4th higher — played BEFORE the mic opens, so they go
+       wherever the music goes (Bluetooth); the mic opens right after the 4th and ● REC is on the next beat. (A web page can't use the
+       iPhone's own system sounds — these are the app's own beeps.) If the mic's a touch late, ● REC shows the moment it's ready and the take
+       is still lined up to that beat. */
+    let lat = 0.1; try { lat = Math.max(0.03, (ctx.outputLatency || 0) + (ctx.baseLatency || 0)) || 0.1; if (!ctx.outputLatency) lat = Math.max(lat, 0.12); } catch (e) {}
+    const T1 = ctx.currentTime + 0.12, T5 = T1 + 4 * q; const msTo = t => Math.max(0, (t - ctx.currentTime) * 1000);
+    R0.Dperf = performance.now() + (T5 - ctx.currentTime + lat) * 1000; /* (beat 5 as you hear it) */
+    for (let i = 0; i < 4; i++) { const t = T1 + i * q, last = i === 3;
+      try { const o = ctx.createOscillator(), g = ctx.createGain(), pk = last ? 0.24 : 0.18; o.type = 'sine'; o.frequency.value = last ? 1320 : 880;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(pk, t + 0.005); g.gain.setValueAtTime(pk, t + 0.05); g.gain.linearRampToValueAtTime(0, t + 0.065);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.08); o.onended = () => { try { g.disconnect(); } catch (e) {} }; R0.oscs.push(o); } catch (e) {}
+      R0.timers.push(setTimeout(() => { if (_sampRec !== R0 || R0.cancelled) return; _recBadge(String(i + 1)); wrap.classList.remove('count-tick'); void wrap.offsetWidth; wrap.classList.add('count-tick'); }, msTo(t) + lat * 1000)); }
+    const goRec = () => { if (_sampRec !== R0 || R0.cancelled || !R0.pending) return; if (!R0.live) return; /* (waits for the mic) */
+      R0.pending = false; wrap.classList.remove('counting', 'count-tick'); wrap.classList.add('sampling'); _recBadge('● REC', 'rec');
+      R0.maxT = setTimeout(() => { if (_sampRec === R0) { R0.maxed = true; _sampStop(); } }, Math.max(q * 4 + 0.1, (R0.Dperf + q * 4000 + 100 - performance.now()) / 1000) * 1000); };
+    R0.timers.push(setTimeout(() => { R0.beat5 = true; goRec(); }, msTo(T5) + lat * 1000));
+    const goLive = () => { R0.live = true; if (R0.beat5) goRec(); }; /* (the mic's recording — REC as soon as beat 5 has come) */
+    R0.timers.push(setTimeout(() => { if (_sampRec !== R0 || R0.cancelled) return; _openMic(); }, msTo(T1 + 3 * q + 0.08 + Math.min(0.4, lat) + 0.03)));
+    const _openMic = () => {
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(stream => { try { window._micStreams.add(stream); } catch (e) {} window._micGranted = true;
       if (R0.cancelled || _sampRec !== R0) { try { window._micRelease(); } catch (e) {} return; }
@@ -23700,9 +23733,10 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
       src.connect(sp); sp.connect(sink); sink.connect(ctx.destination);
       Object.assign(R0, { stream, src, sp, sink }); goLive();
     }).catch(e => { console.warn('mic', e); _sampAbort(R0, 'MIC NOT ALLOWED — CHECK SETTINGS > SAFARI > MICROPHONE'); });
+    };
   }
   /* the one way out when something goes wrong: everything stopped, the mic let go, the badge cleared (or showing the problem briefly), music back */
-  function _sampAbort(r, msg) { if (!r) return; r.cancelled = true; try { (r.timers || []).forEach(t => clearTimeout(t)); clearTimeout(r.maxT); } catch (e) {}
+  function _sampAbort(r, msg) { if (!r) return; r.cancelled = true; try { (r.timers || []).forEach(t => clearTimeout(t)); clearTimeout(r.maxT); (r.oscs || []).forEach(o => { try { o.stop(); } catch (e) {} }); } catch (e) {}
     try { if (r.rec && r.rec.state !== 'inactive') { r.rec.onstop = null; r.rec.stop(); } } catch (e) {} try { if (r.sp) { r.sp.onaudioprocess = null; r.src.disconnect(); r.sp.disconnect(); r.sink.disconnect(); } } catch (e) {}
     if (_sampRec === r) _sampRec = null; wrap.classList.remove('sampling', 'counting', 'count-tick'); clearTimeout(window._recWatch);
     try { window._micRelease(); } catch (e) {} _recBadge(msg || null, msg ? 'err' : null, msg ? 2200 : 0); _sampResume(r); }
@@ -29506,7 +29540,7 @@ function _applyTurboState() {
     }
   }
   if (window._postLimiterGain) {
-    window._postLimiterGain.gain.value = _turboOn ? 1.26 : 1; // +2dB, applied after the limiter so it actually reaches the output
+    window._postLimiterGain.gain.value = 1; // (BOOST's +2dB after the limiter taken OUT, per direct request — BOOST is just the harder limiter now)
   }
   if (btn) {
     btn.classList.toggle('boost-on', _turboOn);
