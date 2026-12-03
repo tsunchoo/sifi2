@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-03 01:48:22 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-03 18:26:10 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -463,6 +463,10 @@ html body.battery-saver-mode #randBtn.new-pattern .glyph { animation: none !impo
 html body #tapeReels #rightReelWrap.counting { scale: 1.06; transition: scale 0.08s; } html body #tapeReels #rightReelWrap.count-tick { animation: spoolCountTick 0.18s ease-out; } @keyframes spoolCountTick { 0% { scale: 1.2; } 100% { scale: 1.06; } } /* COUNT-IN: the spool kicks on every count beat, then goes red on the 1 */
 #recBadge { display: none; position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 400; pointer-events: none; min-width: 120px; padding: 14px 26px; background: rgba(20,20,20,0.92); color: #fff; font-family: 'DM Sans', sans-serif; font-weight: 800; font-size: 2.2rem; letter-spacing: 2px; text-align: center; border-radius: 14px; box-shadow: 0 6px 24px rgba(0,0,0,0.45); white-space: nowrap; }
 #recBadge.on { display: block; } #recBadge.rec { background: #e0201c; animation: recBadgePulse 1s ease-in-out infinite; } #recBadge.ok { background: #2a8a3a; font-size: 1.3rem; } #recBadge.err { background: #222; font-size: 0.9rem; white-space: normal; max-width: 80vw; }
+html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5) #recBadge, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #recBadge { background: #000 !important; color: #fff !important; }
+html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5) #recBadge.rec, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #recBadge.rec { background: #fff !important; color: #000 !important; box-shadow: inset 0 0 0 4px #000, 0 6px 24px rgba(0,0,0,0.45) !important; } /* MONO / GRAY: the recorder badge stays readable — black, and ● REC inverted (white with a black edge) */
+html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #sampWin .samp-play, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #sampWin .samp-play * { color: #f2f2f2 !important; }
+html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #sampWin .samp-play svg [fill] { fill: #f2f2f2 !important; } /* GRAY: the SAMPLES window's ▶ ✎ ✕ light on their dark buttons (GRAY had made them black on dark grey) */
 @keyframes recBadgePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } } /* THE RECORDER BADGE: MIC… → 3 2 1 → ● REC → SAVING… → ✓ name, per direct request */
 #rightReelWrap.sampling, #leftReelWrap.sampling { filter: drop-shadow(0 0 6px #ff2a2a) drop-shadow(0 0 2px #ff2a2a); }
 html body #tapeReels #rightReelWrap.sampling, html body #tapeReels #leftReelWrap.sampling { scale: 1.2; } /* SAMPLER: grabbing (held) — and scaled up while held, per direct request */
@@ -2698,11 +2702,12 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) * { border-color: #000 !i
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) button, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .btn, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .track-name-btn, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .track-ctrl-icon-btn, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .shift-btn, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .beat-type-item { background: #fff !important; background-image: none !important; box-shadow: inset 0 0 0 1.5px #000 !important; filter: none !important; opacity: 1 !important; animation: none !important; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .fx-btn.on, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .fx-btn.blast-on, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .track-ctrl-icon-btn.on, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .track-ctrl-icon-btn.solo-on, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .track-ctrl-icon-btn.sweep-on, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .rand-btn.rand-auto, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .shift-btn.on, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #playBtn.playing, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #clearBtn.active, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #beatBtn.active, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #beatBtn.menu-open, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #beatBtn.beat-auto-active, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #scratchBtn.active, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #saveBtn.rec-active, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .btn.active, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .btn.rand-auto, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #randBtn.pulsing, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #tempoScreenLockBtn.locked, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .beat-type-item.current, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #modifyLock:not(.sp-mag-off) { background: #000 !important; color: #fff !important; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .fx-btn.on *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .fx-btn.blast-on *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .track-ctrl-icon-btn.on *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .track-ctrl-icon-btn.solo-on *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .track-ctrl-icon-btn.sweep-on *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .rand-btn.rand-auto *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .shift-btn.on *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #playBtn.playing *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #clearBtn.active *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #beatBtn.active *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #beatBtn.menu-open *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #beatBtn.beat-auto-active *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #scratchBtn.active *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #saveBtn.rec-active *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .btn.active *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .btn.rand-auto *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #randBtn.pulsing *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #tempoScreenLockBtn.locked *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .beat-type-item.current *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #modifyLock:not(.sp-mag-off) * { color: #fff !important; }
-html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) svg [fill]:not([fill="none"]) { fill: currentColor !important; }
-html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) svg [stroke]:not([stroke="none"]) { stroke: currentColor !important; }
+html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) svg [fill]:not([fill="none"]):not(mask *):not(#vinylDisc *):not(#vinylArm *) { fill: currentColor !important; }
+html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) svg [stroke]:not([stroke="none"]):not(mask *):not(#vinylDisc *):not(#vinylArm *) { stroke: currentColor !important; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #nameBar, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .track-row, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .track-ctrl-row { background: #fff !important; box-shadow: none !important; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #modifyPadMarks .sp-tint, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #modifyPadMarks .sp-glow { display: none !important; } /* no colour wash in the graph */
-html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #nameEq { opacity: 1 !important; } /* no see-through (grey) markers / EQ */
+html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #nameEq { opacity: 1 !important; } html body.mono #vinylDisc, html body.mono #vinylArm { filter: grayscale(1) contrast(1.1); } html body.mono #vinylGlow { display: none !important; } /* MONO / GRAY: the TONE ARM in its own mid greys (was painted solid black), per direct request */
+html body.vinyl-on #modifyPadMarks .sp-dot { display: none !important; } /* VINYL: no cursor at all, per direct request */ /* MONO / GRAY: the VINYL record keeps its own shading, label and arm (the theme was painting every SVG shape solid black — one black circle), just in black and white; masks inside icons are left alone too (the VINYL icon's record was masked away), per direct report */ /* no see-through (grey) markers / EQ */
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) *::before, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) *::after { text-shadow: none !important; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .step-cell::before, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .step-cell::after { opacity: 1 !important; box-shadow: none !important; filter: none !important; } /* note markers solid black (no soft / see-through greys, no glow) */
 /* GRAPH MENUS in MONO (the gear's AXIS MENU, the hold menus for JUMP / ORBIT), per direct request: they were black text on their own black panel — now black on white with a black outline, ticked boxes solid black */
@@ -2721,8 +2726,8 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #playBtnImg { filter: bri
 html:has(body.gray-mode) { filter: grayscale(1); }
 html body.gray-mode, html body.gray-mode *:not(input):not(textarea) { color: #000 !important; text-shadow: none !important; }
 html body.gray-mode * { border-color: #000 !important; }
-html body.gray-mode svg [fill]:not([fill="none"]) { fill: #000 !important; }
-html body.gray-mode svg [stroke]:not([stroke="none"]) { stroke: #000 !important; }
+html body.gray-mode svg [fill]:not([fill="none"]):not(mask *):not(#vinylDisc *):not(#vinylArm *) { fill: #000 !important; }
+html body.gray-mode svg [stroke]:not([stroke="none"]):not(mask *):not(#vinylDisc *):not(#vinylArm *) { stroke: #000 !important; }
 html body.gray-mode #installBanner, html body.gray-mode #_helpBtn, html body.gray-mode #_noticeToast, html body.gray-mode #tapeDrawerPlayAll, html body.gray-mode #devMenuOverlay button { background: #cfcfcf !important; } /* the few dark boxes get a light grey so the black text reads */
 html body.gray-mode #playBtnImg { filter: brightness(0) !important; } html body.gray-mode #playBtnMask { background: #000 !important; } html body.gray-mode #playBtnGlowWrap { filter: none !important; } /* the play / stop glyph black too */
 html body.modify { --simple-fader-width: 0px !important; --vol-tip-h: 0% !important; } /* MODIFY: the vol FADER (width + height) at 0, per direct request — the meters alone */
@@ -2788,8 +2793,8 @@ html body.modify #modifyLock { display: flex; } /* the MAGNET (was the padlock),
 html body.modify #modifyAuto { display: flex; } /* MODIFY too now (was MODULATE only), per direct request */
 #modifyVinyl { display: none; position: absolute; right: 46px; top: calc(var(--modify-strip-h, 56.08px) + 4px + 6px); z-index: 3; width: 34px; height: 34px; padding: 0; border: none; border-radius: 4px; background: rgba(0,0,0,0.12); color: inherit; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; opacity: 1; } html body.modify #modifyVinyl { display: flex; } @keyframes vinyl-pressing { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.6) drop-shadow(0 0 4px currentColor); } } #modifyVinyl.vinyl-pressing { animation: vinyl-pressing 0.6s ease-in-out infinite; } /* VINYL: its own button, left of the MODE button, per direct request */
 html body.gray-mode #modifyVinyl:not(.sp-mag-off), html body.gray-mode #modifyVinyl:not(.sp-mag-off) *, html body.gray-mode #modifyVinyl:not(.sp-mag-off), html body.gray-mode #modifyVinyl:not(.sp-mag-off) * { color: #f2f2f2 !important; }
-html body.gray-mode #modifyVinyl:not(.sp-mag-off) svg [stroke]:not([stroke="none"]), html body.gray-mode #modifyVinyl:not(.sp-mag-off) svg [stroke]:not([stroke="none"]) { stroke: #f2f2f2 !important; }
-html body.gray-mode #modifyVinyl:not(.sp-mag-off) svg [fill]:not([fill="none"]), html body.gray-mode #modifyVinyl:not(.sp-mag-off) svg [fill]:not([fill="none"]) { fill: #f2f2f2 !important; } /* (GRAY paints every SVG line / fill black — not these) */
+html body.gray-mode #modifyVinyl:not(.sp-mag-off) svg [stroke]:not([stroke="none"]):not(mask *):not(#vinylDisc *):not(#vinylArm *), html body.gray-mode #modifyVinyl:not(.sp-mag-off) svg [stroke]:not([stroke="none"]):not(mask *):not(#vinylDisc *):not(#vinylArm *) { stroke: #f2f2f2 !important; }
+html body.gray-mode #modifyVinyl:not(.sp-mag-off) svg [fill]:not([fill="none"]):not(mask *):not(#vinylDisc *):not(#vinylArm *), html body.gray-mode #modifyVinyl:not(.sp-mag-off) svg [fill]:not([fill="none"]):not(mask *):not(#vinylDisc *):not(#vinylArm *) { fill: #f2f2f2 !important; } /* (GRAY paints every SVG line / fill black — not these) */
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #modifyVinyl:not(.sp-mag-off), html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #modifyVinyl:not(.sp-mag-off) * { background: #000 !important; color: #fff !important; } /* (its A in white — it was going black-on-black, a solid block) */
 #modifyAuto.sp-mag-off { opacity: 1; } /* (the MODE button: SPRING / HOLD plain, ORBIT / JUMP inverted — never dimmed) */
 html body.modify #modifyLock, html body.modify #modifyOrbit { display: none !important; } /* the PADLOCK, ORBIT and A buttons are now ONE MODE button (#modifyAuto), per direct request */
@@ -2808,14 +2813,14 @@ html body.modify #modifyOrbit { display: flex; }
 #modifyOrbit.sp-mag-off { opacity: 0.45; }
 #modifyOrbit:not(.sp-mag-off) { opacity: 1; }
 html body.gray-mode #modifyOrbit:not(.sp-mag-off), html body.gray-mode #modifyOrbit:not(.sp-mag-off) * { color: #f2f2f2 !important; }
-html body.gray-mode #modifyOrbit:not(.sp-mag-off) svg [stroke]:not([stroke="none"]) { stroke: #f2f2f2 !important; }
-html body.gray-mode #modifyOrbit:not(.sp-mag-off) svg [fill]:not([fill="none"]) { fill: #f2f2f2 !important; }
+html body.gray-mode #modifyOrbit:not(.sp-mag-off) svg [stroke]:not([stroke="none"]):not(mask *):not(#vinylDisc *):not(#vinylArm *) { stroke: #f2f2f2 !important; }
+html body.gray-mode #modifyOrbit:not(.sp-mag-off) svg [fill]:not([fill="none"]):not(mask *):not(#vinylDisc *):not(#vinylArm *) { fill: #f2f2f2 !important; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #modifyOrbit:not(.sp-mag-off), html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #modifyOrbit:not(.sp-mag-off) * { background: #000 !important; color: #fff !important; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #modifyLock:not(.sp-mag-off) * { color: #fff !important; } /* the locked padlock's glyph white on black (not a solid block) */
 /* GRAY: the engaged (inverted) A and padlock keep their light glyph — GRAY forces all text black, which made them solid blocks, per direct report */
 html body.gray-mode #modifyAuto:not(.sp-mag-off), html body.gray-mode #modifyAuto:not(.sp-mag-off) *, html body.gray-mode #modifyLock:not(.sp-mag-off), html body.gray-mode #modifyLock:not(.sp-mag-off) * { color: #f2f2f2 !important; }
-html body.gray-mode #modifyAuto:not(.sp-mag-off) svg [stroke]:not([stroke="none"]), html body.gray-mode #modifyLock:not(.sp-mag-off) svg [stroke]:not([stroke="none"]) { stroke: #f2f2f2 !important; }
-html body.gray-mode #modifyAuto:not(.sp-mag-off) svg [fill]:not([fill="none"]), html body.gray-mode #modifyLock:not(.sp-mag-off) svg [fill]:not([fill="none"]) { fill: #f2f2f2 !important; } /* (GRAY paints every SVG line / fill black — not these) */
+html body.gray-mode #modifyAuto:not(.sp-mag-off) svg [stroke]:not([stroke="none"]):not(mask *):not(#vinylDisc *):not(#vinylArm *), html body.gray-mode #modifyLock:not(.sp-mag-off) svg [stroke]:not([stroke="none"]):not(mask *):not(#vinylDisc *):not(#vinylArm *) { stroke: #f2f2f2 !important; }
+html body.gray-mode #modifyAuto:not(.sp-mag-off) svg [fill]:not([fill="none"]):not(mask *):not(#vinylDisc *):not(#vinylArm *), html body.gray-mode #modifyLock:not(.sp-mag-off) svg [fill]:not([fill="none"]):not(mask *):not(#vinylDisc *):not(#vinylArm *) { fill: #f2f2f2 !important; } /* (GRAY paints every SVG line / fill black — not these) */
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #modifyAuto:not(.sp-mag-off), html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #modifyAuto:not(.sp-mag-off) * { background: #000 !important; color: #fff !important; } /* (its A in white — it was going black-on-black, a solid block) */
 html body.modulate-mode #modifyPadMarks .sp-dot { width: 44px; height: 44px; margin: -22px 0 0 -22px; border-width: 6px; }
 /* CHROMATIC ABERRATION on the ring, per direct request — the cheap way: no filters, just four soft coloured shadows (red one side,
@@ -3215,7 +3220,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-03 01:48:22 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-03 18:26:10 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -9238,6 +9243,8 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     for (let i = 0; i < F; i++) { const g = (i + 1) / F, k = len - F + i; L[k] = L[k] * (1 - g) + preL[i] * g; R[k] = R[k] * (1 - g) + preR[i] * g; }
     if (P.gaps) { try { _showNotice('VINYL — SOME AUDIO WAS DROPPED · LEAVE AND PRESS AGAIN'); } catch (e) {} }
     window._vinylPressed = { L, R, len, sr, bar: Math.max(1, Math.round(16 * P.sd * sr)), T0: P.T0, Lsec: P.Lsec };
+    try { const V = window._vinylPressed; V.eq = (typeof _nameEqLv16 !== 'undefined') ? _nameEqLv16.slice() : null; /* the GRAPH as it was when it was pressed — the label's picture (see vinylDisc) */
+      V.eqBg = _anyRgba(getComputedStyle(document.getElementById('nameBar')).backgroundColor); const fc = _rootCS().getPropertyValue('--play-flash-color').trim(); V.eqCol = fc ? _anyRgba(fc) : null; } catch (e) {}
     try { setPadMode('vinyl'); } catch (e) {}
   }
   // GLITCH FIX, per direct request: left alone, the record now plays on the phone's own audio engine (a looping buffer — rock solid,
@@ -9321,20 +9328,30 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     const [sh, ss, sl] = _rgbHsl(bc), hue = d0 => (((sh * 360 + d0) % 360) + 360) % 360 / 360;
     const pal = [bc, _hslRgb(hue(180), Math.min(1, ss + 0.15), Math.max(0.3, Math.min(0.65, sl))), _hslRgb(hue(R([30, -30, 45, -45])), Math.min(1, ss + 0.1), Math.max(0.35, Math.min(0.7, sl + rnd(-0.1, 0.1)))), _hslRgb(hue(R([150, 210, 120])), Math.min(1, ss * 0.9 + 0.1), rnd(0.45, 0.62)), _hslRgb(sh, Math.min(1, ss), 0.14), _hslRgb(sh, Math.min(1, ss * 0.5), 0.92)];
     const rgb = c => `rgb(${c.join(',')})`, contrast = (c, opts) => opts.slice().sort((x, y) => Math.abs(lum(y) - lum(c)) - Math.abs(lum(x) - lum(c)))[0];
-    const base = bc, alt = R([pal[1], pal[2], pal[3]]), ink = contrast(base, [ic, pal[4], pal[5], pal[1], alt]);
-    const style = R(['solid', 'split', 'ring', 'stripes', 'rays', 'dot', 'solid']);
-    let labelSvg = `<circle cx="50" cy="50" r="17.5" fill="${rgb(base)}"/>`;
+    const base = bc, alt = R([pal[1], pal[2], pal[3]]); let ink = contrast(base, [ic, pal[4], pal[5], pal[1], alt]);
+    const style = 'solid'; R(['solid']);
+    /* THE LABEL IS THE GRAPH, per direct request: the EQ as it stood when the record was pressed, scaled down onto the label — its colours
+       saturated up (a grey one takes the label colour's hue), its 16 bars rising from the bottom — with the logo and the dummy text over it */
+    const Vp = window._vinylPressed || {}, eqLv = (Vp.eq && Vp.eq.length) ? Vp.eq : ((typeof _nameEqLv16 !== 'undefined') ? _nameEqLv16.slice() : []);
+    const satUp = (c, lmin, lmax) => { if (!c) return null; let [h0, s0, l0] = _rgbHsl(c.slice(0, 3)); if (s0 < 0.08) { h0 = sh; s0 = Math.max(ss, 0.35); } return _hslRgb(h0, Math.min(1, s0 * 1.6 + 0.2), Math.max(lmin, Math.min(lmax, l0))); };
+    let eqBg = satUp(Vp.eqBg || bc, 0.28, 0.6) || bc, eqBar = satUp(Vp.eqCol, 0.45, 0.85) || pal[1];
+    if (Math.abs(lum(eqBg) - lum(eqBar)) < 0.22) eqBar = contrast(eqBg, [pal[1], pal[2], pal[3], pal[4], pal[5]]);
+    let labelSvg = `<circle cx="50" cy="50" r="17.5" fill="${rgb(eqBg)}"/>`;
+    if (eqLv.length) { const nB = eqLv.length, bw = 35 / nB; let bars = ''; eqLv.forEach((v, k) => { const h = 3 + Math.max(0, Math.min(1, v)) * 26; bars += `<rect x="${(32.5 + k * bw + 0.15).toFixed(2)}" y="${(67.5 - h).toFixed(2)}" width="${(bw - 0.3).toFixed(2)}" height="${h.toFixed(2)}" fill="${rgb(eqBar)}"/>`; });
+      labelSvg += `<g clip-path="url(#vdLab)" opacity="0.92">${bars}</g>`; }
+    const styleOld = style; /* (the old patterned labels are retired — the graph is the label now) */
     if (style === 'split') labelSvg += `<path d="M 32.5 50 A 17.5 17.5 0 0 0 67.5 50 Z" fill="${rgb(alt)}" transform="rotate(${Math.round(rnd(-40, 40))} 50 50)"/>`;
     else if (style === 'ring') labelSvg += `<circle cx="50" cy="50" r="${rnd(12.5, 15).toFixed(1)}" fill="none" stroke="${rgb(alt)}" stroke-width="${rnd(1.2, 3).toFixed(1)}"/>`;
     else if (style === 'stripes') { const n = R([2, 3, 4]); for (let k = 0; k < n; k++) labelSvg += `<rect x="30" y="${(61.5 - k * 3.4).toFixed(1)}" width="40" height="1.7" fill="${rgb(alt)}" clip-path="url(#vdLab)"/>`; }
     else if (style === 'rays') { const n = R([8, 12, 16]); for (let k = 0; k < n; k += 2) { const a0 = k / n * 2 * Math.PI, a1 = (k + 1) / n * 2 * Math.PI; labelSvg += `<path d="M50 50 L ${(50 + 17.5 * Math.cos(a0)).toFixed(2)} ${(50 + 17.5 * Math.sin(a0)).toFixed(2)} A 17.5 17.5 0 0 1 ${(50 + 17.5 * Math.cos(a1)).toFixed(2)} ${(50 + 17.5 * Math.sin(a1)).toFixed(2)} Z" fill="${rgb(alt)}" opacity="0.55"/>`; } }
     else if (style === 'dot') labelSvg += `<circle cx="${rnd(42, 58).toFixed(1)}" cy="${rnd(42, 58).toFixed(1)}" r="${rnd(6, 10).toFixed(1)}" fill="${rgb(alt)}"/>`;
+    ink = contrast(eqBg, [ic, pal[4], pal[5], [17, 17, 17], [245, 245, 245]]); /* (the logo / text ink stands out against the graph's colour) */
     if (Math.random() < 0.6) labelSvg += `<circle cx="50" cy="50" r="16.2" fill="none" stroke="${rgb(ink)}" stroke-width="0.35" opacity="0.5"/>`;
-    const font = R([['DM Sans, sans-serif', 800, 'normal'], ['Georgia, serif', 700, 'italic'], ['"Courier New", monospace', 700, 'normal'], ['"Arial Black", "Helvetica Neue", sans-serif', 900, 'normal'], ['Impact, "Arial Narrow", sans-serif', 400, 'normal'], ['"Times New Roman", serif', 700, 'normal'], ['"Trebuchet MS", sans-serif', 700, 'italic'], ['"Brush Script MT", "Snell Roundhand", cursive', 400, 'italic'], ['"American Typewriter", "Courier New", serif', 700, 'normal'], ['Futura, "Avenir Next", sans-serif', 800, 'normal']]);
-    const big = Math.random() < 0.3, fs = big ? rnd(15, 24) : rnd(6.5, 10) * (ab.length > 2 ? 0.82 : 1); // sometimes BIGGER than the label
+    const font = R([['DM Sans, sans-serif', 800, 'normal'], ['"Arial Black", "Helvetica Neue", sans-serif', 900, 'normal'], ['Impact, "Arial Narrow", sans-serif', 400, 'normal'], ['"Helvetica Neue", Helvetica, Arial, sans-serif', 900, 'normal'], ['Futura, "Avenir Next", "Century Gothic", sans-serif', 800, 'normal'], ['"Avenir Next Condensed", "Arial Narrow", sans-serif', 800, 'normal'], ['"Trebuchet MS", sans-serif', 700, 'normal'], ['"DIN Condensed", "Arial Narrow", sans-serif', 700, 'normal']]); // SANS-SERIF only now, per direct request
+    const big = Math.random() < 0.5, fs = big ? rnd(19, 34) : rnd(6.5, 10) * (ab.length > 2 ? 0.82 : 1); // sometimes BIGGER than the label
     const lx = big ? 50 : rnd(48, 52), ly = big ? 50 + fs * 0.34 : rnd(44, 48.5), rot = Math.random() < 0.35 ? rnd(-14, 14) : 0;
     const logoCol = big ? R([ink, pal[5], pal[1], alt]) : ink;
-    const logo = `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-family='${font[0]}' font-weight="${font[1]}" font-style="${font[2]}" font-size="${fs.toFixed(1)}" letter-spacing="${rnd(-0.3, 0.8).toFixed(2)}" fill="${rgb(logoCol)}"${big ? ` opacity="${rnd(0.85, 1).toFixed(2)}"` : ''} transform="rotate(${rot.toFixed(1)} 50 50)"${big && Math.random() < 0.5 ? ` stroke="${rgb(base)}" stroke-width="0.4"` : ''}>${ab}</text>`;
+    const logo = `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-family='${font[0]}' font-weight="${font[1]}" font-style="${font[2]}" font-size="${fs.toFixed(1)}" letter-spacing="${(big ? -fs * rnd(0.12, 0.28) : rnd(-0.3, 0.8)).toFixed(2)}" fill="${rgb(logoCol)}"${big ? ` opacity="${rnd(0.72, 0.92).toFixed(2)}"` : ''} transform="rotate(${rot.toFixed(1)} 50 50)"${big && Math.random() < 0.5 ? ` stroke="${rgb(base)}" stroke-width="0.4"` : ''}>${ab}</text>`.replace(/^/, '<g clip-path="url(#vdLab)">') + '</g>'; /* the logo MASKED BY THE LABEL — a big one is cropped at the label's edge, never spilling onto the grooves, per direct request */
     let blocks = ''; const rows = R([2, 3, 4, 5]), y0 = big ? R([39, 58]) : rnd(51, 53);
     for (let k = 0; k < rows; k++) { const w = rnd(5, 15), y = y0 + k * rnd(2.1, 2.7); if (y > 63 || y < 36) continue; const split = Math.random() < 0.3; const op = rnd(0.45, 0.8).toFixed(2);
       if (split) { const w1 = w * 0.45; blocks += `<rect x="${(50 - w / 2 - 0.6).toFixed(2)}" y="${y.toFixed(2)}" width="${w1.toFixed(2)}" height="1.1" rx="0.4" fill="${rgb(ink)}" opacity="${op}"/><rect x="${(50 - w / 2 + w1 + 0.6).toFixed(2)}" y="${y.toFixed(2)}" width="${(w - w1).toFixed(2)}" height="1.1" rx="0.4" fill="${rgb(ink)}" opacity="${op}"/>`; }
@@ -23846,7 +23863,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
       const L0 = cat(r.L), R0 = cat(r.R), cut = r.maxed ? 0 : Math.round(r.rate * 0.15); if (L0.length > cut + r.rate * 0.06) { r.L = [L0.slice(0, L0.length - cut)]; r.R = [R0.slice(0, R0.length - cut)]; } }
     if (r.mic && r.align != null) { /* LINED UP TO THE 1: the mic started early → that much cut off the front; late → that much silence put in front */
       const cat = parts => { const n = parts.reduce((a, c) => a + c.length, 0), o = new Float32Array(n); let i = 0; parts.forEach(c => { o.set(c, i); i += c.length; }); return o; };
-      const L0 = cat(r.L), R0 = cat(r.R), off = Math.round(r.align * r.rate);
+      const L0 = cat(r.L), R0 = cat(r.R), off = Math.round((r.align - (r.align > 0.15 ? 0.15 : 0)) * r.rate); /* (kept from 150ms BEFORE ● REC too — a hit a touch early still counts; the count-in beeps are long gone by then) */
       if (off >= 0) { r.L = [L0.slice(Math.min(off, L0.length))]; r.R = [R0.slice(Math.min(off, R0.length))]; }
       else { const L1 = new Float32Array(L0.length - off), R1 = new Float32Array(R0.length - off); L1.set(L0, -off); R1.set(R0, -off); r.L = [L1]; r.R = [R1]; }
       r.synced = true; }
@@ -23861,10 +23878,24 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     // SILENCE OFF THE FRONT, per direct request: the take starts where the sound does (the first moment it's above about −30dB of the
     // levelled take), less 5ms so the attack isn't clipped, with a 3ms fade in — so its note lands right on the beat
     { const cat = parts => { const n = parts.reduce((a, c) => a + c.length, 0), o = new Float32Array(n); let i = 0; parts.forEach(c => { o.set(c, i); i += c.length; }); return o; };
+      if (r.mic) { /* THE FIRST PROPER TRANSIENT IS THE START, per direct request — not the first thing above a threshold (breath, room noise,
+         a tap) and not the raw timing: the take's loudness is followed in 2ms steps, the first point that jumps to at least 30% of the take's
+         peak (and well above its noise floor) is the hit, then it's traced back to where that hit's attack actually begins (up to 40ms),
+         2ms of pre-roll and a 2ms fade-in — so the sample STARTS on its hit, and its note on the 1 plays the main bit straight away */
+        const L0 = cat(r.L), R0 = cat(r.R), ws = Math.max(16, Math.round(r.rate * 0.002)), nW = Math.floor(L0.length / ws), env = new Float32Array(nW);
+        for (let k = 0; k < nW; k++) { let m = 0; for (let i = k * ws, e = i + ws; i < e; i++) { const v = Math.max(Math.abs(L0[i]), Math.abs(R0[i])); if (v > m) m = v; } env[k] = m; }
+        let P = 0; for (let k = 0; k < nW; k++) if (env[k] > P) P = env[k];
+        const srt = Array.from(env).sort((a, b) => a - b), floor = srt.length ? srt[Math.floor(srt.length * 0.2)] : 0;
+        if (P < 0.02 || P < floor * 4) { try { _showNotice('NOTHING HEARD — TRY AGAIN, A LITTLE LOUDER'); } catch (e) {} return; }
+        const thr = Math.max(0.3 * P, floor * 6); let k0 = 0; while (k0 < nW && env[k0] < thr) k0++;
+        const back = Math.max(floor * 2.5, 0.06 * P), maxBack = Math.round(0.04 * r.rate / ws); let j = k0; while (j > 0 && k0 - j < maxBack && env[j - 1] > back) j--;
+        const st0 = Math.max(0, j * ws - Math.round(r.rate * 0.002)); const L1 = L0.slice(st0), R1 = R0.slice(st0), F = Math.min(L1.length, Math.round(r.rate * 0.002));
+        for (let i = 0; i < F; i++) { const g = i / F; L1[i] *= g; R1[i] *= g; } r.L = [L1]; r.R = [R1]; r.synced = false; r.trimmed = true; }
+      if (!r.trimmed) {
       const L0 = cat(r.L), R0 = cat(r.R), th = 0.025; let st = 0; if (r.synced) { let hit = false; for (let i = 0; i < L0.length; i++) if (Math.abs(L0[i]) >= th || Math.abs(R0[i]) >= th) { hit = true; break; } if (!hit) { try { _showNotice('NOTHING HEARD — TRY AGAIN, A LITTLE LOUDER'); } catch (e) {} return; } { const F = Math.min(L0.length, Math.round(r.rate * 0.003)); for (let i = 0; i < F; i++) { const g = i / F; L0[i] *= g; R0[i] *= g; } } r.L = [L0]; r.R = [R0]; } else { /* (a synced take keeps its timing — no silence trimmed off the front) */ while (st < L0.length && Math.abs(L0[st]) < th && Math.abs(R0[st]) < th) st++;
       if (st >= L0.length) { try { _showNotice('NOTHING HEARD — TRY AGAIN, A LITTLE LOUDER'); } catch (e) {} return; }
       st = Math.max(0, st - Math.round(r.rate * 0.005)); const L1 = L0.slice(st), R1 = R0.slice(st), F = Math.min(L1.length, Math.round(r.rate * 0.003));
-      for (let i = 0; i < F; i++) { const g = i / F; L1[i] *= g; R1[i] *= g; } r.L = [L1]; r.R = [R1]; } }
+      for (let i = 0; i < F; i++) { const g = i / F; L1[i] *= g; R1[i] *= g; } r.L = [L1]; r.R = [R1]; } } }
     const total = r.L.reduce((a, c) => a + c.length, 0); if (total < r.rate * 0.05) { try { _showNotice('TOO SHORT — HOLD THE SPOOL'); } catch (e) {} return; }
     // ROUNDED BACK TO WHOLE QUARTER NOTES, per direct request: the grab is trimmed down to the nearest whole number of quarter notes at the
     // tempo (never less than one — a grab shorter than a quarter is padded with silence up to it), so it plays back in time
