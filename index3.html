@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-03 18:26:10 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-03 18:29:52 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3220,7 +3220,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-03 18:26:10 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-03 18:29:52 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7245,7 +7245,7 @@ function _sampColor() {
     const lum = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255; document.documentElement.style.setProperty('--lane-color-sample', col); document.documentElement.style.setProperty('--lane-color-sample-text', lum > 0.55 ? '#111' : '#fff'); return col;
   } catch (e) { return '#24b3a6'; } }
 function _sampAddTrack(S) {
-  const top = NUM_TRACKS, ok = tr => !trackSweep[tr] && !(window._fourTrack && window._ftHidden && window._ftHidden.includes(tr)); // (never a set-aside track in 4-TRACK MODE)
+  const top = NUM_TRACKS, ok = tr => !trackSweep[tr] && !(window._fourTrack && window._ftHidden && window._ftHidden.includes(tr)) && !_isBeatOwnedTrack(tr); // (never a set-aside track in 4-TRACK MODE — nor a track the DRUM PATTERN owns: JAZZ's snare / ride / sidestick etc. — replacing one of those took that part out of the beat, per direct report)
   // UP TO SIX SAMPLES, per direct request: PERCUSSION tracks first, then the drum pattern's own tracks, then TONAL tracks, and the BASS
   // last of all — every unlocked track can end up a SAMPLE track. Only once they're ALL samples is the oldest one replaced.
   // ORDER, per direct request: PERCUSSION tracks → DRUM (kit) tracks → COMP instruments → LEAD instruments → the BASS. A new recording always
@@ -7317,7 +7317,7 @@ function _sampToJibul(srcTr) {
     cur = { s: s2, len: 1, m, acc: rms[s2] >= pk * 0.6 }; notes.push(cur); }
   if (!notes.length) { try { _showNotice('NO NOTES FOUND IN THAT SAMPLE'); } catch (e) {} return false; }
   /* the new track: where a new sample would go — never a sample track, a locked one or one set aside */
-  const ok = tr => !trackSweep[tr] && !(window._fourTrack && window._ftHidden && window._ftHidden.includes(tr)) && !_isSampKey(trackInstruments[tr]);
+  const ok = tr => !trackSweep[tr] && !(window._fourTrack && window._ftHidden && window._ftHidden.includes(tr)) && !_isSampKey(trackInstruments[tr]) && !_isBeatOwnedTrack(tr);
   const tier = tr => { const k = trackInstruments[tr], g = INSTRUMENTS[k] && INSTRUMENTS[k].group; if (_BASS_KEYS_FOR_TRIM.has(k)) return 4; if (TONAL_KEYS.has(k)) return LEAD_INSTRUMENT_KEYS.has(k) ? 3 : 2; return g === 'kit' ? 1 : 0; };
   const idle = tr => (grid[tr].some(v => v > 0) && !trackMuted[tr]) ? 1 : 0;
   const cands = []; for (let t = 0; t < NUM_TRACKS; t++) if (ok(t)) cands.push(t); cands.sort((a, b) => (tier(a) - tier(b)) || (idle(a) - idle(b)) || (b - a));
