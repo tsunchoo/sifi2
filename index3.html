@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-03 00:13:24 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-03 00:22:16 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -1930,7 +1930,7 @@ html body.bg-dark .track-ctrl-row.row-muted.row-muted.row-muted .lock-btn.lock-b
 @keyframes sampCurPulse { 0%, 100% { box-shadow: 0 0 6px 1px color-mix(in srgb, var(--play-flash-color, #f8ff00) 70%, transparent); filter: brightness(1); } 50% { box-shadow: 0 0 18px 5px color-mix(in srgb, var(--play-flash-color, #f8ff00) 85%, transparent); filter: brightness(1.12); } }
 #sampWin .samp-name[readonly] { cursor: pointer; caret-color: transparent; -webkit-user-select: none; user-select: none; } #sampWin .samp-row.editing .samp-name { background: #fff; outline: 2px solid #555; }
 #sampWin .samp-play, #sampWin .samp-use { border: none; background: #555; color: #fff; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 0.72rem; letter-spacing: 1px; height: 36px; min-width: 40px; padding: 0 10px; touch-action: manipulation; }
-#sampWin .samp-use[disabled] { background: #999; }
+#sampWin .samp-use[disabled] { background: #999; } #sampWin .samp-del { background: #7a2a2a; } #sampWin .samp-del[data-sure='1'] { background: #e0201c; font-size: 0.62rem; }
 #sampWin .samp-name { flex: 1; min-width: 0; height: 36px; border: none; background: #e4ddd0; padding: 0 8px; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: 1px; text-transform: uppercase; color: #222; border-radius: 0; }
 #sampWin .samp-info { font-family: 'DM Sans', sans-serif; font-size: 0.66rem; font-weight: 700; color: #666; white-space: nowrap; }
 #sampWin .samp-win-empty { font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 0.8rem; padding: 18px 0; color: #555; }
@@ -3211,7 +3211,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-03 00:13:24 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-03 00:22:16 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7279,6 +7279,47 @@ function _sampDelete(tr) {
   try { _sampGC(); } catch (e) {} try { _showNotice(`SAMPLE DELETED — THE NEXT ONE GOES ON TRACK ${tr + 1}`); } catch (e) {}
   return true;
 }
+// SWIPE RIGHT ON A SAMPLE TRACK → A JIBUL TRACK OF IT, per direct request: the sample is listened to in 16th-note slices (up to 16 — one
+// bar, from the 1), each slice's PITCH found (YIN) and snapped to the nearest real note (A440 semitones), and turned into JIBUL notes on a
+// new INST track — a held pitch becomes one long (legato) note, a new pitch or a fresh hit starts a new one, loud hits are accents. The new
+// track goes where a new sample would (percussion first, never another sample track).
+function _sampPitchYin(x, rate, fMin, fMax) {
+  const maxLag = Math.min(Math.floor(rate / fMin), Math.floor(x.length / 2) - 1), minLag = Math.max(2, Math.floor(rate / fMax)); if (maxLag <= minLag + 2) return 0;
+  const W = x.length - maxLag, d = new Float32Array(maxLag + 1);
+  for (let tau = 1; tau <= maxLag; tau++) { let sum = 0; for (let i = 0; i < W; i++) { const v = x[i] - x[i + tau]; sum += v * v; } d[tau] = sum; }
+  let run = 0; const cm = new Float32Array(maxLag + 1); cm[0] = 1; for (let tau = 1; tau <= maxLag; tau++) { run += d[tau]; cm[tau] = run > 0 ? d[tau] * tau / run : 1; }
+  let T = -1; for (let tau = minLag; tau <= maxLag; tau++) { if (cm[tau] < 0.15) { while (tau + 1 <= maxLag && cm[tau + 1] < cm[tau]) tau++; T = tau; break; } }
+  if (T < 0) return 0; const a = cm[T - 1] || cm[T], b = cm[T], c = cm[T + 1] || cm[T], den = a - 2 * b + c; const Tf = den ? T + 0.5 * (a - c) / den : T;
+  return rate / Tf; }
+function _sampToJibul(srcTr) {
+  const S = _sampOf(srcTr); if (!S) return false;
+  const rate = S.rate, len = S.len, mono = new Float32Array(len); for (let i = 0; i < len; i++) mono[i] = 0.5 * (S.L[i] + S.R[i]);
+  let sd = 0.125; try { sd = stepDuration(); } catch (e) {} const sN = Math.round(sd * rate), steps = Math.max(1, Math.min(NUM_STEPS, Math.ceil(len / sN - 0.25)));
+  const rms = [], f0 = [];
+  for (let s2 = 0; s2 < steps; s2++) { const a = s2 * sN, b = Math.min(len, a + sN); let e = 0; for (let i = a; i < b; i++) e += mono[i] * mono[i]; rms.push(b > a ? Math.sqrt(e / (b - a)) : 0);
+    const off = Math.min(Math.round(0.015 * rate), Math.floor(sN * 0.2)), fa = a + off, fb = Math.min(len, fa + Math.max(Math.round(0.045 * rate), sN - off));
+    f0.push(fb - fa > Math.round(rate / 70) * 2 + 8 ? _sampPitchYin(mono.subarray(fa, fb), rate, 70, 1000) : 0); }
+  const pk = Math.max(...rms, 1e-9), thr = Math.max(pk * 0.12, 0.003);
+  const midi = f => Math.round(69 + 12 * Math.log2(f / 440)), hz = m => { let f = 440 * Math.pow(2, (m - 69) / 12); while (f < 98) f *= 2; while (f > 880) f /= 2; return f; };
+  const notes = []; let cur = null;
+  for (let s2 = 0; s2 < steps; s2++) { const act = rms[s2] > thr && f0[s2] > 0; if (!act) { cur = null; continue; }
+    const m = midi(f0[s2]), reHit = s2 > 0 && rms[s2] > rms[s2 - 1] * 1.6;
+    if (cur && cur.m === m && !reHit) { cur.len++; continue; }
+    cur = { s: s2, len: 1, m, acc: rms[s2] >= pk * 0.6 }; notes.push(cur); }
+  if (!notes.length) { try { _showNotice('NO NOTES FOUND IN THAT SAMPLE'); } catch (e) {} return false; }
+  /* the new track: where a new sample would go — never a sample track, a locked one or one set aside */
+  const ok = tr => !trackSweep[tr] && !(window._fourTrack && window._ftHidden && window._ftHidden.includes(tr)) && !_isSampKey(trackInstruments[tr]);
+  const tier = tr => { const k = trackInstruments[tr], g = INSTRUMENTS[k] && INSTRUMENTS[k].group; if (_BASS_KEYS_FOR_TRIM.has(k)) return 4; if (TONAL_KEYS.has(k)) return LEAD_INSTRUMENT_KEYS.has(k) ? 3 : 2; return g === 'kit' ? 1 : 0; };
+  const idle = tr => (grid[tr].some(v => v > 0) && !trackMuted[tr]) ? 1 : 0;
+  const cands = []; for (let t = 0; t < NUM_TRACKS; t++) if (ok(t)) cands.push(t); cands.sort((a, b) => (tier(a) - tier(b)) || (idle(a) - idle(b)) || (b - a));
+  const tr = cands.length ? cands[0] : -1; if (tr < 0) { try { _showNotice('NO FREE TRACK FOR THE JIBUL NOTES'); } catch (e) {} return false; }
+  try { if (autoShiftStops[tr]) autoShiftStops[tr](); } catch (e) {} try { if (trackChink[tr]) _setChink(tr, false); } catch (e) {}
+  selectSound(tr, 'jibul');
+  grid[tr].fill(0); trackLegatoLen[tr] = {}; trackPitchOverride[tr] = {}; trackOffset[tr] = 0; trackMuted[tr] = false; try { updateTrackMute(tr); } catch (e) {}
+  notes.forEach(nt => { grid[tr][nt.s] = nt.acc ? 2 : 1; trackPitchOverride[tr][nt.s] = hz(nt.m); if (nt.len > 1) trackLegatoLen[tr][nt.s] = nt.len; });
+  try { redrawTrackCells(tr); } catch (e) {} try { updateLegatoVisuals(); } catch (e) {} try { _syncMusicBus(); } catch (e) {} try { markModified(); } catch (e) {}
+  try { _showNotice(`JIBUL — ${notes.length} NOTE${notes.length === 1 ? '' : 'S'} FROM ${INSTRUMENTS[trackInstruments[srcTr]].name}, ON TRACK ${tr + 1}`); } catch (e) {}
+  return true; }
 // SAMPLES WINDOW, per direct request: HOLD a SAMPLE track's name → every recorded sample in a list. Tap ▶ to hear one, tap its NAME to rename
 // it, tap USE to put it on this track (its notes are kept, each now as long as the new sample). The one on the track now is marked.
 function _sampWinClose() { const w = document.getElementById('sampWin'); if (w) w.classList.remove('visible'); }
@@ -7316,7 +7357,10 @@ function _openSampWin(tr) {
     nm.addEventListener('change', commit); nm.addEventListener('blur', commit); nm.addEventListener('keydown', e => { if (e.key === 'Enter') nm.blur(); });
     const ed = document.createElement('button'); ed.className = 'samp-play samp-edit'; ed.textContent = '✎'; ed.setAttribute('aria-label', 'Rename');
     ed.addEventListener('click', e => { e.stopPropagation(); nm.readOnly = false; row.classList.add('editing'); nm.focus(); try { nm.select(); } catch (er) {} });
-    row.append(play, nm, ed); list.appendChild(row); });
+    const del = document.createElement('button'); del.className = 'samp-play samp-del'; del.textContent = '✕'; del.setAttribute('aria-label', 'Delete');
+    del.addEventListener('click', e => { e.stopPropagation(); if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'DELETE?'; setTimeout(() => { if (del.isConnected) { del.dataset.sure = ''; del.textContent = '✕'; } }, 2500); return; }
+      let onAny = false; for (let t = 0; t < NUM_TRACKS; t++) if (trackInstruments[t] === key) { onAny = true; _sampDelete(t); } if (!onAny) { S.deleted = true; try { _sampGC(); } catch (er) {} } _openSampWin(tr); }); /* DELETE (moved here from the swipe — tap twice to be sure) */
+    row.append(play, nm, ed, del); list.appendChild(row); });
   w.classList.add('visible');
 }
 function _sampGC() { if (window._autosaveDeclinedPending || window._autosaveRestoring) return; // (not while RESTORE LAST SESSION? is still on offer) // (the memory let go once a sample's no longer on any track — NOR in the A/B recall, a SAVE SLOT or a pending swap, per direct request)
@@ -26822,8 +26866,8 @@ function fullReset() {
           try { _btnSwipeFx(document.getElementById(`tbtn-${_nameHoldTr}`), -1); } catch (e) {}
           if (!trackInstrumentBack(_nameHoldTr)) { try { _showNotice('NO EARLIER INSTRUMENT'); } catch (e) {} }
         }
-        else if (dx > 0 && _isSampKey(trackInstruments[_nameHoldTr]) && trackInstruments[_nameHoldTr] !== 'samp0') { // a SAMPLE track: RIGHT = DELETE the sample (the next recording goes here), per direct request
-          try { _btnSwipeFx(document.getElementById(`tbtn-${_nameHoldTr}`), 1); } catch (e) {} _sampDelete(_nameHoldTr);
+        else if (dx > 0 && _isSampKey(trackInstruments[_nameHoldTr]) && trackInstruments[_nameHoldTr] !== 'samp0') { // a SAMPLE track: RIGHT = a new JIBUL track playing the sample's notes, per direct request (deleting is in the SAMPLES window now)
+          try { _btnSwipeFx(document.getElementById(`tbtn-${_nameHoldTr}`), 1); } catch (e) {} _sampToJibul(_nameHoldTr);
         }
         else if (dx > 0 && !document.body.classList.contains('lock-swap')) { // RIGHT = NEW INSTRUMENT — SWAPPED, per direct request (was LEFT)
           try { _btnSwipeFx(document.getElementById(`tbtn-${_nameHoldTr}`), 1); } catch (e) {} // (the new name slides in from the left, with the swipe)
