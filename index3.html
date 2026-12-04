@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-04 04:56:18 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-04 05:02:58 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3227,7 +3227,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-04 04:56:18 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-04 05:02:58 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -22737,6 +22737,10 @@ function wireRandomizeButton(btn, tr) {
   // Single tap: pulse red, randomize this track on next downbeat (or immediately if stopped)
   const doSingleTap = () => {
     if (autoInterval) { stopAuto(); return; }
+    if (_isSampKey(trackInstruments[tr])) { /* a SAMPLE track: the + picks ANOTHER SAMPLE from the bank (keeping the notes), per direct request */
+      const cur = trackInstruments[tr], bank = _sampBankKeys().filter(k => k !== cur); unmuteIfNeeded();
+      if (bank.length) { const k = bank[Math.floor(Math.random() * bank.length)]; try { _sampUse(tr, +k.slice(4)); } catch (e) {} }
+      btn.style.background = document.body.classList.contains('track-btn-lights') ? 'var(--top-row-pressed-bg)' : 'var(--track-btn-on-color, #0081FE)'; setTimeout(() => { btn.style.background = ''; btn.style.color = ''; }, 300); return; }
     try { const g = btn.querySelector('.glyph'), br = btn.getBoundingClientRect(), gr = g.getBoundingClientRect(); // the >> scrolls through, like the main >> button
       btn.style.setProperty('--scr-out', Math.ceil(br.right - gr.left) + 'px'); btn.style.setProperty('--scr-in', -Math.ceil(gr.right - br.left) + 'px');
       btn.classList.remove('trk-scroll'); void btn.offsetWidth; btn.classList.add('trk-scroll'); clearTimeout(btn._scrT); btn._scrT = setTimeout(() => btn.classList.remove('trk-scroll'), 1200); } catch (e) {}
@@ -22762,6 +22766,11 @@ function wireRandomizeButton(btn, tr) {
   // wall-clock timer, so new notes can't land mid-measure.
   const doDoubleTap = () => {
     if (autoInterval) { stopAuto(); return; }
+    if (_isSampKey(trackInstruments[tr]) || (window._sampDblFrom === tr && Date.now() - (window._sampDblAt || 0) < 600)) { /* a SAMPLE track: DOUBLE-tap = a NEW INSTRUMENT instead of the sample (fresh notes for it), per direct request */
+      window._sampDblFrom = null; let k = null; try { k = _pickReleaseInstrument(tr); } catch (e) {} if (!k) return;
+      try { const pv = _sampVoice[tr]; if (pv) { pv.g.gain.value = 0; pv.src.stop(); } delete _sampVoice[tr]; } catch (e) {}
+      selectSound(tr, k); grid[tr].fill(0); trackLegatoLen[tr] = {}; try { delete trackPitchOverride[tr]; } catch (e) {} if (window._sampTopTr === tr) window._sampTopTr = null;
+      try { randomizeTrack(tr); } catch (e) {} try { redrawTrackCells(tr); } catch (e) {} try { updateLegatoVisuals(); } catch (e) {} try { _updateEmptyTrackVisuals(); } catch (e) {} try { markModified(); } catch (e) {} return; }
     if (_isBeatOwnedTrack(tr) || _isSampKey(trackInstruments[tr])) { if (!_isSampKey(trackInstruments[tr])) { try { _showNotice('THIS TRACK BELONGS TO THE DRUM PATTERN — NO AUTO NOTES'); } catch (e) {} } return; } /* (a SAMPLE track: quietly no AUTO NOTES — no message, per direct request) */ // a DRUM PATTERN's own track (DISCO's hihat etc.) never goes into AUTO NOTES, per direct request
     btn.classList.add('rand-auto');
     _setRandBtnLabel(btn, true);
