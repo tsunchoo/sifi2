@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-04 05:34:42 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-04 05:49:01 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -487,6 +487,7 @@ html body.four-track.four-stretch #seqWrap .step-cell { aspect-ratio: auto !impo
 html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell:is(.on, .soft):not(.legato-start):not(.legato-tail):not(.split32)::after,
 html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell:not(.on):not(.soft):not(.legato-tail):not(.split32)::after { border-radius: 9999px / calc(9999px / var(--sk-sy, 1)) !important; }
 html body:not(.note-markers-circle) #seqWrap .step-lane-cells { padding-top: 6px; box-sizing: content-box; } /* SQUARE markers (MOND etc.): a gap between the track's name row and its notes, like the other display modes have, per direct report — the full-height squares and phrases were touching it */
+html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell:not(.on):not(.legato-start):not(.legato-tail):not(.split32)::after { transform-origin: 50% var(--sk-note-r, 50%) !important; } /* STRETCH, ROUND MARKERS: EMPTY steps (and soft notes) on the SAME CENTRE LINE as the notes, per direct request — the stretch scales each marker about its own middle BEFORE the shared -50% lift, so a marker's centre rose by half ITS OWN height times the stretch: the big notes rose ~6px more than the small empties, which sat low. Scaling every marker about the NOTE's half-height (--sk-note-r) puts them all on one line. */
 html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap .step-cell::after { transform-origin: 50% 0 !important; } /* SQUARES in STRETCH grow DOWN from their top (not out from their middle, which pushed the tops up into the name row) */
 html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap :not(.auto-notes-lane) > .step-cell.step-cell.legato-tail::after { top: 0 !important; bottom: auto !important; height: var(--sk-note-r, 7.6px) !important; } /* SQUARE markers (MOND etc.) in STRETCH: the phrase's TAIL is half a note's height, top-aligned with its full-square first note — the same look as without STRETCH — instead of the full (doubly stretched) row height, per direct report */
 html body.four-track.four-stretch.note-markers-circle #seqWrap :not(.auto-notes-lane) > .step-cell.step-cell:is(.legato-start, .legato-tail)::after { top: calc(50% - var(--sk-note-r, 7.6px) * var(--sk-sy, 1)) !important; bottom: auto !important; height: calc(var(--sk-note-r, 7.6px) * 2) !important; } /* (and on the same centre line as the single notes) */ /* STRETCH: LEGATO phrases the SAME HEIGHT as single notes, per direct report — their top/bottom insets came off the (taller) stretched cell AND then got the stretch on top, so they stood much taller; now they're a single note's height, centred, stretched the same */
@@ -3221,7 +3222,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-04 05:34:42 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-04 05:49:01 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -4520,7 +4521,6 @@ const INSTRUMENTS = {
   sbass4: { name: 'PUNK BASS',   soft: null, accent: null, group: 'tonal' },
   dbass:  { name: 'DOUBLE BASS', soft: null, accent: null, group: 'tonal' },
   pbass:  { name: 'PULSE BASS',  soft: null, accent: null, group: 'tonal' },
-  bitbass:{ name: 'BIT BASS',    soft: null, accent: null, group: 'tonal' }, // BIT TRILL's bass version, per direct request
 };
 const INSTRUMENT_KEYS = Object.keys(INSTRUMENTS);
 let ctx = null, masterGain = null;
@@ -6550,7 +6550,7 @@ function randomizeCurrentInstruments(opts) {
   // (whether or not WILD MODE is on), so saving the result into a save
   // slot gives that slot its own distinct color too.
   _recallSnapB = snapshotState();
-  const isBass = k => ['sbass','sbass3','sbass4','dbass','pbass','bitbass','sludge'].includes(k);
+  const isBass = k => ['sbass','sbass3','sbass4','dbass','pbass','sludge'].includes(k);
   const isPad = k => ['fflute','blunt','sstring','sleg','opening','drone','denial'].includes(k); // (+ KATHEDRA)
   const groupOf = k => {
     const g = INSTRUMENTS[k] && INSTRUMENTS[k].group;
@@ -6578,8 +6578,12 @@ function randomizeCurrentInstruments(opts) {
     const cur = trackInstruments[tr];
     if (!cur || !INSTRUMENTS[cur]) continue;
     if (!grid[tr].some(v => v > 0) && !_trackInstrumentTouched[tr]) continue;
-    const grp = groupOf(cur);
-    const options = INSTRUMENT_KEYS.filter(k => k !== cur && groupOf(k) === grp && !clashes(k, tr));
+    const grp = _isSampKey(cur) ? 'sample' : groupOf(cur), _sBank = (window._inclSamp || grp === 'sample') ? _sampBankKeys().filter(k => k !== cur && !deck.includes(k)) : [];
+    if (cur === 'samp0' || (cur === 'jibul' && window._jibulFromSamp && typeof window._jibulFromSamp[tr] === 'number')) continue; // (an empty sample slot / a JIBUL made from a sample stay put)
+    // SAMPLES, per direct request: with INCL SAMPLED TRACKS each recording is ONE MORE OPTION here, like any instrument (never for a bass); a SAMPLE
+    // track swaps to another recording — or, with INCL SAMPLED TRACKS, to any lead / comp / pad as well
+    const options = grp === 'sample' ? _sBank.concat(window._inclSamp ? INSTRUMENT_KEYS.filter(k => ['lead', 'comp', 'pad'].includes(groupOf(k)) && !_isSampKey(k) && !clashes(k, tr)) : [])
+      : INSTRUMENT_KEYS.filter(k => k !== cur && groupOf(k) === grp && !_isSampKey(k) && !clashes(k, tr)).concat(['lead', 'comp', 'pad'].includes(grp) ? _sBank : []); /* (a recording counts as a tonal instrument — the LEAD / COMP / PAD pools, never a bass, kit or percussion) */
     if (!options.length) continue;
     const k = options[Math.floor(Math.random() * options.length)];
     deck[tr] = k;
@@ -6588,7 +6592,7 @@ function randomizeCurrentInstruments(opts) {
     const _tr = tr, _muted = mutedBefore[tr];
     // CASCADE top to bottom (track 1 → 6), per direct request: each changing track starts its name shuffle one stagger step
     // after the one above, shuffles for the full NAME_SHUFFLE_MS, then lands — so the shuffle rolls down the tracks.
-    const _pool = INSTRUMENT_KEYS.filter(x => groupOf(x) === grp && INSTRUMENTS[x] && x !== 'toms');
+    const _pool = grp === 'sample' ? options.slice() : INSTRUMENT_KEYS.filter(x => groupOf(x) === grp && INSTRUMENTS[x] && x !== 'toms' && !_isSampKey(x));
     _swaps.push({ _tr, k, _muted, _pool });
     changed++;
   }
@@ -6610,7 +6614,7 @@ function randomizeCurrentInstruments(opts) {
     _randInstTimers.push(setTimeout(() => { _shBox.sh = _startNameShuffle(_tr, _pool); }, _startDelay));
     _randInstTimers.push(setTimeout(() => {
       const _sh = _shBox.sh;
-      try { clearInterval(_sh && _sh.iv); selectSound(_tr, k); if (_muted) { trackMuted[_tr] = true; updateTrackMute(_tr); } redrawTrackCells(_tr, true); } catch (e) { console.error('instrument swap failed', e); }
+      try { clearInterval(_sh && _sh.iv); if (_isSampKey(k)) _sampUse(_tr, +k.slice(4)); else { if (_isSampKey(trackInstruments[_tr])) { try { _sampSilence(_tr); } catch (e) {} if (window._sampTopTr === _tr) window._sampTopTr = null; } selectSound(_tr, k); } if (_muted) { trackMuted[_tr] = true; updateTrackMute(_tr); } redrawTrackCells(_tr, true); } catch (e) { console.error('instrument swap failed', e); }
       _endNameShuffle(_sh); try { playFlipSound(); } catch (e) {} // FLIP sound for each instrument that changes
     }, _landAt));
   });
@@ -6651,7 +6655,7 @@ function _btnSwipeFx(el, dir) {
 }
 function swapTrackInstrumentInGroup(tr, anyGroup, avoidKey) { // anyGroup (double-tap): pick from EVERY instrument, whatever its group — drums <-> percussion <-> tonal
   const cur = trackInstruments[tr]; if (!cur || !INSTRUMENTS[cur]) return false;
-  const isBass = k => ['sbass','sbass3','sbass4','dbass','pbass','bitbass','sludge'].includes(k);
+  const isBass = k => ['sbass','sbass3','sbass4','dbass','pbass','sludge'].includes(k);
   const isPad = k => ['fflute','blunt','sstring','sleg','opening','drone','denial'].includes(k); // (+ KATHEDRA)
   // Tonal non-bass instruments split three ways for the asterisk: PADS, LEAD (one-voice instruments — see _LEAD_MONO) and COMP
   // (chords / stacked / layered voices). A single tap only ever swaps within the track's own group.
@@ -6679,10 +6683,12 @@ function swapTrackInstrumentInGroup(tr, anyGroup, avoidKey) { // anyGroup (doubl
   const inGrp = k => anyGroup ? (['kit', 'perc', 'tonal'].includes(INSTRUMENTS[k] && INSTRUMENTS[k].group) && k !== avoidKey && side(k) !== fromSide && !(otherBass && isBass(k))) : groupOf(k) === grp;
   let options = INSTRUMENT_KEYS.filter(k => k !== cur && inGrp(k) && !clashes(k));
   if (!options.length) options = INSTRUMENT_KEYS.filter(k => k !== cur && inGrp(k) && !trackInstruments.includes(k)); // one-of rules would leave nothing — still never duplicate a track
+  options = options.filter(k => !_isSampKey(k));
+  if (window._inclSamp && !_isSampKey(cur) && cur !== 'samp0' && (anyGroup ? fromSide === 'drum' : ['lead', 'comp', 'pad'].includes(grp))) options = options.concat(_sampBankKeys().filter(k => !trackInstruments.includes(k))); // INCL SAMPLED TRACKS: each recording is ONE MORE OPTION, per direct request
   if (!options.length) return false;
   const wasMuted = trackMuted[tr];
   { const h = (window._instHist = window._instHist || {}); (h[tr] = h[tr] || []).push(cur); if (h[tr].length > 20) h[tr].shift(); } // remembered for the track-name RIGHT swipe (back)
-  selectSound(tr, options[Math.floor(Math.random() * options.length)]);
+  { const nk = options[Math.floor(Math.random() * options.length)]; if (_isSampKey(nk)) _sampUse(tr, +nk.slice(4)); else selectSound(tr, nk); }
   if (wasMuted) { trackMuted[tr] = true; updateTrackMute(tr); }
   redrawTrackCells(tr, true);
   // the old name vanishes and the new one slides in from the left over the asterisk animation's length (same slide as the song name's scroll-left)
@@ -6837,7 +6843,7 @@ function triggerFxEnvelope(tr, time) {
   // — built for percussive one-shots — was stacking a fresh +4.6dB attack
   // spike on top of already-summed sustained layers every single hit,
   // which is what let FX-engaged TEXTURE distort the whole mix.
-  if (['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'bitbass', 'sstring', 'sleg', 'fflute', 'blunt', 'opening', 'tralaarp', 'ballsac', 'amlgm'].includes(trackInstruments[tr])) return;
+  if (['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'sstring', 'sleg', 'fflute', 'blunt', 'opening', 'tralaarp', 'ballsac', 'amlgm'].includes(trackInstruments[tr])) return;
   const g = trackFxNodes[tr].envGain;
   if (!g) return;
   const t0 = Math.max(time, ctx.currentTime);
@@ -7019,7 +7025,7 @@ function setFxActive(tr, fxVal) {
   const now = ctx.currentTime;
   // Basses keep the fully-wet routing exactly as it was before the 80/20
   // blend was introduced; every other instrument uses the new 20% wet mix.
-  const isBass = ['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'bitbass', 'sludge', 'sstring', 'sleg', 'fflute', 'blunt', 'opening', 'tralaarp', 'ballsac'].includes(trackInstruments[tr]);
+  const isBass = ['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'sludge', 'sstring', 'sleg', 'fflute', 'blunt', 'opening', 'tralaarp', 'ballsac'].includes(trackInstruments[tr]);
   const wetAmt = isBass ? 1 : 0.2;
   const dryAmt = isBass ? 0 : 0.8;
   dryGain.gain.cancelScheduledValues(now); dryGain.gain.setValueAtTime(on ? dryAmt : 1, now);
@@ -7391,14 +7397,18 @@ function setInclSamp(on) { window._inclSamp = !!on; try { localStorage.setItem('
 function _sampBankKeys() { return Object.values(window._sampBufs || {}).filter(S => S && S.n && !S.deleted && INSTRUMENTS['samp' + S.n]).sort((a, b) => a.n - b.n).map(S => 'samp' + S.n); }
 function _inclSampKeys(forKey) { if (!window._inclSamp) return []; if (forKey && (_BASS_KEYS_FOR_TRIM.has(forKey) || _isSampKey(forKey))) return []; return _sampBankKeys(); }
 function _pickSoundKey(tr, k) { if (_isSampKey(k)) { const was = trackInstruments[tr]; _sampUse(tr, +k.slice(4)); try { closeSoundPicker(); } catch (e) {} try { document.getElementById('soundPicker').classList.remove('visible'); } catch (e) {} return was !== k; } const was = trackInstruments[tr]; selectSound(tr, k); return was !== k; }
-function _sampRandomizeTracks() { /* a NEW PATTERN: each eligible track has the same sort of chance of landing on a sample as on any one instrument — up to 2 per pattern */
+function _sampRandomizeTracks() { /* a NEW PATTERN with INCL SAMPLED TRACKS: EVERY SAMPLE counts as ONE MORE INSTRUMENT in the random choice, per direct
+  request — a track lands on a sample with the chance (samples not yet used) / (samples not yet used + the instruments it could have had), so the more
+  recordings there are, the more often they come up; no cap of its own (was at most 2 a pattern), never the same sample twice, never a bass */
   if (!window._inclSamp) return; const bank = _sampBankKeys(); if (!bank.length) return;
-  const p = Math.min(0.35, bank.length / (bank.length + 12)); let n = 0; const used = new Set(trackInstruments.filter(_isSampKey));
+  const M = INSTRUMENT_KEYS.filter(k => INSTRUMENTS[k] && ['kit', 'perc', 'tonal'].includes(INSTRUMENTS[k].group) && !_BASS_KEYS_FOR_TRIM.has(k) && !_isSampKey(k)).length || 40;
+  const used = new Set(trackInstruments.filter(_isSampKey));
   const order = [...Array(NUM_TRACKS).keys()].sort(() => Math.random() - 0.5);
-  for (const tr of order) { if (n >= 2) break; const k = trackInstruments[tr];
+  for (const tr of order) { const k = trackInstruments[tr];
     if (!k || _isSampKey(k) || _BASS_KEYS_FOR_TRIM.has(k) || (window._jibulFromSamp && typeof window._jibulFromSamp[tr] === 'number') || trackSweep[tr] || _isBeatOwnedTrack(tr) || (window._fourTrack && window._ftHidden && window._ftHidden.includes(tr))) continue;
-    if (Math.random() >= p) continue; const free = bank.filter(b => !used.has(b)), pool = free.length ? free : bank, pick = pool[Math.floor(Math.random() * pool.length)];
-    try { _sampUse(tr, +pick.slice(4)); used.add(pick); n++; } catch (e) {} } }
+    const free = bank.filter(b => !used.has(b)); if (!free.length) break;
+    if (Math.random() >= free.length / (free.length + M)) continue; const pick = free[Math.floor(Math.random() * free.length)];
+    try { _sampUse(tr, +pick.slice(4)); used.add(pick); } catch (e) {} } }
 // A/B — SAMPLE ⇄ MIDI, per direct request: a sample that's been turned into notes keeps BOTH versions, and its row in the SAMPLES window
 // gets an A/B switch (the top row's A/B, scaled down): A = the sample on the track, B = its JIBUL notes. Each side remembers its own notes.
 function _sampIsMidiOn(tr, n) { return trackInstruments[tr] === 'jibul' && window._jibulFromSamp && window._jibulFromSamp[tr] === n; }
@@ -7526,7 +7536,6 @@ function playBuffer(key, isAccent, time, tr, stepIdx) {
   if (key === 'sbass4')  { return; }
   if (key === 'dbass')   { return; }
   if (key === 'pbass')   { return; } // handled in scheduler
-  if (key === 'bitbass') { return; } // handled in scheduler
   if (key === 'stab')    { return; }
   if (key === 'bashp')    { return; }
   if (key === 'denial')   { return; }
@@ -7777,7 +7786,7 @@ function _setChink(tr, on) {
   try { g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(on ? 0 : 1, now); } catch (e) {}
 }
 // No CHOKE on basses (pads allowed again — later choke), per direct request (RAND never gives it to them, and their FX button skips the CHK stop)
-const _NO_CHOKE_KEYS = new Set(['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'bitbass', 'sludge', 'magic', 'dronePlus', 'amlgm']); // PADS allowed again, per direct request — they choke LATER (see _CHOKE_PAD_EXTRA)
+const _NO_CHOKE_KEYS = new Set(['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'sludge', 'magic', 'dronePlus', 'amlgm']); // PADS allowed again, per direct request — they choke LATER (see _CHOKE_PAD_EXTRA)
 const _CHOKE_PADS = new Set(['fflute', 'blunt', 'sstring', 'sleg', 'opening', 'drone']);
 const _CHOKE_PAD_EXTRA = 0.12; // pads hold open this much longer again on top of their own attack, so the choke cuts in noticeably later than on other notes
 const _NO_RAND_CHK = new Set(['skick', 'sidestick', 'shihat']); // RAND never wastes CHK on KICK / SIDESTICK / HIHAT, per direct request (still selectable by hand)
@@ -8115,7 +8124,7 @@ function scheduler() {
       for (let tr = 0; tr < NUM_TRACKS; tr++) {
         grid[tr] = [...snap.grid[tr]];
         trackOffset[tr] = snap.trackOffset[tr];
-        trackInstruments[tr] = snap.trackInstruments[tr] === 'rhodes' ? 'bittrl' : snap.trackInstruments[tr] === 'chug' ? 'jibul' : snap.trackInstruments[tr]; // (ARP retired → BIT TRILL)
+        trackInstruments[tr] = snap.trackInstruments[tr] === 'rhodes' ? 'bittrl' : snap.trackInstruments[tr] === 'chug' ? 'jibul' : snap.trackInstruments[tr] === 'bitbass' ? 'pbass' : snap.trackInstruments[tr]; // (ARP retired → BIT TRILL; BIT BASS retired → PULSE BASS)
         trackMuted[tr] = snap.trackMuted[tr];
         if (snap.trackBassScale?.[tr]) trackBassScale[tr] = [...snap.trackBassScale[tr]];
         else delete trackBassScale[tr];
@@ -8290,7 +8299,7 @@ function fireStepAudio(step, t) {
         if (trackChink[tr]) _chinkHit(tr, t, val === 2, gs); // CHOKE: open the gate for just a blip on this hit
         if (tr !== 0) duckEchoTrack(t); // TEXTURE gets pumped by everything else going on
         const key = trackInstruments[tr];
-        if (key === 'bittrl' || key === 'bitbass' || key === 'sbass' || key === 'sbass3' || key === 'sbass4' || key === 'dbass' || key === 'pbass' || key === 'sludge' || key === 'stab' || key === 'chug' || key === 'bashp' || key === 'denial' || key === 'jcmgtr' || key === 'sprkls' || key === 'clar' || key === 'sstring' || key === 'sleg' || key === 'sparkle' || key === 'rhodes2' || key === 'sflute' || key === 'spiano' || key === 'satk' || key === 'boog' || key === 'magic' || key === 'fflute' || key === 'blunt' || key === 'damask' || key === 'yamask' || key === 'jibul' || key === 'dulc' || (key === 'opening' || key === 'tralaarp' || key === 'ballsac') || key === 'drone' || key === 'dronePlus' || key === 'underpass') {
+        if (key === 'bittrl' || key === 'sbass' || key === 'sbass3' || key === 'sbass4' || key === 'dbass' || key === 'pbass' || key === 'sludge' || key === 'stab' || key === 'chug' || key === 'bashp' || key === 'denial' || key === 'jcmgtr' || key === 'sprkls' || key === 'clar' || key === 'sstring' || key === 'sleg' || key === 'sparkle' || key === 'rhodes2' || key === 'sflute' || key === 'spiano' || key === 'satk' || key === 'boog' || key === 'magic' || key === 'fflute' || key === 'blunt' || key === 'damask' || key === 'yamask' || key === 'jibul' || key === 'dulc' || (key === 'opening' || key === 'tralaarp' || key === 'ballsac') || key === 'drone' || key === 'dronePlus' || key === 'underpass') {
           const scale = trackBassScale[tr] || [110];
           const noteIdx = gs % scale.length;
           const freq = (trackPitchOverride[tr] && trackPitchOverride[tr][gs] !== undefined) ? trackPitchOverride[tr][gs] : scale[noteIdx];
@@ -8326,7 +8335,7 @@ function fireStepAudio(step, t) {
             dur = Math.max(0.01, dur * (1 - trackFx[tr].x) + 0.01 * trackFx[tr].x);
           }
           if (sfxOn) triggerFxEnvelope(tr, t);
-          if (key === 'sbass' || key === 'sbass3' || key === 'sbass4' || key === 'dbass' || key === 'pbass' || key === 'bitbass' || key === 'sludge') duckSidechainTracks(t, true);
+          if (key === 'sbass' || key === 'sbass3' || key === 'sbass4' || key === 'dbass' || key === 'pbass' || key === 'sludge') duckSidechainTracks(t, true);
           if (_renderThisTrack) {
           if (key === 'sbass')   playSynthBass(freq, dur, val === 2, t, tr);
           if (key === 'sludge')  playSludgeBass(freq, dur, val === 2, t, tr);
@@ -8334,7 +8343,6 @@ function fireStepAudio(step, t) {
           if (key === 'sbass4')  playPlunkBass(freq, dur, val === 2, t, tr);
           if (key === 'dbass')   playDoubleBass(freq, dur, val === 2, t, tr);
           if (key === 'pbass')   playPulseBass(freq, dur, val === 2, t, tr);
-          if (key === 'bitbass') playBitBass(freq, dur, val === 2, t, tr);
           if (key === 'stab')    playStab(freq, dur, val === 2, t, tr);
           if (key === 'chug')    playChug(freq, dur, val === 2, t, tr);
           if (key === 'bashp')   playBashPiano(freq, dur, val === 2, t, tr);
@@ -8425,14 +8433,13 @@ function fireStepAudio(step, t) {
             const freq2 = (trackPitchOverride[tr] && trackPitchOverride[tr][gs] !== undefined) ? trackPitchOverride[tr][gs] : scale2[noteIdx2];
             const dur2 = stepDuration() * 0.5;
             if (trackFx[tr] && (trackFx[tr].x > 0 || trackFx[tr].y > 0)) triggerFxEnvelope(tr, t2);
-            if (key === 'sbass' || key === 'sbass3' || key === 'sbass4' || key === 'dbass' || key === 'pbass' || key === 'bitbass' || key === 'sludge') duckSidechainTracks(t2, true);
+            if (key === 'sbass' || key === 'sbass3' || key === 'sbass4' || key === 'dbass' || key === 'pbass' || key === 'sludge') duckSidechainTracks(t2, true);
             if (key === 'sbass')   playSynthBass(freq2, dur2, false, t2, tr);
             if (key === 'sludge')  playSludgeBass(freq2, dur2, false, t2, tr);
             if (key === 'sbass3')  playMotownBass(freq2, dur2, false, t2, tr);
             if (key === 'sbass4')  playPlunkBass(freq2, dur2, false, t2, tr);
             if (key === 'dbass')   playDoubleBass(freq2, dur2, false, t2, tr);
             if (key === 'pbass')   playPulseBass(freq2, dur2, false, t2, tr);
-            if (key === 'bitbass') playBitBass(freq2, dur2, false, t2, tr);
             if (key === 'stab')    playStab(freq2, dur2, false, t2, tr);
             if (key === 'chug')    playChug(freq2, dur2, false, t2, tr);
             if (key === 'bashp')   playBashPiano(freq2, dur2, false, t2, tr);
@@ -8922,7 +8929,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   window._axisMap = { x: ['filter'], y: ['inst'] }; // DEFAULT now FILTER (left ↔ right) + INSTRUMENTS (down ↕ up), per direct request (was FILTER / REVERB SIZE, NOTES / EFFECTS before that)
   try { const v = JSON.parse(localStorage.getItem('sifiAxisMap3') || 'null'); if (v && Array.isArray(v.x) && Array.isArray(v.y)) window._axisMap = { x: v.x.filter(k => AXIS_PARAMS.some(p => p[0] === k)), y: v.y.filter(k => AXIS_PARAMS.some(p => p[0] === k)) }; } catch (e) {}
   const axOf = (k, X, Y) => window._axisMap.x.includes(k) ? X : window._axisMap.y.includes(k) ? Y : null;
-  const instCat = k => { if (!k || !INSTRUMENTS[k]) return ''; const g = INSTRUMENTS[k].group; if (g === 'kit' || g === 'perc') return g; if (['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'bitbass', 'sludge'].includes(k)) return 'bass'; if (['fflute', 'blunt', 'sstring', 'sleg', 'opening', 'drone'].includes(k)) return 'pad'; return 'tonal'; };
+  const instCat = k => { if (!k || !INSTRUMENTS[k]) return ''; const g = INSTRUMENTS[k].group; if (g === 'kit' || g === 'perc') return g; if (['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'sludge'].includes(k)) return 'bass'; if (['fflute', 'blunt', 'sstring', 'sleg', 'opening', 'drone'].includes(k)) return 'pad'; return 'tonal'; };
   function echoStop() { const sl = document.getElementById('fxEchoExtraSlider'); const v = sl ? +sl.value : 5; return isNaN(v) ? 5 : v; }
   function axisLabels() { const m = document.getElementById('modifyPadMarks'); if (!m) return; const nm = k => (AXIS_PARAMS.find(p => p[0] === k) || [])[1] || '';
     const xl = m.querySelector('.sp-xlab > span:not(.sp-g)'), yl = m.querySelector('.sp-ylab > span:not(.sp-g)');
@@ -10631,7 +10638,7 @@ let globalScaleRoot = null;
 // an all-music pattern still has 6 music tracks but can't overload iOS audio.
 const HEAVY_TONAL_KEYS = new Set(['denial', 'fflute','blunt','sstring','sleg','opening','tralaarp', 'ballsac','drone','dronePlus','magic','sparkle','clar','rhodes2','underpass','sflute','boog']);
 const HEAVY_TONAL_MAX = 2;
-const TONAL_KEYS = new Set(['bittrl','sbass','sbass3','sbass4','dbass','pbass','bitbass','sludge','stab','chug','bashp','denial','jcmgtr','sprkls','clar','sstring','sleg','sparkle','rhodes2','sflute','spiano','satk','boog','fflute','blunt','damask','yamask','jibul','dulc','opening','tralaarp', 'ballsac','drone','dronePlus','magic','amlgm','underpass']);
+const TONAL_KEYS = new Set(['bittrl','sbass','sbass3','sbass4','dbass','pbass','sludge','stab','chug','bashp','denial','jcmgtr','sprkls','clar','sstring','sleg','sparkle','rhodes2','sflute','spiano','satk','boog','fflute','blunt','damask','yamask','jibul','dulc','opening','tralaarp', 'ballsac','drone','dronePlus','magic','amlgm','underpass']);
 
 function buildScaleFromRoot(root, scaleOverride, tr) {
   const scaleArr = scaleOverride || PENTA_MINOR;
@@ -10679,7 +10686,7 @@ function getRangeRoots(key) {
 // the scale on every 8th note. Standalone helper so it's easy to call from
 // both randomizeBassTrack() and anywhere else that might want it later.
 const ARPEGGIO_KEYS = new Set(['rhodes2', 'spiano']); // DX PIANO, SPACE KOTO, SCHOOL PIANO (DREAM PIANO removed; XYLOPHONE's old slot, sflute, removed too — it's CLUNG now and matches STRINGS+'s criteria instead, not this XYLOPHONE-specific arpeggio quirk)
-const BASS_ARPEGGIO_KEYS = new Set(['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'bitbass', 'sludge']); // rarer — 1 in 8, not 1 in 4
+const BASS_ARPEGGIO_KEYS = new Set(['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'sludge']); // rarer — 1 in 8, not 1 in 4
 const trackArpFeel = {};
 function _writeArpeggioPattern(tr, scale) {
   // Below 100bpm there's room for it to breathe, so sometimes go 16th notes
@@ -10767,7 +10774,7 @@ function _rebuildTonalScale(tr) {
   // spread apart so they never end up sitting in the same octave — this
   // applies whenever there are multiple of them, whether or not a bass is
   // also present in the pattern.
-  const _bassKeysNow = new Set(['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'bitbass', 'sludge']);
+  const _bassKeysNow = new Set(['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'sludge']);
   // Mid-tier tonal instruments — the supportive/harmonic-filler ones, not
   // the flashy solo leads (JINX/JENNY/DREAM PIANO/SPACE KOTO/DX PIANO) and
   // not bass. These get grouped for octave-separation purposes explicitly,
@@ -11272,7 +11279,7 @@ function randomizeBassTrack(tr, level) {
   // PUNK BASS in the middle, SYNTH BASS stays closest to home. Decided once
   // here, when the pattern is generated, so the pitch stays put across loop
   // repeats instead of re-rolling every single measure.
-  const _bassWanderChance = { sbass3: 0.4, sbass4: 0.25, sbass: 0.1, dbass: 0.3, pbass: 0.15, bitbass: 0.15 }[key];
+  const _bassWanderChance = { sbass3: 0.4, sbass4: 0.25, sbass: 0.1, dbass: 0.3, pbass: 0.15 }[key];
   const _BASS_WANDER_CEILING_HZ = 220; // A3 — BUGFIX: an unconstrained up-wander landing on a note already near the top of the 2-octave scale (which itself can already sit almost 2 octaves above the root) could land close to an octave above middle C, which just doesn't read as "a bass" playing at all regardless of the patch — this was the "bass instruments get really high notes and sound mental" report. Only wander up when the result stays under a sane bass ceiling; the down direction is always safe, since the scale's own bottom is already down near the true bass register, so that's the fallback whenever up would overshoot.
   if (_bassWanderChance !== undefined && trackBassScale[tr]) {
     const scale = trackBassScale[tr];
@@ -12378,8 +12385,7 @@ function playJibul(freq, durSec, isAccent, time, tr) {
     const og = ctx.createGain(); og.gain.value = g; o.connect(og); og.connect(lp); o.start(time); o.stop(end); return [o, og]; });
   vs[0][0].onended = () => { try { vs.forEach(([o, og]) => { o.disconnect(); og.disconnect(); }); lp.disconnect(); env.disconnect(); } catch (e) {} };
 }
-// BIT BASS, per direct request: BIT TRILL's bass version — the same octave trill, in the bass range, rounder on top
-function playBitBass(freq, durSec, isAccent, time, tr) { playBitTrill(freq, durSec, isAccent, time, tr, true); }
+// (BIT BASS taken out, per direct request — 'sounds shite'; old saves with it get PULSE BASS instead, see the restores)
 function playStab(freq, durSec, isAccent, time, tr) {
   // Rhythm guitar: short muted strum — sawtooth stack through fast LP sweep + mild crunch
   if (!ctx || !freq) return;
@@ -14117,7 +14123,7 @@ const LEAD_INSTRUMENT_KEYS = new Set(['jcmgtr', 'clar', 'boog', 'sparkle', 'bitt
 // -1dB trim applied right at its own output, before any FX/delay/pump
 // processing. Recalculated fresh on every note (not baked in once) so it
 // never goes stale if a track's instrument gets swapped.
-const _BASS_KEYS_FOR_TRIM = new Set(['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'bitbass', 'sludge']);
+const _BASS_KEYS_FOR_TRIM = new Set(['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'sludge']);
 const _sourceTrimGains = {};
 function getSourceTrimGain(tr, dest) {
   if (_sourceTrimGains[tr] && _sourceTrimGains[tr].gain.context !== ctx) delete _sourceTrimGains[tr]; // stale engine
@@ -15281,7 +15287,7 @@ function openSoundPicker(tr) {
   soundPickerTrack = tr;
   document.getElementById('soundPickerTitle').textContent = `TRK ${tr+1} — SOUND`;
   const list = document.getElementById('soundPickerList'); list.innerHTML = '';
-  const _isBass = k => ['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'bitbass', 'sludge'].includes(k);
+  const _isBass = k => ['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'sludge'].includes(k);
   const _isPad = k => ['fflute', 'blunt', 'sstring', 'sleg', 'opening', 'drone'].includes(k);
   // Same category order as before (KIT, PERC, LEAD, PAD, BASS), just no
   // section headers/sub-grids — one flat grid to fit on one page.
@@ -15368,7 +15374,7 @@ function setTrackNameColor(tr, key) {
     'perc':  _cs.getPropertyValue('--lane-color-perc').trim()  || '#85A838',
     'tonal': _cs.getPropertyValue('--lane-color-tonal').trim() || '#fd475d',
   };
-  const isBass = ['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'bitbass', 'sludge'].includes(key);
+  const isBass = ['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'sludge'].includes(key);
   const isPad = ['fflute', 'blunt', 'sstring', 'sleg', 'opening', 'drone', 'magic'].includes(key);
   let laneColor = _laneColors[g] || 'var(--text)'; if (g === 'sample') { try { laneColor = _sampColor(); } catch (e) {} } // SAMPLE tracks: their own colour
   if (isBass) laneColor = _cs.getPropertyValue('--lane-color-bass').trim() || '#8d3ba8';
@@ -16081,7 +16087,6 @@ function previewNote(tr, isAccent) {
     else if (key === 'sbass4')  playPlunkBass(freq, dur, isAccent, t, tr);
     else if (key === 'dbass')   playDoubleBass(freq, dur, isAccent, t, tr);
     else if (key === 'pbass')   playPulseBass(freq, dur, isAccent, t, tr);
-    else if (key === 'bitbass') playBitBass(freq, dur, isAccent, t, tr);
     else if (key === 'stab')    playStab(freq, dur, isAccent, t, tr);
     else if (key === 'chug')    playChug(freq, dur, isAccent, t, tr);
     else if (key === 'bashp')   playBashPiano(freq, dur, isAccent, t, tr);
@@ -16122,7 +16127,7 @@ function previewNote(tr, isAccent) {
 // instruments — kick, tambourine, handclap, any pad, or any bass — per
 // direct request. Shared by tapStep and the drag-paint start handlers
 // below, all three of which cycle a step's value the same way.
-const _SPLIT32_EXCLUDED_KEYS = new Set(['skick', 'tamb', 'clap', 'sstring', 'sleg', 'drone', 'dronePlus', 'sflute', 'magic', 'sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'bitbass', 'sludge']); // sflute (CLUNG) added alongside dronePlus, per direct request to match STRINGS+'s criteria
+const _SPLIT32_EXCLUDED_KEYS = new Set(['skick', 'tamb', 'clap', 'sstring', 'sleg', 'drone', 'dronePlus', 'sflute', 'magic', 'sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'sludge']); // sflute (CLUNG) added alongside dronePlus, per direct request to match STRINGS+'s criteria
 function _stepCycleMax(tr) { return (_SPLIT32_EXCLUDED_KEYS.has(trackInstruments[tr]) || _isSampKey(trackInstruments[tr])) ? 3 : 4; }
 function tapStep(tr, s, cell) { if (trackSweep[tr]) return; // LOCKED: no note edits on this track, per direct request
   const gs = (s - trackOffset[tr] + NUM_STEPS) % NUM_STEPS;
@@ -16274,7 +16279,7 @@ const LEGATO_CAP_STEPS = 6; // the single hard limit on legato phrase length, sh
 // direct request ("up to 8 at a time") — used everywhere the cap itself
 // is looked up (RAND generation, playback duration, manual drag trim/
 // extend, and display), same pattern as the existing dronePlus exception.
-const BASS_LEGATO_KEYS = new Set(['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'bitbass', 'sludge']);
+const BASS_LEGATO_KEYS = new Set(['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'sludge']);
 const BASS_LEGATO_CAP_STEPS = 8;
 // Same raised ceiling extended to the PADS + other legato-biased tonal
 // instruments (CYBER PAD, SOLAR PAD, STRINGS, DAMASK, YAMASK, TEXTURE,
@@ -19590,7 +19595,7 @@ function randAll(mode, opts) {
   PENTA_MINOR = SCALES[currentScaleName];
   const allRoots = [...BASS_ROOTS, ...MELODY_ROOTS];
   globalScaleRoot = allRoots[Math.floor(Math.random() * allRoots.length)];
-  const bassKeys = new Set(['sbass','sbass3','sbass4','dbass','pbass','bitbass','sludge']);
+  const bassKeys = new Set(['sbass','sbass3','sbass4','dbass','pbass','sludge']);
   const soloPercKeys = new Set(['tamb','shak','ngate','clap','guiro']); // max one of these
   const soloLeadKeys = new Set(['fflute', 'damask', 'yamask', 'jibul', 'dulc']); // max one of these (BROOTH added — it's a YAMASK relative)
   const soloUniqueKeys = new Set(['jcmgtr','clar','boog']); // max one of these — JCX GUITAR / JENNY / BOOG
@@ -19879,7 +19884,7 @@ function randAll(mode, opts) {
           fillerIdx++;
         }
       }
-      const bassKeysLocal = new Set(['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'bitbass', 'sludge']);
+      const bassKeysLocal = new Set(['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'sludge']);
       for (const member of family) {
         if (!pool.includes(member)) {
           let replaceIdx = -1;
@@ -19909,7 +19914,7 @@ function randAll(mode, opts) {
       const pairIdx = idx < timbaleOrder.length - 1 ? idx + 1 : idx - 1; // next higher, or next lower if already at the top (Hi -> Mid)
       const pairMember = timbaleOrder[pairIdx];
       if (!pool.includes(pairMember)) {
-        const bassKeysLocal2 = new Set(['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'bitbass', 'sludge']);
+        const bassKeysLocal2 = new Set(['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'sludge']);
         let replaceIdx = -1;
         for (let i = pool.length - 1; i >= 0; i--) {
           if (!bassKeysLocal2.has(pool[i]) && pool[i] !== 'skick' && pool[i] !== 'shihat' && !timbaleOrder.includes(pool[i])) { replaceIdx = i; break; }
@@ -19943,7 +19948,7 @@ function randAll(mode, opts) {
   const _jazzCompingKey = Math.random() < 0.5 ? 'sidestick' : 'ssnare';
   const _jazzTrackKeys = ['ride', _jazzCompingKey];
   if (_beatType === 'jazz') {
-    const bassKeysLocal2 = new Set(['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'bitbass', 'sludge']);
+    const bassKeysLocal2 = new Set(['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'sludge']);
     // A locked (L) track already holding one of these is skipped by the
     // assignment loop further down (locked tracks never get touched by
     // it), but the pool itself doesn't know that — without this check, the
@@ -19968,7 +19973,7 @@ function randAll(mode, opts) {
   // pattern (written below, alongside JAZZ's ride/comping override).
   // Same as JAZZ above — always forced regardless of the slider.
   if (_beatType === 'disco' && !pool.includes('shihat')) {
-    const bassKeysLocal3 = new Set(['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'bitbass', 'sludge']);
+    const bassKeysLocal3 = new Set(['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'sludge']);
     let replaceIdx = pool.findIndex(k => soloHatKeys.has(k)); // a shaker/tamb/maracas already in the pool gives up ITS slot, so the forced hihat never ends up alongside one (one-of rule)
     if (replaceIdx === -1) for (let i = pool.length - 1; i >= 0; i--) {
       if (!bassKeysLocal3.has(pool[i]) && pool[i] !== 'skick' && pool[i] !== 'shihat') { replaceIdx = i; break; }
@@ -19987,7 +19992,7 @@ function randAll(mode, opts) {
   // tracks.
   const _mozambiqueTrackKeys = ['ride', 'sidestick', 'toms'];
   if (_beatType === 'mozambique') {
-    const bassKeysLocal4 = new Set(['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'bitbass', 'sludge']);
+    const bassKeysLocal4 = new Set(['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'sludge']);
     for (const member of _mozambiqueTrackKeys) {
       const _alreadyLocked = trackInstruments.some((k, tr) => k === member && trackSweep[tr]);
       if (_alreadyLocked) continue;
@@ -20025,7 +20030,7 @@ function randAll(mode, opts) {
   // close stay BEAT-menu-only synthesis — they're never tracks here.
   let _bossaWantsSidestick = false; // resolved to an actual track index AFTER pool sorting below — see _emptyTrackIndices
   if (_beatType === 'bossa') {
-    const bassKeysLocal5 = new Set(['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'bitbass', 'sludge']);
+    const bassKeysLocal5 = new Set(['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'sludge']);
     const _alreadyLocked = trackInstruments.some((k, tr) => k === 'sidestick' && trackSweep[tr]);
     if (!_alreadyLocked && !pool.includes('sidestick')) {
       let replaceIdx = -1;
@@ -20045,7 +20050,7 @@ function randAll(mode, opts) {
   // is picked.
   let _sambaWantsSidestick = false; // resolved to an actual track index AFTER pool sorting below — see _emptyTrackIndices
   if (_beatType === 'samba' && _sambaSnareVariant === 'sidestick') {
-    const bassKeysLocal6 = new Set(['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'bitbass', 'sludge']);
+    const bassKeysLocal6 = new Set(['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'sludge']);
     const _alreadyLocked = trackInstruments.some((k, tr) => k === 'sidestick' && trackSweep[tr]);
     if (!_alreadyLocked && !pool.includes('sidestick')) {
       let replaceIdx = -1;
@@ -20067,7 +20072,7 @@ function randAll(mode, opts) {
   // longer competes with bass for last place — it just sits directly above
   // bass instead.
   const kickKeys = new Set(['skick']);
-  const bassKeys2 = new Set(['sbass','sbass3','sbass4','dbass','pbass','bitbass','sludge']);
+  const bassKeys2 = new Set(['sbass','sbass3','sbass4','dbass','pbass','sludge']);
   const hihatKeys = new Set(['shihat', 'guiro']); // + MARACAS, same rules as HIHAT
   const tonalNonBassKeys = new Set([...TONAL_KEYS].filter(k => !bassKeys2.has(k)));
 
@@ -20709,7 +20714,7 @@ function randAll(mode, opts) {
   // 100%) so the full range — every eligible track with reverb, down to
   // none at all — stays reachable, instead of some instruments being
   // permanently locked out or locked in.
-  const _noDelayKeys = new Set(['tamb', 'skick', 'shak', 'sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'bitbass', 'guiro', 'clap', 'shihat']); // rarely wants reverb through RAND, but no longer a hard never
+  const _noDelayKeys = new Set(['tamb', 'skick', 'shak', 'sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'guiro', 'clap', 'shihat']); // rarely wants reverb through RAND, but no longer a hard never
   for (let tr = 0; tr < NUM_TRACKS; tr++) {
     if (trackSweep[tr]) continue; // locked
     if (_emptyTrackIndices.has(tr)) continue; // EMPTY (deliberately silent) track — see the matching skip in the FX loop above; this reverb roll doesn't care that grid[tr] is empty on its own (it only checks note density/spacing), so without this it was silently re-adding reverb to a track meant to stay completely off
@@ -21366,7 +21371,7 @@ function restoreState(snap, opts) {
   for (let tr=0; tr<NUM_TRACKS; tr++) {
     grid[tr]=[...snap.grid[tr]]; trackOffset[tr]=snap.trackOffset[tr];
     const snapInst = snap.trackInstruments[tr];
-    trackInstruments[tr] = INSTRUMENTS[snapInst] ? snapInst : (snapInst === 'sflute' ? 'tralaarp' : snapInst === 'sprkls' ? 'ballsac' : snapInst === 'rhodes' ? 'bittrl' /* ARP retired */ : snapInst === 'chug' ? 'jibul' /* CHUG retired */ : Object.keys(INSTRUMENTS)[0]);
+    trackInstruments[tr] = INSTRUMENTS[snapInst] ? snapInst : (snapInst === 'sflute' ? 'tralaarp' : snapInst === 'sprkls' ? 'ballsac' : snapInst === 'rhodes' ? 'bittrl' /* ARP retired */ : snapInst === 'chug' ? 'jibul' /* CHUG retired */ : snapInst === 'bitbass' ? 'pbass' /* BIT BASS retired */ : Object.keys(INSTRUMENTS)[0]);
     trackMuted[tr]=snap.trackMuted[tr];
     if (snap.trackRLevel) trackRLevel[tr] = snap.trackRLevel[tr] ?? 0;
     if (snap.trackBassScale?.[tr]) trackBassScale[tr] = [...snap.trackBassScale[tr]];
@@ -22331,7 +22336,7 @@ function randomizeTrack(tr) {
   // PUNK BASS in the middle, SYNTH BASS stays closest to home. Decided once
   // here, when the pattern is generated, so the pitch stays put across loop
   // repeats instead of re-rolling every single measure.
-  const _bassWanderChance = { sbass3: 0.4, sbass4: 0.25, sbass: 0.1, dbass: 0.3, pbass: 0.15, bitbass: 0.15 }[key];
+  const _bassWanderChance = { sbass3: 0.4, sbass4: 0.25, sbass: 0.1, dbass: 0.3, pbass: 0.15 }[key];
   const _BASS_WANDER_CEILING_HZ = 220; // A3 — BUGFIX: an unconstrained up-wander landing on a note already near the top of the 2-octave scale (which itself can already sit almost 2 octaves above the root) could land close to an octave above middle C, which just doesn't read as "a bass" playing at all regardless of the patch — this was the "bass instruments get really high notes and sound mental" report. Only wander up when the result stays under a sane bass ceiling; the down direction is always safe, since the scale's own bottom is already down near the true bass register, so that's the fallback whenever up would overshoot.
   if (_bassWanderChance !== undefined && trackBassScale[tr]) {
     const scale = trackBassScale[tr];
@@ -22999,7 +23004,7 @@ function _leftSpoolRelease() {
   // Always land on a downbeat bass note. If beat 1 falls inside a note
   // that's sustaining over from the end of the bar (a legato rollover),
   // the normal scheduler wouldn't retrigger it — so force it here.
-  const _bassKeys = ['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass', 'bitbass'];
+  const _bassKeys = ['sbass', 'sbass3', 'sbass4', 'dbass', 'pbass'];
   for (let tr = 0; tr < NUM_TRACKS; tr++) {
     const key = trackInstruments[tr];
     if (trackMuted[tr] || !_bassKeys.includes(key)) continue;
@@ -23016,7 +23021,6 @@ function _leftSpoolRelease() {
     if (key === 'sbass4') playPlunkBass(freq, dur, false, nextStepTime, tr);
     if (key === 'dbass') playDoubleBass(freq, dur, false, nextStepTime, tr);
     if (key === 'pbass') playPulseBass(freq, dur, false, nextStepTime, tr);
-    if (key === 'bitbass') playBitBass(freq, dur, false, nextStepTime, tr);
   }
   if (window._duckGain) {
     window._duckGain.gain.cancelScheduledValues(ctx.currentTime);
@@ -28872,7 +28876,7 @@ function _retagBeatOwned(type) {
 }
 function _pickReleaseInstrument(tr) {
   const banned = new Set(['skick', 'ride', 'sidestick', 'ssnare', 'toms']);
-  const isBass = k => ['sbass','sbass3','sbass4','dbass','pbass','bitbass','sludge'].includes(k);
+  const isBass = k => ['sbass','sbass3','sbass4','dbass','pbass','sludge'].includes(k);
   const oneOf = [
     new Set(['tamb','shak','ngate','clap','guiro']), new Set(['fflute','damask','yamask','jibul','dulc']), new Set(['jcmgtr','clar','boog']),
     new Set(['shihat','tamb','shak','guiro']), new Set(['bittrl','sprkls','boog']), new Set(['jcmgtr','damask','yamask','jibul']),
@@ -29029,7 +29033,7 @@ function _beatFreeTracks(exclude) {
 // CONFIRMED TAKEOVER, per direct request: when there aren't enough muted tracks and the user said YES to the dialog, take
 // unmuted, unlocked tracks in this order — drums (kit) first, then percussion, then any tonal that isn't a bass or a lead.
 // Within each tier, non-essential instruments go first. Never basses, never leads, never locked tracks.
-const _BEAT_TAKEOVER_BASS = new Set(['sbass','sbass3','sbass4','dbass','pbass','bitbass','sludge']);
+const _BEAT_TAKEOVER_BASS = new Set(['sbass','sbass3','sbass4','dbass','pbass','sludge']);
 const _BEAT_TAKEOVER_LEAD = new Set(['jcmgtr','damask','yamask','jibul','dulc','dronePlus','satk','clar','tralaarp', 'ballsac']);
 function _beatForceTrack(used, essentialKeys) {
   const tierOf = k => { const g = k && INSTRUMENTS[k] && INSTRUMENTS[k].group; if (g === 'kit') return 0; if (g === 'perc') return 1; if (g === 'tonal' && !_BEAT_TAKEOVER_BASS.has(k) && !_BEAT_TAKEOVER_LEAD.has(k)) return 2; return -1; };
