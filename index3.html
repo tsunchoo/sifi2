@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-03 19:51:08 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-04 04:15:56 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3222,7 +3222,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-03 19:51:08 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-04 04:15:56 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7262,6 +7262,7 @@ function _sampAddTrack(S) {
   if (tr < 0) { let old = -1, on = Infinity; for (let t = 0; t < top; t++) { const k = trackInstruments[t]; if (ok(t) && _isSampKey(k) && k !== 'samp0' && +k.slice(4) < on) { on = +k.slice(4); old = t; } } tr = old; } // all used: the OLDEST sample track
   if (tr < 0) { try { _showNotice('NO FREE TRACK FOR THE SAMPLE (THEY\'RE ALL LOCKED)'); } catch (e) {} return -1; }
   try { window._sampEmptyOrder = (window._sampEmptyOrder || []).filter(t => t !== tr); } catch (e) {}
+  if (S.kind === 'mic') { const dm = _sampDualMono(S.L, S.R, S.len); S = Object.assign({}, S, { L: dm[0], R: dm[1] }); } // MIC takes DUAL MONO (centred), per direct report — they came out of one side
   { const fl = Math.max(1, Math.min(Math.floor(S.len / 4), Math.round(0.004 * (S.rate || 48000)))); S = Object.assign({}, S, { L: Float32Array.from(S.L), R: Float32Array.from(S.R) }); // MICRO-FADES front and back (4ms), per direct request — no clicks
     for (let i = 0; i < fl; i++) { const g = i / fl, e = S.len - 1 - i; S.L[i] *= g; S.R[i] *= g; if (e >= 0) { S.L[e] *= g; S.R[e] *= g; } } }
   const n = ++_sampCount, key = 'samp' + n; window._sampBufs[n] = Object.assign({}, S, { n, at: Date.now() });
@@ -7389,6 +7390,13 @@ function _openSampWin(tr) {
     row.append(play, nm, ed, del); list.appendChild(row); });
   w.classList.add('visible');
 }
+// DUAL MONO for MIC takes, per direct report (they played from ONE side only — the phone's mic records one channel, the other's silent or
+// near enough): if one side is much quieter than the other (under a fifth), the loud side goes to BOTH; otherwise the two are averaged into
+// one and that's put on both sides — always centred.
+function _sampDualMono(L, R, len) { const n = Math.min(len || L.length, L.length, R ? R.length : L.length); if (!R || R === L) { const M = Float32Array.from(L.subarray ? L.subarray(0, n) : L.slice(0, n)); return [M, M.slice()]; }
+  let eL = 0, eR = 0; for (let i = 0; i < n; i++) { eL += L[i] * L[i]; eR += R[i] * R[i]; }
+  const M = new Float32Array(n); if (eR < eL * 0.04) M.set(L.subarray ? L.subarray(0, n) : L.slice(0, n)); else if (eL < eR * 0.04) M.set(R.subarray ? R.subarray(0, n) : R.slice(0, n)); else for (let i = 0; i < n; i++) M[i] = 0.5 * (L[i] + R[i]);
+  return [M, M.slice()]; }
 function _sampGC() { if (window._autosaveDeclinedPending || window._autosaveRestoring) return; // (not while RESTORE LAST SESSION? is still on offer) // (the memory let go once a sample's no longer on any track — NOR in the A/B recall, a SAVE SLOT or a pending swap, per direct request)
   const keep = new Set(trackInstruments); const add = sn => { try { if (sn && sn.trackInstruments) sn.trackInstruments.forEach(k => keep.add(k)); } catch (e) {} };
   try { if (typeof slots !== 'undefined') slots.forEach(add); } catch (e) {} try { if (typeof _recallSnapB !== 'undefined') add(_recallSnapB); } catch (e) {} try { const AS = window._abStore; if (AS) { if (AS.main) add(AS.main.B); if (AS.mod) add(AS.mod.B); } } catch (e) {} // (both A/Bs — MAIN's and MODULATE's)
@@ -7410,7 +7418,7 @@ window._sampLoadP = (() => { try { if (!window.indexedDB) return Promise.resolve
   let saved = ''; try { saved = localStorage.getItem('_sifiAutosave') || ''; } catch (e) {}
   return _sampDB().then(db => new Promise(res => { try { const q = db.transaction('s', 'readonly').objectStore('s').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); } catch (e) { res([]); } })).then(list => {
     list.forEach(o => { if (!o || !o.n) return; /* (every saved recording comes back — the SAMPLES window lists them all) */
-      const kind = o.kind === 'trk' ? 'trk' : 'mic', nm = o.name || ((kind === 'mic' ? 'MIC ' : 'SAMPLED ') + o.n); window._sampBufs[o.n] = { L: o.L, R: o.R, rate: o.rate, lvl: o.lvl || 1, len: o.len, n: o.n, at: o.at, kind, name: nm };
+      const kind = o.kind === 'trk' ? 'trk' : 'mic', nm = o.name || ((kind === 'mic' ? 'MIC ' : 'SAMPLED ') + o.n); if (kind === 'mic') { try { const dm = _sampDualMono(o.L, o.R, o.len); o.L = dm[0]; o.R = dm[1]; } catch (e) {} } /* (ones saved before the fix are centred too) */ window._sampBufs[o.n] = { L: o.L, R: o.R, rate: o.rate, lvl: o.lvl || 1, len: o.len, n: o.n, at: o.at, kind, name: nm };
       { const C = (window._sampKindN = window._sampKindN || { mic: 0, trk: 0 }), m = /(\d+)$/.exec(nm); if (m && +m[1] > C[kind]) C[kind] = +m[1]; } // (the numbering carries on from the saved ones)
       INSTRUMENTS['samp' + o.n] = { name: nm, soft: null, accent: null, group: 'sample' }; if (o.n > _sampCount) _sampCount = o.n; });
   }).catch(() => {}); })();
