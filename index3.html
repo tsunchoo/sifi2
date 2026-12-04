@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-04 04:31:28 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-04 04:38:27 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -465,7 +465,7 @@ html body #tapeReels #rightReelWrap.counting { scale: 1.06; transition: scale 0.
 #recBadge.on { display: block; } #recBadge.rec { background: #e0201c; animation: recBadgePulse 1s ease-in-out infinite; } #recBadge.ok { background: #2a8a3a; font-size: 1.3rem; } #recBadge.err { background: #222; font-size: 0.9rem; white-space: normal; max-width: 80vw; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5) #recBadge, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #recBadge { background: #000 !important; color: #fff !important; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5) #recBadge.rec, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #recBadge.rec { background: #fff !important; color: #000 !important; box-shadow: inset 0 0 0 4px #000, 0 6px 24px rgba(0,0,0,0.45) !important; } /* MONO / GRAY: the recorder badge stays readable — black, and ● REC inverted (white with a black edge) */
-html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #sampWin .samp-play, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #sampWin .samp-play * { color: #f2f2f2 !important; }
+html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #sampWin .samp-play, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #sampWin .samp-play * , html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #sampWin .samp-ab, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #sampWin .samp-ab * { color: #f2f2f2 !important; }
 html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #sampWin .samp-play svg [fill] { fill: #f2f2f2 !important; } /* GRAY: the SAMPLES window's ▶ ✎ ✕ light on their dark buttons (GRAY had made them black on dark grey) */
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5) #orbitGuide [stroke], html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5) #jumpBoxGuide [stroke], html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #orbitGuide [stroke], html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #jumpBoxGuide [stroke] { stroke: #000 !important; stroke-width: 5px !important; } /* MONO / GRAY: the ORBIT path and the JUMP box solid black and thicker — full contrast, per direct report */
 html body.mono #orbitGuide, html body.mono #jumpBoxGuide, html body.gray-mode #orbitGuide, html body.gray-mode #jumpBoxGuide { filter: none !important; mix-blend-mode: normal !important; }
@@ -487,7 +487,7 @@ html body.four-track.four-stretch #seqWrap .step-cell { aspect-ratio: auto !impo
    so after the stretch the corners are TRUE circles: equal curves on the top and the side, straight sides in between. */
 html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell:is(.on, .soft):not(.legato-start):not(.legato-tail):not(.split32)::after,
 html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell:not(.on):not(.soft):not(.legato-tail):not(.split32)::after { border-radius: 9999px / calc(9999px / var(--sk-sy, 1)) !important; }
-html body.four-track.four-stretch #seqWrap .step-cell.step-cell:is(.legato-start, .legato-tail)::after { top: calc(50% - var(--sk-note-r, 7.6px) * var(--sk-sy, 1)) !important; bottom: auto !important; height: calc(var(--sk-note-r, 7.6px) * 2) !important; } /* (and on the same centre line as the single notes) */ /* STRETCH: LEGATO phrases the SAME HEIGHT as single notes, per direct report — their top/bottom insets came off the (taller) stretched cell AND then got the stretch on top, so they stood much taller; now they're a single note's height, centred, stretched the same */
+html body.four-track.four-stretch #seqWrap :not(.auto-notes-lane) > .step-cell.step-cell:is(.legato-start, .legato-tail)::after { top: calc(50% - var(--sk-note-r, 7.6px) * var(--sk-sy, 1)) !important; bottom: auto !important; height: calc(var(--sk-note-r, 7.6px) * 2) !important; } /* (and on the same centre line as the single notes) */ /* STRETCH: LEGATO phrases the SAME HEIGHT as single notes, per direct report — their top/bottom insets came off the (taller) stretched cell AND then got the stretch on top, so they stood much taller; now they're a single note's height, centred, stretched the same */
 html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell.step-cell.legato-start:is(.on, .soft)::after { border-top-left-radius: var(--sk-note-r, 9999px) calc(var(--sk-note-r, 9999px) / var(--sk-sy, 1)) !important; border-bottom-left-radius: var(--sk-note-r, 9999px) calc(var(--sk-note-r, 9999px) / var(--sk-sy, 1)) !important; }
 html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell.step-cell.legato-tail.legato-end::after { border-top-right-radius: var(--sk-note-r, 9999px) calc(var(--sk-note-r, 9999px) / var(--sk-sy, 1)) !important; border-bottom-right-radius: var(--sk-note-r, 9999px) calc(var(--sk-note-r, 9999px) / var(--sk-sy, 1)) !important; } /* (the same corner as a single note — see _fourTrackLayout) */
 #rightReelWrap.spinning .reel-tint { animation: reel-wobble-inverted 1.4s ease-in-out infinite; } #rightReelWrap.spinning-reverse .reel-tint { animation: reel-wobble-fast-inverted 0.6s ease-in-out infinite; }
@@ -1937,7 +1937,7 @@ html body.bg-dark .track-ctrl-row.row-muted.row-muted.row-muted .lock-btn.lock-b
 @keyframes sampCurPulse { 0%, 100% { box-shadow: 0 0 6px 1px color-mix(in srgb, var(--play-flash-color, #f8ff00) 70%, transparent); filter: brightness(1); } 50% { box-shadow: 0 0 18px 5px color-mix(in srgb, var(--play-flash-color, #f8ff00) 85%, transparent); filter: brightness(1.12); } }
 #sampWin .samp-name[readonly] { cursor: pointer; caret-color: transparent; -webkit-user-select: none; user-select: none; } #sampWin .samp-row.editing .samp-name { background: #fff; outline: 2px solid #555; }
 #sampWin .samp-play, #sampWin .samp-use { border: none; background: #555; color: #fff; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 0.72rem; letter-spacing: 1px; height: 36px; min-width: 40px; padding: 0 10px; touch-action: manipulation; }
-#sampWin .samp-use[disabled] { background: #999; } #sampWin .samp-del { background: #7a2a2a; } #sampWin .samp-edit, #sampWin .samp-del:not([data-sure='1']) { font-size: 1.152rem; } /* ✎ and ✕ 60% bigger, per direct request */ #sampWin .samp-del[data-sure='1'] { background: #e0201c; font-size: 0.62rem; }
+#sampWin .samp-use[disabled] { background: #999; } #sampWin .samp-del { background: #7a2a2a; } #sampWin .samp-ab { border: none; background: #555; color: #fff; height: 36px; min-width: 50px; padding: 0 8px; font-family: 'DM Sans', sans-serif; letter-spacing: 0; display: inline-flex; align-items: baseline; justify-content: center; line-height: 36px; touch-action: manipulation; } #sampWin .samp-ab span { font-weight: 700; font-size: 0.74rem; } #sampWin .samp-ab span.ab-current { font-weight: 900; font-size: 0.9rem; } #sampWin .samp-ab .ab-sep { font-weight: 400; padding: 0 1px; } /* the top row's A/B, scaled down */ #sampWin .samp-edit, #sampWin .samp-del:not([data-sure='1']) { font-size: 1.152rem; } /* ✎ and ✕ 60% bigger, per direct request */ #sampWin .samp-del[data-sure='1'] { background: #e0201c; font-size: 0.62rem; }
 #sampWin .samp-name { flex: 1; min-width: 0; height: 36px; border: none; background: #e4ddd0; padding: 0 8px; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: 1px; text-transform: uppercase; color: #222; border-radius: 0; }
 #sampWin .samp-info { font-family: 'DM Sans', sans-serif; font-size: 0.66rem; font-weight: 700; color: #666; white-space: nowrap; }
 #sampWin .samp-win-empty { font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 0.8rem; padding: 18px 0; color: #555; }
@@ -2380,7 +2380,7 @@ html body.notes-grayscale.note-markers-circle .step-cell.split32::after {
     radial-gradient(ellipse calc(25% - var(--note-marker-circle-inset, 12%) / 2) calc(25% - var(--note-marker-circle-inset, 12%) / 2) at 73% 50%, #555 100%, transparent 100%) !important;
 }
 body.notes-grayscale .step-cell.legato-tail::after { background: #999 !important; opacity: 0.7 !important; filter: none; }
-body.notes-grayscale .step-cell.step-cell.step-cell:is(.legato-start.on, .legato-tail):not(.playing)::after { background: linear-gradient(to right, color-mix(in srgb, #999 calc(var(--lg-f0, 1) * 100%), #555), color-mix(in srgb, #999 calc(var(--lg-f1, 1) * 100%), #555)) !important; } /* the phrase's dark → light fade (see _legatoGradVars) */
+body.notes-grayscale :not(.auto-notes-lane) > .step-cell.step-cell.step-cell:is(.legato-start.on, .legato-tail):not(.playing)::after { background: linear-gradient(to right, color-mix(in srgb, #999 calc(var(--lg-f0, 1) * 100%), #555), color-mix(in srgb, #999 calc(var(--lg-f1, 1) * 100%), #555)) !important; } /* the phrase's dark → light fade (see _legatoGradVars) */
 /* The pop now animates the NOTE MARKER (::after) directly instead of
    scaling the whole .step-cell — per direct request, scaling the whole
    cell was dragging the TIME RULER tick (::before, a sibling pseudo-
@@ -3224,7 +3224,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-04 04:31:28 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-04 04:38:27 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7329,11 +7329,13 @@ function _sampToJibul(srcTr) {
   /* IT REPLACES THE TRACK IT CAME FROM, per direct request: the SAMPLE track itself turns into the JIBUL track (the sample to MIDI, so to
      speak) — the sample stays in the SAMPLES bank, ready to go on a track again */
   const tr = srcTr, srcName = INSTRUMENTS[trackInstruments[srcTr]].name;
+  try { S.sampState = { grid: grid[tr].slice(), leg: Object.assign({}, trackLegatoLen[tr] || {}) }; } catch (e) {} /* (the SAMPLE version's notes, for the A/B in the SAMPLES window) */
   try { const pv = _sampVoice[tr]; if (pv) { pv.g.gain.cancelScheduledValues(0); pv.g.gain.value = 0; pv.src.stop(); } } catch (e) {} delete _sampVoice[tr];
   try { if (autoShiftStops[tr]) autoShiftStops[tr](); } catch (e) {} try { if (trackChink[tr]) _setChink(tr, false); } catch (e) {}
-  selectSound(tr, 'jibul'); (window._jibulFromSamp = window._jibulFromSamp || {})[tr] = true; /* (its notes play 30% louder — see playJibul) */
+  selectSound(tr, 'jibul'); (window._jibulFromSamp = window._jibulFromSamp || {})[tr] = S.n; /* (its notes play 30% louder — see playJibul) */
   grid[tr].fill(0); trackLegatoLen[tr] = {}; trackPitchOverride[tr] = {}; trackOffset[tr] = 0; trackMuted[tr] = false; try { updateTrackMute(tr); } catch (e) {}
   notes.forEach(nt => { grid[tr][nt.s] = nt.acc ? 2 : 1; trackPitchOverride[tr][nt.s] = hz(nt.m); if (nt.len > 1) trackLegatoLen[tr][nt.s] = nt.len; });
+  try { S.midi = { grid: grid[tr].slice(), leg: Object.assign({}, trackLegatoLen[tr]), pitch: Object.assign({}, trackPitchOverride[tr]) }; _sampDbPut(S); } catch (e) {} /* (the MIDI version, kept with the sample) */
   try { redrawTrackCells(tr); } catch (e) {} try { updateLegatoVisuals(); } catch (e) {} try { _syncMusicBus(); } catch (e) {} try { markModified(); } catch (e) {}
   try { _showNotice(`${srcName} → JIBUL — ${notes.length} NOTE${notes.length === 1 ? '' : 'S'} (THE SAMPLE'S STILL IN THE BANK)`); } catch (e) {}
   return true; }
@@ -7353,6 +7355,17 @@ function _sampRandomizeTracks() { /* a NEW PATTERN: each eligible track has the 
     if (!k || _isSampKey(k) || _BASS_KEYS_FOR_TRIM.has(k) || trackSweep[tr] || _isBeatOwnedTrack(tr) || (window._fourTrack && window._ftHidden && window._ftHidden.includes(tr))) continue;
     if (Math.random() >= p) continue; const free = bank.filter(b => !used.has(b)), pool = free.length ? free : bank, pick = pool[Math.floor(Math.random() * pool.length)];
     try { _sampUse(tr, +pick.slice(4)); used.add(pick); n++; } catch (e) {} } }
+// A/B — SAMPLE ⇄ MIDI, per direct request: a sample that's been turned into notes keeps BOTH versions, and its row in the SAMPLES window
+// gets an A/B switch (the top row's A/B, scaled down): A = the sample on the track, B = its JIBUL notes. Each side remembers its own notes.
+function _sampIsMidiOn(tr, n) { return trackInstruments[tr] === 'jibul' && window._jibulFromSamp && window._jibulFromSamp[tr] === n; }
+function _sampAB(tr, n) { const S = window._sampBufs[n]; if (!S || !S.midi || tr < 0) return;
+  try { const pv = _sampVoice[tr]; if (pv) { pv.g.gain.cancelScheduledValues(0); pv.g.gain.value = 0; pv.src.stop(); } } catch (e) {} delete _sampVoice[tr];
+  if (!_sampIsMidiOn(tr, n)) { /* → B: the notes */ if (trackInstruments[tr] === 'samp' + n) S.sampState = { grid: grid[tr].slice(), leg: Object.assign({}, trackLegatoLen[tr] || {}) };
+    selectSound(tr, 'jibul'); (window._jibulFromSamp = window._jibulFromSamp || {})[tr] = n;
+    grid[tr] = S.midi.grid.slice(); trackLegatoLen[tr] = Object.assign({}, S.midi.leg); trackPitchOverride[tr] = Object.assign({}, S.midi.pitch); }
+  else { /* → A: the sample */ S.midi = { grid: grid[tr].slice(), leg: Object.assign({}, trackLegatoLen[tr] || {}), pitch: Object.assign({}, trackPitchOverride[tr] || {}) };
+    _sampUse(tr, n); if (S.sampState) { grid[tr] = S.sampState.grid.slice(); trackLegatoLen[tr] = Object.assign({}, S.sampState.leg); } try { delete trackPitchOverride[tr]; } catch (e) {} }
+  try { _sampDbPut(S); } catch (e) {} try { redrawTrackCells(tr); } catch (e) {} try { updateLegatoVisuals(); } catch (e) {} try { _syncMusicBus(); } catch (e) {} try { markModified(); } catch (e) {} }
 // SAMPLES WINDOW, per direct request: HOLD a SAMPLE track's name → every recorded sample in a list. Tap ▶ to hear one, tap its NAME to rename
 // it, tap USE to put it on this track (its notes are kept, each now as long as the new sample). The one on the track now is marked.
 function _sampWinClose() { const w = document.getElementById('sampWin'); if (w) w.classList.remove('visible'); }
@@ -7377,10 +7390,10 @@ function _openSampWin(tr) {
     document.body.appendChild(w); w.addEventListener('click', e => { if (e.target === w) _sampWinClose(); }); w.querySelector('.sound-picker-close').addEventListener('click', _sampWinClose); }
   document.getElementById('sampWinTitle').textContent = `TRK ${tr + 1} — SAMPLES`;
   const list = document.getElementById('sampWinList'); list.innerHTML = '';
-  const curK = trackInstruments[tr]; const all = Object.values(window._sampBufs).filter(S => S && S.n && !S.deleted).sort((a, b) => (('samp' + b.n === curK) - ('samp' + a.n === curK)) || (b.n - a.n)); /* the one ON the track FIRST (highlighted), then newest first, per direct request */
+  const curK = (trackInstruments[tr] === 'jibul' && window._jibulFromSamp && typeof window._jibulFromSamp[tr] === 'number') ? 'samp' + window._jibulFromSamp[tr] : trackInstruments[tr]; const all = Object.values(window._sampBufs).filter(S => S && S.n && !S.deleted).sort((a, b) => (('samp' + b.n === curK) - ('samp' + a.n === curK)) || (b.n - a.n)); /* the one ON the track FIRST (highlighted), then newest first, per direct request */
   if (!all.length) { const e = document.createElement('div'); e.className = 'samp-win-empty'; e.textContent = 'NO SAMPLES YET — HOLD A SPOOL TO RECORD ONE'; list.appendChild(e); }
   let qn = 0.5; try { qn = stepDuration() * 4; } catch (e) {}
-  all.forEach(S => { const key = 'samp' + S.n, cur = trackInstruments[tr] === key;
+  all.forEach(S => { const key = 'samp' + S.n, cur = curK === key;
     const row = document.createElement('div'); row.className = 'samp-row' + (cur ? ' current' : '');
     const play = document.createElement('button'); play.className = 'samp-play'; play.setAttribute('aria-label', 'Play'); play.innerHTML = '<svg width="14" height="16" viewBox="0 0 14 16" style="display:block;margin:auto;pointer-events:none;"><path d="M0 0 L14 8 L0 16 Z" fill="currentColor"/></svg>'; /* a PLAIN solid triangle like the top row's PLAY, per direct request (the ▶ character turned into an emoji on the phone) */ play.addEventListener('click', e => { e.stopPropagation(); _sampPreview(S); });
     /* TAP A NAME = that sample goes on the track (and plays), per direct request; ✎ renames it. The one on the track pulses like the playhead. */
@@ -7393,7 +7406,11 @@ function _openSampWin(tr) {
     const del = document.createElement('button'); del.className = 'samp-play samp-del'; del.textContent = '✕'; del.setAttribute('aria-label', 'Delete');
     del.addEventListener('click', e => { e.stopPropagation(); if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'DELETE?'; setTimeout(() => { if (del.isConnected) { del.dataset.sure = ''; del.textContent = '✕'; } }, 2500); return; }
       let onAny = false; for (let t = 0; t < NUM_TRACKS; t++) if (trackInstruments[t] === key) { onAny = true; _sampDelete(t); } if (!onAny) { S.deleted = true; try { _sampGC(); } catch (er) {} } _openSampWin(tr); }); /* DELETE (moved here from the swipe — tap twice to be sure) */
-    row.append(play, nm, ed, del); list.appendChild(row); });
+    const parts = [play, nm];
+    if (S.midi) { const mOn = _sampIsMidiOn(tr, S.n), ab = document.createElement('button'); ab.className = 'samp-ab'; ab.setAttribute('aria-label', 'Sample / notes');
+      ab.innerHTML = `<span class="${mOn ? '' : 'ab-current'}">A</span><span class="ab-sep">/</span><span class="${mOn ? 'ab-current' : ''}">B</span>`;
+      ab.addEventListener('click', e => { e.stopPropagation(); _sampAB(tr, S.n); _openSampWin(tr); }); parts.push(ab); } /* A = the sample, B = its notes */
+    parts.push(ed, del); row.append(...parts); list.appendChild(row); });
   w.classList.add('visible');
 }
 // DUAL MONO for MIC takes, per direct report (they played from ONE side only — the phone's mic records one channel, the other's silent or
@@ -7418,13 +7435,13 @@ function _sampGC() { if (window._autosaveDeclinedPending || window._autosaveRest
 // in the phone's browser database (IndexedDB — room for plenty of audio, unlike the session save), and loaded back in at startup, before a
 // RESTORE puts the tracks back. Ones no longer used by the saved session (tracks, slots, tapes) are cleared out of it.
 function _sampDB() { if (!window._sampDbP) window._sampDbP = new Promise((res, rej) => { try { const r = indexedDB.open('sifiSamples', 1); r.onupgradeneeded = () => { try { r.result.createObjectStore('s', { keyPath: 'n' }); } catch (e) {} }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); return window._sampDbP; }
-function _sampDbPut(S) { try { _sampDB().then(db => { try { db.transaction('s', 'readwrite').objectStore('s').put({ n: S.n, L: S.L, R: S.R, rate: S.rate, lvl: S.lvl, len: S.len, at: S.at, kind: S.kind, name: S.name }); } catch (e) {} }).catch(() => {}); } catch (e) {} }
+function _sampDbPut(S) { try { _sampDB().then(db => { try { db.transaction('s', 'readwrite').objectStore('s').put({ n: S.n, L: S.L, R: S.R, rate: S.rate, lvl: S.lvl, len: S.len, at: S.at, kind: S.kind, name: S.name, midi: S.midi || null, sampState: S.sampState || null }); } catch (e) {} }).catch(() => {}); } catch (e) {} }
 function _sampDbDel(n) { try { _sampDB().then(db => { try { db.transaction('s', 'readwrite').objectStore('s').delete(n); } catch (e) {} }).catch(() => {}); } catch (e) {} }
 window._sampLoadP = (() => { try { if (!window.indexedDB) return Promise.resolve(); } catch (e) { return Promise.resolve(); }
   let saved = ''; try { saved = localStorage.getItem('_sifiAutosave') || ''; } catch (e) {}
   return _sampDB().then(db => new Promise(res => { try { const q = db.transaction('s', 'readonly').objectStore('s').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); } catch (e) { res([]); } })).then(list => {
     list.forEach(o => { if (!o || !o.n) return; /* (every saved recording comes back — the SAMPLES window lists them all) */
-      const kind = o.kind === 'trk' ? 'trk' : 'mic', nm = o.name || ((kind === 'mic' ? 'MIC ' : 'SAMPLED ') + o.n); if (kind === 'mic') { try { const dm = _sampDualMono(o.L, o.R, o.len); o.L = dm[0]; o.R = dm[1]; } catch (e) {} } /* (ones saved before the fix are centred too) */ window._sampBufs[o.n] = { L: o.L, R: o.R, rate: o.rate, lvl: o.lvl || 1, len: o.len, n: o.n, at: o.at, kind, name: nm };
+      const kind = o.kind === 'trk' ? 'trk' : 'mic', nm = o.name || ((kind === 'mic' ? 'MIC ' : 'SAMPLED ') + o.n); if (kind === 'mic') { try { const dm = _sampDualMono(o.L, o.R, o.len); o.L = dm[0]; o.R = dm[1]; } catch (e) {} } /* (ones saved before the fix are centred too) */ window._sampBufs[o.n] = { L: o.L, R: o.R, rate: o.rate, lvl: o.lvl || 1, len: o.len, n: o.n, at: o.at, kind, name: nm, midi: o.midi || null, sampState: o.sampState || null };
       { const C = (window._sampKindN = window._sampKindN || { mic: 0, trk: 0 }), m = /(\d+)$/.exec(nm); if (m && +m[1] > C[kind]) C[kind] = +m[1]; } // (the numbering carries on from the saved ones)
       INSTRUMENTS['samp' + o.n] = { name: nm, soft: null, accent: null, group: 'sample' }; if (o.n > _sampCount) _sampCount = o.n; });
   }).catch(() => {}); })();
