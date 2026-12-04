@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-04 05:02:58 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-04 05:18:24 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -466,7 +466,7 @@ html body #tapeReels #rightReelWrap.counting { scale: 1.06; transition: scale 0.
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5) #recBadge, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #recBadge { background: #000 !important; color: #fff !important; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5) #recBadge.rec, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #recBadge.rec { background: #fff !important; color: #000 !important; box-shadow: inset 0 0 0 4px #000, 0 6px 24px rgba(0,0,0,0.45) !important; } /* MONO / GRAY: the recorder badge stays readable — black, and ● REC inverted (white with a black edge) */
 html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #sampWin .samp-play, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #sampWin .samp-play * , html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #sampWin .samp-ab, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #sampWin .samp-ab * { color: #f2f2f2 !important; }
-html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #sampWin .samp-play svg [fill] { fill: #f2f2f2 !important; } /* GRAY: the SAMPLES window's ▶ ✎ ✕ light on their dark buttons (GRAY had made them black on dark grey) */
+html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #sampWin .samp-play svg [fill] { fill: #f2f2f2 !important; } html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #sampWin .samp-play svg [stroke], html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5) #sampWin .samp-play svg [stroke] { stroke: currentColor !important; fill: none !important; } /* (the trashcan is a stroke) */ /* GRAY: the SAMPLES window's ▶ ✎ ✕ light on their dark buttons (GRAY had made them black on dark grey) */
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5) #orbitGuide [stroke], html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5) #jumpBoxGuide [stroke], html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #orbitGuide [stroke], html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #jumpBoxGuide [stroke] { stroke: #000 !important; stroke-width: 5px !important; } /* MONO / GRAY: the ORBIT path and the JUMP box solid black and thicker — full contrast, per direct report */
 html body.mono #orbitGuide, html body.mono #jumpBoxGuide, html body.gray-mode #orbitGuide, html body.gray-mode #jumpBoxGuide { filter: none !important; mix-blend-mode: normal !important; }
 @keyframes recBadgePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } } /* THE RECORDER BADGE: MIC… → 3 2 1 → ● REC → SAVING… → ✓ name, per direct request */
@@ -1940,7 +1940,8 @@ html body.bg-dark .track-ctrl-row.row-muted.row-muted.row-muted .lock-btn.lock-b
 @keyframes sampCurPulse { 0%, 100% { box-shadow: 0 0 6px 1px color-mix(in srgb, var(--play-flash-color, #f8ff00) 70%, transparent); filter: brightness(1); } 50% { box-shadow: 0 0 18px 5px color-mix(in srgb, var(--play-flash-color, #f8ff00) 85%, transparent); filter: brightness(1.12); } }
 #sampWin .samp-name[readonly] { cursor: pointer; caret-color: transparent; -webkit-user-select: none; user-select: none; } #sampWin .samp-row.editing .samp-name { background: #fff; outline: 2px solid #555; }
 #sampWin .samp-play, #sampWin .samp-use { border: none; background: #555; color: #fff; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 0.72rem; letter-spacing: 1px; height: 36px; min-width: 40px; padding: 0 10px; touch-action: manipulation; }
-#sampWin .samp-use[disabled] { background: #999; } #sampWin .samp-del { background: #7a2a2a; } #sampWin .samp-ab { border: none; background: #555; color: #fff; height: 36px; min-width: 50px; padding: 0 8px; font-family: 'DM Sans', sans-serif; letter-spacing: 0; display: inline-flex; align-items: baseline; justify-content: center; line-height: 36px; touch-action: manipulation; } #sampWin .samp-ab span { font-weight: 700; font-size: 0.74rem; } #sampWin .samp-ab span.ab-current { font-weight: 900; font-size: 0.9rem; } #sampWin .samp-ab .ab-sep { font-weight: 400; padding: 0 1px; } /* the top row's A/B, scaled down */ #sampWin .samp-edit, #sampWin .samp-del:not([data-sure='1']) { font-size: 1.152rem; } /* ✎ and ✕ 60% bigger, per direct request */ #sampWin .samp-del[data-sure='1'] { background: #e0201c; font-size: 0.62rem; }
+#sampWin .samp-use[disabled] { background: #999; } #sampWin .samp-del { background: #7a2a2a; } #sampWin .samp-ab { border: none; background: #555; color: #fff; height: 36px; width: 36px; min-width: 36px; padding: 0; flex: none; font-family: 'DM Sans', sans-serif; letter-spacing: 0; display: inline-flex; align-items: baseline; justify-content: center; line-height: 36px; touch-action: manipulation; } #sampWin .samp-ab span { font-weight: 700; font-size: 0.74rem; } #sampWin .samp-ab span.ab-current { font-weight: 900; font-size: 0.86rem; } #sampWin .samp-ab span { font-size: 0.66rem; } /* SQUARE now, per direct request */ #sampWin .samp-ab .ab-sep { font-weight: 400; padding: 0 1px; } /* the top row's A/B, scaled down */ #sampWin .samp-edit, #sampWin .samp-del:not([data-sure='1']) { font-size: 1.152rem; } /* ✎ and ✕ 60% bigger, per direct request */ #sampWin .samp-del[data-sure='1'] { background: #e0201c; font-size: 0.62rem; }
+#sampWin .samp-row.inuse .samp-name { outline: 3px solid #111; outline-offset: -3px; } /* a DARK BORDER = used in the current pattern, per direct request */ html body.gray-mode #sampWin .samp-row.inuse .samp-name, html body.mono #sampWin .samp-row.inuse .samp-name { outline-color: #000; }
 #sampWin .samp-name { flex: 1; min-width: 0; height: 36px; border: none; background: #e4ddd0; padding: 0 8px; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 16px; letter-spacing: 1px; text-transform: uppercase; color: #222; border-radius: 0; }
 #sampWin .samp-info { font-family: 'DM Sans', sans-serif; font-size: 0.66rem; font-weight: 700; color: #666; white-space: nowrap; }
 #sampWin .samp-win-empty { font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 0.8rem; padding: 18px 0; color: #555; }
@@ -3227,7 +3228,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-04 05:02:58 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-04 05:18:24 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7245,6 +7246,16 @@ window._sampBufs = window._sampBufs || {}; let _sampCount = 0; const _sampVoice 
 function _isSampKey(k) { return typeof k === 'string' && /^samp\d+$/.test(k); }
 function _sampOf(tr) { const k = trackInstruments[tr]; return _isSampKey(k) ? window._sampBufs[+k.slice(4)] : null; }
 function _sampSteps(tr) { const S = _sampOf(tr); if (!S) return 4; let sd = 0.125; try { sd = stepDuration(); } catch (e) {} return Math.max(1, Math.min(NUM_STEPS, Math.round(S.len / S.rate / sd))); }
+// NEW NOTES FOR A SAMPLE TRACK (its + tapped once, or AUTO NOTES every bar), per direct request: always a hit ON THE 1, then a few more
+// on 8ths / 16ths in a simple rhythmic shape; each hit lasts as long as the sample, cut short where the next hit comes in.
+function _sampRandNotes(tr) { const L = _sampSteps(tr), N = NUM_STEPS, R = Math.random;
+  const shapes = L >= 12 ? [[0], [0, 8], [0, 12], [0, 10], [0, 6, 12]] : L >= 6 ? [[0, 8], [0, 6, 12], [0, 10], [0, 4, 8, 12], [0, 6, 10], [0, 3, 8, 11]] : [[0, 4, 8, 12], [0, 6, 8, 14], [0, 3, 6, 10, 12], [0, 2, 8, 10], [0, 4, 6, 10, 12, 14], [0, 3, 8, 11, 14]];
+  let hits = shapes[Math.floor(R() * shapes.length)].slice();
+  if (L < 12 && R() < 0.35) { const c = 1 + 2 * Math.floor(R() * (N / 2)); if (!hits.includes(c)) hits.push(c); } // now and then an off-16th ghost
+  hits = [...new Set(hits)].filter(h => h >= 0 && h < N).sort((a, b) => a - b);
+  grid[tr].fill(0); trackLegatoLen[tr] = {};
+  hits.forEach((h, i) => { const nx = i + 1 < hits.length ? hits[i + 1] : N; grid[tr][h] = (h === 0 || h % 4 === 0) ? 2 : 1; trackLegatoLen[tr][h] = Math.max(1, Math.min(L, nx - h)); });
+  try { redrawTrackCells(tr); } catch (e) {} try { updateLegatoVisuals(); } catch (e) {} try { markModified(); } catch (e) {} }
 // their own COLOUR: a hue in the widest gap between the other instrument colours, 20% more saturated than them
 function _sampColor() {
   try { const cs = _rootCS(), ks = ['kit', 'perc', 'tonal', 'bass', 'pad'], hs = []; let sat = 0, lit = 0, n = 0;
@@ -7383,7 +7394,9 @@ function _sampWinClose() { const w = document.getElementById('sampWin'); if (w) 
 function _sampPreview(S) { try { if (!ctx || ctx instanceof OfflineAudioContext || !S) return; if (ctx.state !== 'running') ctx.resume();
   const b = ctx.createBuffer(2, S.len, S.rate); b.copyToChannel(S.L.subarray ? S.L.subarray(0, S.len) : S.L, 0); b.copyToChannel(S.R.subarray ? S.R.subarray(0, S.len) : S.R, 1);
   if (window._sampPrevSrc) { try { window._sampPrevSrc.stop(); } catch (e) {} }
-  const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = b; g.gain.value = Math.min(1, (S.lvl || 1) * (S.kind === 'trk' ? 1 : 0.316)); src.connect(g); g.connect(ctx.destination); src.start(); window._sampPrevSrc = src; src.onended = () => { try { g.disconnect(); } catch (e) {} }; } catch (e) {} }
+  const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = b; g.gain.value = Math.min(1, (S.lvl || 1) * (S.kind === 'trk' ? 1 : 0.316)); src.connect(g); g.connect(ctx.destination); src.start(); window._sampPrevSrc = src; _sampPrevDuck(true); src.onended = () => { try { g.disconnect(); } catch (e) {} if (window._sampPrevSrc === src) { window._sampPrevSrc = null; _sampPrevDuck(false); } }; } catch (e) {} }
+// the SAMPLES window's PLAY ducks the MAIN OUTPUT by 4dB while the sample sounds, per direct request (short ramps — no clicks); the preview itself goes straight out, so it isn't ducked
+function _sampPrevDuck(on) { try { const pg = window._postLimiterGain; if (!pg || !ctx) return; const t = ctx.currentTime, a = pg.gain; a.cancelScheduledValues(t); a.setValueAtTime(a.value, t); a.linearRampToValueAtTime(on ? 0.631 : 1, t + (on ? 0.03 : 0.12)); } catch (e) {} }
 function _sampRename(n, nm) { const S = window._sampBufs[n]; if (!S) return; nm = String(nm || '').toUpperCase().replace(/\s+/g, ' ').trim().slice(0, 18); if (!nm) return;
   S.name = nm; const key = 'samp' + n; if (INSTRUMENTS[key]) INSTRUMENTS[key].name = nm;
   for (let t = 0; t < NUM_TRACKS; t++) if (trackInstruments[t] === key) { const tb = document.getElementById(`tbtn-${t}`); if (tb) tb.textContent = nm; }
@@ -7394,7 +7407,7 @@ function _sampUse(tr, n) { const key = 'samp' + n; if (!window._sampBufs[n] || t
   if (wasEmpty || !grid[tr].some(v => v > 0)) { grid[tr].fill(0); grid[tr][0] = 2; }
   const L = _sampSteps(tr); trackLegatoLen[tr] = {}; for (let s2 = 0; s2 < NUM_STEPS; s2++) if (grid[tr][s2] > 0) trackLegatoLen[tr][s2] = L;
   try { setTrackNameColor(tr, key); } catch (e) {} try { redrawTrackCells(tr); } catch (e) {} try { updateLegatoVisuals(); } catch (e) {} try { markModified(); } catch (e) {} }
-function _openSampWin(tr) {
+function _openSampWin(tr) { const TRASH_SVG = '<svg width="16" height="18" viewBox="0 0 16 18" fill="none" style="display:block;margin:auto;pointer-events:none;"><path d="M1 4 H15 M5.5 4 V1.8 H10.5 V4 M3 4 L3.9 16.6 H12.1 L13 4" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>'; /* a PLAIN TRASHCAN (was ✕), per direct request */
   let w = document.getElementById('sampWin');
   if (!w) { w = document.createElement('div'); w.id = 'sampWin';
     w.innerHTML = '<div class="samp-win-inner"><button class="sound-picker-close" aria-label="Close">✕</button><div class="sound-picker-title" id="sampWinTitle"></div><div id="sampWinList"></div></div>';
@@ -7405,7 +7418,8 @@ function _openSampWin(tr) {
   if (!all.length) { const e = document.createElement('div'); e.className = 'samp-win-empty'; e.textContent = 'NO SAMPLES YET — HOLD A SPOOL TO RECORD ONE'; list.appendChild(e); }
   let qn = 0.5; try { qn = stepDuration() * 4; } catch (e) {}
   all.forEach(S => { const key = 'samp' + S.n, cur = curK === key;
-    const row = document.createElement('div'); row.className = 'samp-row' + (cur ? ' current' : '');
+    let inUse = false; for (let t = 0; t < NUM_TRACKS; t++) if (trackInstruments[t] === key || (trackInstruments[t] === 'jibul' && window._jibulFromSamp && window._jibulFromSamp[t] === S.n)) inUse = true; /* USED in the current pattern (as the sample, or as its notes) */
+    const row = document.createElement('div'); row.className = 'samp-row' + (cur ? ' current' : '') + (inUse ? ' inuse' : '');
     const play = document.createElement('button'); play.className = 'samp-play'; play.setAttribute('aria-label', 'Play'); play.innerHTML = '<svg width="14" height="16" viewBox="0 0 14 16" style="display:block;margin:auto;pointer-events:none;"><path d="M0 0 L14 8 L0 16 Z" fill="currentColor"/></svg>'; /* a PLAIN solid triangle like the top row's PLAY, per direct request (the ▶ character turned into an emoji on the phone) */ play.addEventListener('click', e => { e.stopPropagation(); _sampPreview(S); });
     /* TAP A NAME = that sample goes on the track (and plays), per direct request; ✎ renames it. The one on the track pulses like the playhead. */
     const nm = document.createElement('input'); nm.className = 'samp-name'; nm.value = S.name || INSTRUMENTS[key]?.name || key; nm.maxLength = 18; nm.spellcheck = false; nm.autocapitalize = 'characters'; nm.readOnly = true;
@@ -7414,8 +7428,8 @@ function _openSampWin(tr) {
     nm.addEventListener('change', commit); nm.addEventListener('blur', commit); nm.addEventListener('keydown', e => { if (e.key === 'Enter') nm.blur(); });
     const ed = document.createElement('button'); ed.className = 'samp-play samp-edit'; ed.textContent = '✎'; ed.setAttribute('aria-label', 'Rename');
     ed.addEventListener('click', e => { e.stopPropagation(); nm.readOnly = false; row.classList.add('editing'); nm.focus(); try { nm.select(); } catch (er) {} });
-    const del = document.createElement('button'); del.className = 'samp-play samp-del'; del.textContent = '✕'; del.setAttribute('aria-label', 'Delete');
-    del.addEventListener('click', e => { e.stopPropagation(); if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'DELETE?'; setTimeout(() => { if (del.isConnected) { del.dataset.sure = ''; del.textContent = '✕'; } }, 2500); return; }
+    const del = document.createElement('button'); del.className = 'samp-play samp-del'; del.innerHTML = TRASH_SVG; del.setAttribute('aria-label', 'Delete');
+    del.addEventListener('click', e => { e.stopPropagation(); if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'DELETE?'; setTimeout(() => { if (del.isConnected) { del.dataset.sure = ''; del.innerHTML = TRASH_SVG; } }, 2500); return; }
       let onAny = false; for (let t = 0; t < NUM_TRACKS; t++) if (trackInstruments[t] === key) { onAny = true; _sampDelete(t); } if (!onAny) { S.deleted = true; try { _sampGC(); } catch (er) {} } _openSampWin(tr); }); /* DELETE (moved here from the swipe — tap twice to be sure) */
     const parts = [play, nm];
     if (S.midi) { const mOn = _sampIsMidiOn(tr, S.n), ab = document.createElement('button'); ab.className = 'samp-ab'; ab.setAttribute('aria-label', 'Sample / notes');
@@ -8778,7 +8792,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   const nb = () => document.getElementById('nameBar');
   const ORBIT_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="display:block;pointer-events:none;"><path d="M19.48 11.41 A7.5 7.5 0 1 1 12.59 4.52" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17.3" cy="6.7" r="2.9" fill="currentColor"/></svg>';
   const VINYL_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="display:block;pointer-events:none;"><defs><mask id="vnArmCut" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff"/><path d="M20.6 2.8 L20.6 10.4 L15.6 15.6" stroke="#000" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></mask></defs><circle cx="10.6" cy="13.2" r="5.6" stroke="currentColor" stroke-width="5.8" mask="url(#vnArmCut)"/><path d="M20.6 2.8 L20.6 10.4 L15.6 15.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="20.6" cy="2.8" r="1.6" fill="currentColor"/></svg>'; // VINYL: a record (thick ring, a SMALLER see-through label hole) with a little TONE ARM over it — a turntable, per direct request (the arm cut out of the record so it reads in both plain and inverted)
-  const JUMP_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="display:block;pointer-events:none;"><circle cx="5.8" cy="18.2" r="2.4" stroke="currentColor" stroke-width="1.8"/><path d="M6.6 14.2 Q7.6 5.8 14 5.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="1.6 2.6"/><circle cx="18.2" cy="5.8" r="3" fill="currentColor"/></svg>'; // JUMP: from one place to the next
+  const JUMP_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" style="display:block;pointer-events:none;"><rect x="2" y="2" width="20" height="20" rx="1.2" stroke="currentColor" stroke-width="1.7"/><path d="M10 6.6 H18.4 V16.4 H11.6 M10 6.6 V17.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.6 18.4 Q9.4 14.4 13.2 12.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M11.4 10.2 L16.2 10.4 L13.9 14.4 Z" fill="currentColor" stroke="currentColor" stroke-width="0.8" stroke-linejoin="round"/></svg>'; // JUMP: an ARROW LEAPING INTO A SMALLER BOX inside the icon's own outer box — from Simon's sketch, per direct request (was a dot, a dotted arc and a dot)
   const SPRING_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="display:block;"><circle cx="12" cy="12" r="7.5" stroke="currentColor" stroke-width="2.4"/></svg>'; // MOMENTARY (spring): just a circle, per direct request
   const LOCK_SVG = on => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" style="display:block;"${on ? '' : ' opacity="0.55"'}><circle cx="12" cy="4.8" r="2.1" stroke="currentColor" stroke-width="2"/><path d="M12 6.9V20.2M7.6 10.6h8.8M4.6 13.6a7.4 7.4 0 0 0 14.8 0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/><path d="M2.8 15.4l1.8-1.9 1.9 1.8M21.2 15.4l-1.8-1.9-1.9 1.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`; // an ANCHOR now (was the PADLOCK), per direct request — HOLD stays where you leave it
   const marks = () => {
@@ -22069,6 +22083,7 @@ function placeNotes(tr, noteCount, accentRatio, level) {
 function randomizeTrack(tr) {
   window._lastNoteMaxUsed = null;
   const key = trackInstruments[tr];
+  if (_isSampKey(key)) { _sampRandNotes(tr); return; } // a SAMPLE track: its own kind of new notes (hits of the sample), per direct request — the + taps, AUTO NOTES and any other re-roll all come here
   // JAZZ RIDE FIX, per direct report (JAZZ sometimes came out with the RIDE on every 16th): under JAZZ the RIDE is a FIXED part,
   // but any automatic re-randomize of that track — its own AUTO (+) mode, the AUTO NOTES quota, a RANDO 'NOTES' pass, a new
   // instrument landing on it — went through the normal RIDE rules here, which can pick 'every 16th'. Now every automatic path
@@ -22737,10 +22752,6 @@ function wireRandomizeButton(btn, tr) {
   // Single tap: pulse red, randomize this track on next downbeat (or immediately if stopped)
   const doSingleTap = () => {
     if (autoInterval) { stopAuto(); return; }
-    if (_isSampKey(trackInstruments[tr])) { /* a SAMPLE track: the + picks ANOTHER SAMPLE from the bank (keeping the notes), per direct request */
-      const cur = trackInstruments[tr], bank = _sampBankKeys().filter(k => k !== cur); unmuteIfNeeded();
-      if (bank.length) { const k = bank[Math.floor(Math.random() * bank.length)]; try { _sampUse(tr, +k.slice(4)); } catch (e) {} }
-      btn.style.background = document.body.classList.contains('track-btn-lights') ? 'var(--top-row-pressed-bg)' : 'var(--track-btn-on-color, #0081FE)'; setTimeout(() => { btn.style.background = ''; btn.style.color = ''; }, 300); return; }
     try { const g = btn.querySelector('.glyph'), br = btn.getBoundingClientRect(), gr = g.getBoundingClientRect(); // the >> scrolls through, like the main >> button
       btn.style.setProperty('--scr-out', Math.ceil(br.right - gr.left) + 'px'); btn.style.setProperty('--scr-in', -Math.ceil(gr.right - br.left) + 'px');
       btn.classList.remove('trk-scroll'); void btn.offsetWidth; btn.classList.add('trk-scroll'); clearTimeout(btn._scrT); btn._scrT = setTimeout(() => btn.classList.remove('trk-scroll'), 1200); } catch (e) {}
@@ -22766,12 +22777,7 @@ function wireRandomizeButton(btn, tr) {
   // wall-clock timer, so new notes can't land mid-measure.
   const doDoubleTap = () => {
     if (autoInterval) { stopAuto(); return; }
-    if (_isSampKey(trackInstruments[tr]) || (window._sampDblFrom === tr && Date.now() - (window._sampDblAt || 0) < 600)) { /* a SAMPLE track: DOUBLE-tap = a NEW INSTRUMENT instead of the sample (fresh notes for it), per direct request */
-      window._sampDblFrom = null; let k = null; try { k = _pickReleaseInstrument(tr); } catch (e) {} if (!k) return;
-      try { const pv = _sampVoice[tr]; if (pv) { pv.g.gain.value = 0; pv.src.stop(); } delete _sampVoice[tr]; } catch (e) {}
-      selectSound(tr, k); grid[tr].fill(0); trackLegatoLen[tr] = {}; try { delete trackPitchOverride[tr]; } catch (e) {} if (window._sampTopTr === tr) window._sampTopTr = null;
-      try { randomizeTrack(tr); } catch (e) {} try { redrawTrackCells(tr); } catch (e) {} try { updateLegatoVisuals(); } catch (e) {} try { _updateEmptyTrackVisuals(); } catch (e) {} try { markModified(); } catch (e) {} return; }
-    if (_isBeatOwnedTrack(tr) || _isSampKey(trackInstruments[tr])) { if (!_isSampKey(trackInstruments[tr])) { try { _showNotice('THIS TRACK BELONGS TO THE DRUM PATTERN — NO AUTO NOTES'); } catch (e) {} } return; } /* (a SAMPLE track: quietly no AUTO NOTES — no message, per direct request) */ // a DRUM PATTERN's own track (DISCO's hihat etc.) never goes into AUTO NOTES, per direct request
+    if (_isBeatOwnedTrack(tr) && !_isSampKey(trackInstruments[tr])) { try { _showNotice('THIS TRACK BELONGS TO THE DRUM PATTERN — NO AUTO NOTES'); } catch (e) {} return; } /* a SAMPLE track DOES go into AUTO NOTES now (its + double-tapped), per direct request — new sample hits every bar */ // a DRUM PATTERN's own track (DISCO's hihat etc.) never goes into AUTO NOTES, per direct request
     btn.classList.add('rand-auto');
     _setRandBtnLabel(btn, true);
     _startRandAutoBreathe(tr);
@@ -29041,7 +29047,7 @@ window._beatOwned = window._beatOwned || {}; // tr -> { beat, key }
 // stick, toms; BOSSA / SAMBA (side stick variant): side stick)? Those must NEVER be in AUTO NOTES, per direct request.
 function _isBeatOwnedTrack(tr) { try { if (!beatPlaying && !(window._beatOwned && window._beatOwned[tr])) return false; if (window._beatOwned && window._beatOwned[tr]) return true; const keys = (_BEAT_OWNED_KEYS || {})[_beatType]; if (!keys) return false;
   if (_beatType === 'samba' && typeof _sambaSnareVariant !== 'undefined' && _sambaSnareVariant !== 'sidestick') return false; return keys.includes(trackInstruments[tr]); } catch (e) { return false; } }
-setInterval(() => { try { for (let tr = 0; tr < NUM_TRACKS; tr++) if (autoShiftStops[tr] && (_isBeatOwnedTrack(tr) || _isSampKey(trackInstruments[tr]))) autoShiftStops[tr](); } catch (e) {} }, 250); // (anything that slips through — RAND, a recall — is switched straight back off)
+setInterval(() => { try { for (let tr = 0; tr < NUM_TRACKS; tr++) if (autoShiftStops[tr] && _isBeatOwnedTrack(tr) && !_isSampKey(trackInstruments[tr])) autoShiftStops[tr](); } catch (e) {} }, 250); /* (SAMPLE tracks may be in AUTO NOTES now, per direct request) */ // (anything that slips through — RAND, a recall — is switched straight back off)
 function _tagBeatOwned(tr, beat, key) { (window._beatOwned = window._beatOwned || {})[tr] = { beat, key }; }
 function _untagBeatOwned(tr) { if (window._beatOwned) delete window._beatOwned[tr]; }
 // Re-tags from scratch for the given beat type — every unlocked track holding
