@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-04 04:38:27 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-04 04:53:02 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -487,7 +487,10 @@ html body.four-track.four-stretch #seqWrap .step-cell { aspect-ratio: auto !impo
    so after the stretch the corners are TRUE circles: equal curves on the top and the side, straight sides in between. */
 html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell:is(.on, .soft):not(.legato-start):not(.legato-tail):not(.split32)::after,
 html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell:not(.on):not(.soft):not(.legato-tail):not(.split32)::after { border-radius: 9999px / calc(9999px / var(--sk-sy, 1)) !important; }
-html body.four-track.four-stretch #seqWrap :not(.auto-notes-lane) > .step-cell.step-cell:is(.legato-start, .legato-tail)::after { top: calc(50% - var(--sk-note-r, 7.6px) * var(--sk-sy, 1)) !important; bottom: auto !important; height: calc(var(--sk-note-r, 7.6px) * 2) !important; } /* (and on the same centre line as the single notes) */ /* STRETCH: LEGATO phrases the SAME HEIGHT as single notes, per direct report — their top/bottom insets came off the (taller) stretched cell AND then got the stretch on top, so they stood much taller; now they're a single note's height, centred, stretched the same */
+html body:not(.note-markers-circle) #seqWrap .step-lane-cells { padding-top: 6px; box-sizing: content-box; } /* SQUARE markers (MOND etc.): a gap between the track's name row and its notes, like the other display modes have, per direct report — the full-height squares and phrases were touching it */
+html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap .step-cell::after { transform-origin: 50% 0 !important; } /* SQUARES in STRETCH grow DOWN from their top (not out from their middle, which pushed the tops up into the name row) */
+html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap :not(.auto-notes-lane) > .step-cell.step-cell.legato-tail::after { top: 0 !important; bottom: auto !important; height: var(--sk-note-r, 7.6px) !important; } /* SQUARE markers (MOND etc.) in STRETCH: the phrase's TAIL is half a note's height, top-aligned with its full-square first note — the same look as without STRETCH — instead of the full (doubly stretched) row height, per direct report */
+html body.four-track.four-stretch.note-markers-circle #seqWrap :not(.auto-notes-lane) > .step-cell.step-cell:is(.legato-start, .legato-tail)::after { top: calc(50% - var(--sk-note-r, 7.6px) * var(--sk-sy, 1)) !important; bottom: auto !important; height: calc(var(--sk-note-r, 7.6px) * 2) !important; } /* (and on the same centre line as the single notes) */ /* STRETCH: LEGATO phrases the SAME HEIGHT as single notes, per direct report — their top/bottom insets came off the (taller) stretched cell AND then got the stretch on top, so they stood much taller; now they're a single note's height, centred, stretched the same */
 html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell.step-cell.legato-start:is(.on, .soft)::after { border-top-left-radius: var(--sk-note-r, 9999px) calc(var(--sk-note-r, 9999px) / var(--sk-sy, 1)) !important; border-bottom-left-radius: var(--sk-note-r, 9999px) calc(var(--sk-note-r, 9999px) / var(--sk-sy, 1)) !important; }
 html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell.step-cell.legato-tail.legato-end::after { border-top-right-radius: var(--sk-note-r, 9999px) calc(var(--sk-note-r, 9999px) / var(--sk-sy, 1)) !important; border-bottom-right-radius: var(--sk-note-r, 9999px) calc(var(--sk-note-r, 9999px) / var(--sk-sy, 1)) !important; } /* (the same corner as a single note — see _fourTrackLayout) */
 #rightReelWrap.spinning .reel-tint { animation: reel-wobble-inverted 1.4s ease-in-out infinite; } #rightReelWrap.spinning-reverse .reel-tint { animation: reel-wobble-fast-inverted 0.6s ease-in-out infinite; }
@@ -3224,7 +3227,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-04 04:38:27 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-04 04:53:02 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7319,11 +7322,19 @@ function _sampToJibul(srcTr) {
     f0.push(fb - fa > Math.round(rate / 70) * 2 + 8 ? _sampPitchYin(mono.subarray(fa, fb), rate, 70, 1000) : 0); }
   const pk = Math.max(...rms, 1e-9), thr = Math.max(pk * 0.12, 0.003);
   const midi = f => Math.round(69 + 12 * Math.log2(f / 440)), hz = m => { let f = 440 * Math.pow(2, (m - 69) / 12); while (f < 98) f *= 2; while (f > 880) f /= 2; return f; };
+  /* SUNG / LEGATO PHRASES STAY TOGETHER, per direct report (they were chopped into separate notes): a held line wobbles — vibrato, scoops,
+     a consonant where no pitch is found — so a slice now only starts a NEW note when the pitch really moves (by more than ¾ of a semitone
+     from where the note's been sitting on average) or there's a clear fresh attack after a dip; a slice that's still sounding but has no
+     clear pitch just carries the note on; only silence ends one. Each note takes the average of its slices' pitch, rounded to the nearest note. */
+  const fm = f => 69 + 12 * Math.log2(f / 440);
   const notes = []; let cur = null;
-  for (let s2 = 0; s2 < steps; s2++) { const act = rms[s2] > thr && f0[s2] > 0; if (!act) { cur = null; continue; }
-    const m = midi(f0[s2]), reHit = s2 > 0 && rms[s2] > rms[s2 - 1] * 1.6;
-    if (cur && cur.m === m && !reHit) { cur.len++; continue; }
-    cur = { s: s2, len: 1, m, acc: rms[s2] >= pk * 0.6 }; notes.push(cur); }
+  for (let s2 = 0; s2 < steps; s2++) { const loud = rms[s2] > thr; if (!loud) { cur = null; continue; }
+    const v = f0[s2] > 0 ? fm(f0[s2]) : null;
+    if (v === null) { if (cur) cur.len++; continue; }
+    const reHit = s2 > 0 && rms[s2] > rms[s2 - 1] * 1.9 && rms[s2 - 1] < pk * 0.6;
+    if (cur && Math.abs(v - cur.avg) < 0.75 && !reHit) { cur.len++; cur.sum += v; cur.k++; cur.avg = cur.sum / cur.k; continue; }
+    cur = { s: s2, len: 1, sum: v, k: 1, avg: v, acc: rms[s2] >= pk * 0.6 }; notes.push(cur); }
+  notes.forEach(nt => { nt.m = Math.round(nt.avg); });
   if (!notes.length) { try { _showNotice('NO NOTES FOUND IN THAT SAMPLE'); } catch (e) {} return false; }
   if (notes[0].s !== 0) { notes[0].len += notes[0].s; notes[0].s = 0; } notes[0].acc = true; /* ALWAYS A NOTE ON THE 1, per direct request — the sample starts on its first hit, so its first note is pulled back to the downbeat (and accented) */
   /* IT REPLACES THE TRACK IT CAME FROM, per direct request: the SAMPLE track itself turns into the JIBUL track (the sample to MIDI, so to
@@ -7352,7 +7363,7 @@ function _sampRandomizeTracks() { /* a NEW PATTERN: each eligible track has the 
   const p = Math.min(0.35, bank.length / (bank.length + 12)); let n = 0; const used = new Set(trackInstruments.filter(_isSampKey));
   const order = [...Array(NUM_TRACKS).keys()].sort(() => Math.random() - 0.5);
   for (const tr of order) { if (n >= 2) break; const k = trackInstruments[tr];
-    if (!k || _isSampKey(k) || _BASS_KEYS_FOR_TRIM.has(k) || trackSweep[tr] || _isBeatOwnedTrack(tr) || (window._fourTrack && window._ftHidden && window._ftHidden.includes(tr))) continue;
+    if (!k || _isSampKey(k) || _BASS_KEYS_FOR_TRIM.has(k) || (window._jibulFromSamp && typeof window._jibulFromSamp[tr] === 'number') || trackSweep[tr] || _isBeatOwnedTrack(tr) || (window._fourTrack && window._ftHidden && window._ftHidden.includes(tr))) continue;
     if (Math.random() >= p) continue; const free = bank.filter(b => !used.has(b)), pool = free.length ? free : bank, pick = pool[Math.floor(Math.random() * pool.length)];
     try { _sampUse(tr, +pick.slice(4)); used.add(pick); n++; } catch (e) {} } }
 // A/B — SAMPLE ⇄ MIDI, per direct request: a sample that's been turned into notes keeps BOTH versions, and its row in the SAMPLES window
@@ -9075,7 +9086,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
       pick.push(RAND_FX[Math.floor(Math.random() * RAND_FX.length)]); // this track's random effect when one gets added
     }
     const chk = shuffle([...Array(NUM_TRACKS).keys()]); // the order tracks go onto FX1 (CHK) as EFFECTS is pulled towards LESS
-    const instPick = []; for (let tr = 0; tr < NUM_TRACKS; tr++) { const k = base.inst[tr], c = instCat(k); if (k === 'samp0') { instPick.push([]); continue; } if (_isSampKey(k)) { instPick.push(shuffle(Object.keys(window._sampBufs || {}).map(n => 'samp' + n).filter(o => o !== k && INSTRUMENTS[o])).slice(0, 6)); continue; } /* a SAMPLE track: swaps between the other recordings */ instPick.push(k ? shuffle(INSTRUMENT_KEYS.filter(o => o !== k && instCat(o) === c && !base.inst.some((u, t) => t !== tr && u === o)).concat(_inclSampKeys(k).filter(o => !base.inst.includes(o)))).slice(0, 6) : []); } /* (+ the SAMPLES, when INCL SAMPLED TRACKS is on — never for a bass) */ // INSTRUMENTS axis: each track's own 6 alternatives (same kind of sound), fixed for this pattern
+    const instPick = []; for (let tr = 0; tr < NUM_TRACKS; tr++) { const k = base.inst[tr], c = instCat(k); if (k === 'samp0' || (k === 'jibul' && window._jibulFromSamp && typeof window._jibulFromSamp[tr] === 'number')) { instPick.push([]); continue; } /* (a JIBUL made from a sample always STAYS JIBUL — the graph doesn't swap it, per direct report) */ if (_isSampKey(k)) { instPick.push(shuffle(Object.keys(window._sampBufs || {}).map(n => 'samp' + n).filter(o => o !== k && INSTRUMENTS[o])).slice(0, 6)); continue; } /* a SAMPLE track: swaps between the other recordings */ instPick.push(k ? shuffle(INSTRUMENT_KEYS.filter(o => o !== k && instCat(o) === c && !base.inst.some((u, t) => t !== tr && u === o)).concat(_inclSampKeys(k).filter(o => !base.inst.includes(o)))).slice(0, 6) : []); } /* (+ the SAMPLES, when INCL SAMPLED TRACKS is on — never for a bass) */ // INSTRUMENTS axis: each track's own 6 alternatives (same kind of sound), fixed for this pattern
     return { instPick, base, name: nameNow(), notes: shuffle(notes), empties: shuffle(empties), effOn: shuffle(effOn), effOnN: effOn.length, removed: 0, effOff: shuffle(effOff), pick, chk, x: 0.5, y: 0.5 };
   }
   // DRUMS' own FX in the pad too, per direct request — 0 off, 1 FX1 (CHK), 2 FX2 (BLAST), 3 DELAY (as the DRUMS FX button)
@@ -23956,7 +23967,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
           const pw = (s1 * s1 + s2 * s2 - cw * s1 * s2) * 2 / N; if (en > N * 1e-7 && pw > en * 0.5) cutAt = st + N; }
         if (cutAt > 0 && cutAt < L0.length - r.rate * 0.05) { const pad = Math.round(r.rate * 0.015); r.L = [L0.slice(cutAt + pad)]; r.R = [R0b.slice(cutAt + pad)]; } } catch (e) {} }
     if (r.mic) { let pk = 0; r.L.forEach(c => { for (let i = 0; i < c.length; i++) { const v = Math.abs(c[i]); if (v > pk) pk = v; } }); r.R.forEach(c => { for (let i = 0; i < c.length; i++) { const v = Math.abs(c[i]); if (v > pk) pk = v; } });
-      if (pk > 0.0005) { const g = 0.8 / pk; r.L.forEach(c => { for (let i = 0; i < c.length; i++) c[i] *= g; }); r.R.forEach(c => { for (let i = 0; i < c.length; i++) c[i] *= g; }); } } // (the mic take brought up to a healthy level)
+      if (pk > 0.0005) { const g = 0.673 / pk; /* (to 0.673 — 1.5dB less than the 0.8 it was, per direct request) */ r.L.forEach(c => { for (let i = 0; i < c.length; i++) c[i] *= g; }); r.R.forEach(c => { for (let i = 0; i < c.length; i++) c[i] *= g; }); } } // (the mic take brought up to a healthy level)
     // SILENCE OFF THE FRONT, per direct request: the take starts where the sound does (the first moment it's above about −30dB of the
     // levelled take), less 5ms so the attack isn't clipped, with a 3ms fade in — so its note lands right on the beat
     { const cat = parts => { const n = parts.reduce((a, c) => a + c.length, 0), o = new Float32Array(n); let i = 0; parts.forEach(c => { o.set(c, i); i += c.length; }); return o; };
@@ -29715,7 +29726,7 @@ function toggleFourTrack() {
   _applyFourTrack();
   if (!goingTo4) { Object.keys(window._ftAutoWas || {}).forEach(tr => { const rb = document.getElementById(`randbtn-${tr}`); if (rb && rb._restartAuto && !autoShiftStops[tr]) { try { rb._restartAuto(); } catch (e) {} } }); window._ftAutoWas = {}; } // (their AUTO NOTES back on too)
   try { markModified(); } catch (e) {}
-  try { _showNotice(goingTo4 ? `4 TRACKS — ${window._ftHidden.map(t => t + 1).join(' & ')} SET ASIDE` : '6 TRACKS — BACK AS THEY WERE'); } catch (e) {}
+  /* (no '… SET ASIDE' message any more, per direct request — the 4 / 6 by the logo says it) */
 }
 setInterval(() => { if (!window._fourTrack) return; try { (window._ftHidden || []).forEach(tr => { if (autoShiftStops[tr]) { try { autoShiftStops[tr](); } catch (e) {} } }); } catch (e) {} }, 400); // (set-aside tracks don't run AUTO NOTES)
 try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { try { _applyStretchMode(); _applyFourTrack(); } catch (e) {} }); else setTimeout(() => { try { _applyStretchMode(); _applyFourTrack(); } catch (e) {} }, 0); } catch (e) {}
