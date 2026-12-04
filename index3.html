@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-04 04:53:02 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-04 04:56:18 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3227,7 +3227,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-04 04:53:02 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-04 04:56:18 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -9177,8 +9177,8 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   const orbitMaxX = () => { const m = document.getElementById('modifyPadMarks'); return m && m.clientWidth ? Math.max(0.05, 0.5 - ringPx() / m.clientWidth) : 0.44; }; // (never off the graph)
   const orbitMaxY = () => { const m = document.getElementById('modifyPadMarks'); return m && m.clientHeight ? Math.max(0.05, 0.5 - ringPx() / m.clientHeight) : 0.44; };
   // resize the orbit (keeping its shape — circle or oval) so its path runs through the point (dx, dy) from the centre
-  function orbitThrough(dx, dy) { const sc = Math.hypot(dx / orbitTargetRX, dy / orbitTargetRY); if (!(sc > 0) || !isFinite(sc)) return;
-    orbitTargetRX = Math.max(0.04, Math.min(orbitMaxX(), orbitTargetRX * sc)); orbitTargetRY = Math.max(0.04, Math.min(orbitMaxY(), orbitTargetRY * sc)); }
+  function orbitThrough(dx, dy) { const ex = Math.max(orbitTargetRX, 1e-3), ey = Math.max(orbitTargetRY, 1e-3), sc = Math.hypot(orbitTargetRX > 0 ? dx / ex : 0, orbitTargetRY > 0 ? dy / ey : 0); if (!(sc > 0) || !isFinite(sc)) return;
+    orbitTargetRX = orbitTargetRX > 0 ? Math.max(0.02, Math.min(orbitMaxX(), orbitTargetRX * sc)) : 0; orbitTargetRY = orbitTargetRY > 0 ? Math.max(0.02, Math.min(orbitMaxY(), orbitTargetRY * sc)) : 0; } /* (a LINE stays a line — only its length changes) */
   const orbiting = () => (document.body.classList.contains('modify') || window._orbitMain) && !orbitOff && !held; // + MAIN, when AUTO was on on leaving MODULATE / HYBRID, per direct request // MODIFY and MODULATE, per direct request
   const orbitMoving = () => orbiting() && typeof playing !== 'undefined' && playing && !window._spoolBraking; // + PAUSED while the LEFT SPOOL is held (playback braked), carrying on from the same spot on release, per direct request // PAUSED while playback is stopped (AUTO stays on) — it picks up where it was when PLAY is pressed again, per direct request
   // the A button: lit = AUTO on (circling). Only the A button switches it off / on — touching the graph just sizes the circle
@@ -9702,7 +9702,10 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   const boxPinch = (t0, t1) => { const m = document.getElementById('modifyPadMarks'); if (!m) return; const rc = m.getBoundingClientRect(); if (!rc.width || !rc.height) return;
     const cl = v => Math.max(0, Math.min(1, v)), ax = cl((t0.clientX - rc.left) / rc.width), bx = cl((t1.clientX - rc.left) / rc.width), ay = cl((t0.clientY - rc.top) / rc.height), by = cl((t1.clientY - rc.top) / rc.height);
     let x0 = Math.min(ax, bx), x1 = Math.max(ax, bx), y0 = Math.min(ay, by), y1 = Math.max(ay, by);
-    if (x1 - x0 < 0.06) { const c = (x0 + x1) / 2; x0 = cl(c - 0.03); x1 = cl(c + 0.03); } if (y1 - y0 < 0.06) { const c = (y0 + y1) / 2; y0 = cl(c - 0.03); y1 = cl(c + 0.03); } // (never thinner than a sliver)
+    /* PINCH IT DOWN TO A LINE, per direct request: a side under 4% of the graph closes up completely — the box becomes a line and every jump
+       lands on it; spread the fingers again and it opens back out (it always follows the fingers). Both sides can't close at once (a dot). */
+    const nx = x1 - x0 < 0.04, ny = y1 - y0 < 0.04; if (nx && ny) { const c = (y0 + y1) / 2; y0 = cl(c - 0.03); y1 = cl(c + 0.03); }
+    if (nx) { const c = (x0 + x1) / 2; x0 = x1 = c; } if (ny && !nx) { const c = (y0 + y1) / 2; y0 = y1 = c; }
     jumpBox = { x0, y0, x1, y1 }; try { boxGuide(true); } catch (e) {} };
   // TAP THE CURSOR ITSELF while ORBIT or JUMP is running, per direct request: it stops right where it is and the mode goes back to
   // HOLD (locked), so it stays put once the touch ends (a drag from there moves it, as in HOLD). Elsewhere on the graph, taps work as before.
@@ -9713,7 +9716,10 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
   const jumpPendFire = () => { clearTimeout(jumpPendT); jumpPendT = 0; const p = jumpPend; jumpPend = null; if (!p || boxGrab) return; try { setPadMode('hold'); } catch (e) {} start(p.x, p.y); };
   const orbitPinch = (t0, t1) => { const m = document.getElementById('modifyPadMarks'); if (!m) return; const rc = m.getBoundingClientRect(); if (!rc.width || !rc.height) return;
     const dx = Math.abs(t0.clientX - t1.clientX) / rc.width, dy = Math.abs(t0.clientY - t1.clientY) / rc.height; orbitPinched = true;
-    orbitTargetRX = Math.max(0.04, Math.min(orbitMaxX(), dx / Math.SQRT2)); orbitTargetRY = Math.max(0.04, Math.min(orbitMaxY(), dy / Math.SQRT2)); try { orbitGuide(true); } catch (e) {} }; // (never off the graph) // (graph-height units — the ring never leaves the graph)
+    /* PINCH IT DOWN TO A LINE, per direct request: bring the fingers level (or one above the other) and that side of the orbit goes to nothing —
+       the cursor runs back and forth along a straight line; spread them again and it opens straight back out (it always follows the fingers) */
+    let rx = Math.min(orbitMaxX(), dx / Math.SQRT2), ry = Math.min(orbitMaxY(), dy / Math.SQRT2); if (rx < 0.03) rx = 0; if (ry < 0.03) ry = 0; if (!rx && !ry) { rx = 0.03; ry = 0.03; }
+    orbitTargetRX = rx; orbitTargetRY = ry; try { orbitGuide(true); } catch (e) {} }; // (never off the graph) // (graph-height units — the ring never leaves the graph)
   // ONE FINGER vs TWO, per direct request: in ORBIT and JUMP a single tap waits a moment (in case a second finger is on its way) and
   // then HOLDS — on the cursor itself it freezes it where it is, anywhere else the cursor goes to the tap. TWO FINGERS set the size
   // instead — the ORBIT's diameter / oval, or JUMP's bounding box — and the mode carries on once they lift. If the second finger lands
@@ -16233,7 +16239,7 @@ function _updateEmptyTrackVisuals(skipReorder) {
     if (!wrap) continue;
     const isEmpty = anyActive && !grid[t].some(v => v > 0) && !_trackInstrumentTouched[t];
     wrap.classList.toggle('track-empty', isEmpty);
-    const topS = window._sampTopTr === t && _isSampKey(trackInstruments[t]); // the NEWEST RECORDED sample's track sits FIRST in the stack, per direct request
+    const topS = window._sampTopTr === t && (_isSampKey(trackInstruments[t]) || (window._jibulFromSamp && typeof window._jibulFromSamp[t] === 'number')); /* (turned into JIBUL — or back — it KEEPS its place, per direct report) */ // the NEWEST RECORDED sample's track sits FIRST in the stack, per direct request
     if (topS) wrap.style.order = -1; else if (!skipReorder || wrap.style.order === '-1') wrap.style.order = isEmpty ? (100 + t) : t; // skipReorder (new, optional) — selectSound() passes true so picking an instrument still correctly clears the dimmed "empty" look without also relocating the track in the layout, per direct request
   }
 }
