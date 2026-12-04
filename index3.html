@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-04 04:15:56 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-04 04:31:28 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -487,6 +487,7 @@ html body.four-track.four-stretch #seqWrap .step-cell { aspect-ratio: auto !impo
    so after the stretch the corners are TRUE circles: equal curves on the top and the side, straight sides in between. */
 html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell:is(.on, .soft):not(.legato-start):not(.legato-tail):not(.split32)::after,
 html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell:not(.on):not(.soft):not(.legato-tail):not(.split32)::after { border-radius: 9999px / calc(9999px / var(--sk-sy, 1)) !important; }
+html body.four-track.four-stretch #seqWrap .step-cell.step-cell:is(.legato-start, .legato-tail)::after { top: calc(50% - var(--sk-note-r, 7.6px) * var(--sk-sy, 1)) !important; bottom: auto !important; height: calc(var(--sk-note-r, 7.6px) * 2) !important; } /* (and on the same centre line as the single notes) */ /* STRETCH: LEGATO phrases the SAME HEIGHT as single notes, per direct report — their top/bottom insets came off the (taller) stretched cell AND then got the stretch on top, so they stood much taller; now they're a single note's height, centred, stretched the same */
 html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell.step-cell.legato-start:is(.on, .soft)::after { border-top-left-radius: var(--sk-note-r, 9999px) calc(var(--sk-note-r, 9999px) / var(--sk-sy, 1)) !important; border-bottom-left-radius: var(--sk-note-r, 9999px) calc(var(--sk-note-r, 9999px) / var(--sk-sy, 1)) !important; }
 html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell.step-cell.legato-tail.legato-end::after { border-top-right-radius: var(--sk-note-r, 9999px) calc(var(--sk-note-r, 9999px) / var(--sk-sy, 1)) !important; border-bottom-right-radius: var(--sk-note-r, 9999px) calc(var(--sk-note-r, 9999px) / var(--sk-sy, 1)) !important; } /* (the same corner as a single note — see _fourTrackLayout) */
 #rightReelWrap.spinning .reel-tint { animation: reel-wobble-inverted 1.4s ease-in-out infinite; } #rightReelWrap.spinning-reverse .reel-tint { animation: reel-wobble-fast-inverted 0.6s ease-in-out infinite; }
@@ -2379,6 +2380,7 @@ html body.notes-grayscale.note-markers-circle .step-cell.split32::after {
     radial-gradient(ellipse calc(25% - var(--note-marker-circle-inset, 12%) / 2) calc(25% - var(--note-marker-circle-inset, 12%) / 2) at 73% 50%, #555 100%, transparent 100%) !important;
 }
 body.notes-grayscale .step-cell.legato-tail::after { background: #999 !important; opacity: 0.7 !important; filter: none; }
+body.notes-grayscale .step-cell.step-cell.step-cell:is(.legato-start.on, .legato-tail):not(.playing)::after { background: linear-gradient(to right, color-mix(in srgb, #999 calc(var(--lg-f0, 1) * 100%), #555), color-mix(in srgb, #999 calc(var(--lg-f1, 1) * 100%), #555)) !important; } /* the phrase's dark → light fade (see _legatoGradVars) */
 /* The pop now animates the NOTE MARKER (::after) directly instead of
    scaling the whole .step-cell — per direct request, scaling the whole
    cell was dragging the TIME RULER tick (::before, a sibling pseudo-
@@ -3222,7 +3224,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-04 04:15:56 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-04 04:31:28 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -4542,6 +4544,7 @@ document.addEventListener('touchstart', () => { _lastRealTouchTimeGlobal = Date.
 // content and were just as broken as the sliders were for the same reason.
 document.addEventListener('touchmove', e => {
   if (e.target.closest('.sound-picker-inner')) return;
+  if (e.target.closest('#sampWin .samp-win-inner')) return; // the SAMPLES window scrolls, per direct report
   if (e.target.closest('input[type="range"]')) return;
   if (e.target.closest('#settingsPanel')) return;
   if (e.target.closest('#devMenuOverlay')) return;
@@ -7262,6 +7265,7 @@ function _sampAddTrack(S) {
   if (tr < 0) { let old = -1, on = Infinity; for (let t = 0; t < top; t++) { const k = trackInstruments[t]; if (ok(t) && _isSampKey(k) && k !== 'samp0' && +k.slice(4) < on) { on = +k.slice(4); old = t; } } tr = old; } // all used: the OLDEST sample track
   if (tr < 0) { try { _showNotice('NO FREE TRACK FOR THE SAMPLE (THEY\'RE ALL LOCKED)'); } catch (e) {} return -1; }
   try { window._sampEmptyOrder = (window._sampEmptyOrder || []).filter(t => t !== tr); } catch (e) {}
+  window._sampNewTop = true; /* (a freshly RECORDED sample's track goes to the TOP of the stack — see the end of this function) */
   if (S.kind === 'mic') { const dm = _sampDualMono(S.L, S.R, S.len); S = Object.assign({}, S, { L: dm[0], R: dm[1] }); } // MIC takes DUAL MONO (centred), per direct report — they came out of one side
   { const fl = Math.max(1, Math.min(Math.floor(S.len / 4), Math.round(0.004 * (S.rate || 48000)))); S = Object.assign({}, S, { L: Float32Array.from(S.L), R: Float32Array.from(S.R) }); // MICRO-FADES front and back (4ms), per direct request — no clicks
     for (let i = 0; i < fl; i++) { const g = i / fl, e = S.len - 1 - i; S.L[i] *= g; S.R[i] *= g; if (e >= 0) { S.L[e] *= g; S.R[e] *= g; } } }
@@ -7277,6 +7281,7 @@ function _sampAddTrack(S) {
   try { const tb = document.getElementById(`tbtn-${tr}`); if (tb) tb.textContent = INSTRUMENTS[key].name; } catch (e) {}
   try { _sampColor(); setTrackNameColor(tr, key); } catch (e) {} try { redrawTrackCells(tr); } catch (e) {} try { updateLegatoVisuals(); } catch (e) {} try { _syncMusicBus(); } catch (e) {} try { markModified(); } catch (e) {}
   /* (no message — per direct request) */
+  if (window._sampNewTop) { window._sampNewTop = false; window._sampTopTr = tr; try { _updateEmptyTrackVisuals(); } catch (e) {} try { _fourTrackLayout(); } catch (e) {} } /* (a new RECORDING → the top of the stack) */
   return tr;
 }
 // SWIPE RIGHT ON A SAMPLE TRACK = DELETE THAT SAMPLE, per direct request: the track becomes an EMPTY SAMPLE slot (silent, notes cleared) and the
@@ -7320,6 +7325,7 @@ function _sampToJibul(srcTr) {
     if (cur && cur.m === m && !reHit) { cur.len++; continue; }
     cur = { s: s2, len: 1, m, acc: rms[s2] >= pk * 0.6 }; notes.push(cur); }
   if (!notes.length) { try { _showNotice('NO NOTES FOUND IN THAT SAMPLE'); } catch (e) {} return false; }
+  if (notes[0].s !== 0) { notes[0].len += notes[0].s; notes[0].s = 0; } notes[0].acc = true; /* ALWAYS A NOTE ON THE 1, per direct request — the sample starts on its first hit, so its first note is pulled back to the downbeat (and accented) */
   /* IT REPLACES THE TRACK IT CAME FROM, per direct request: the SAMPLE track itself turns into the JIBUL track (the sample to MIDI, so to
      speak) — the sample stays in the SAMPLES bank, ready to go on a track again */
   const tr = srcTr, srcName = INSTRUMENTS[trackInstruments[srcTr]].name;
@@ -7371,7 +7377,7 @@ function _openSampWin(tr) {
     document.body.appendChild(w); w.addEventListener('click', e => { if (e.target === w) _sampWinClose(); }); w.querySelector('.sound-picker-close').addEventListener('click', _sampWinClose); }
   document.getElementById('sampWinTitle').textContent = `TRK ${tr + 1} — SAMPLES`;
   const list = document.getElementById('sampWinList'); list.innerHTML = '';
-  const all = Object.values(window._sampBufs).filter(S => S && S.n && !S.deleted).sort((a, b) => a.n - b.n);
+  const curK = trackInstruments[tr]; const all = Object.values(window._sampBufs).filter(S => S && S.n && !S.deleted).sort((a, b) => (('samp' + b.n === curK) - ('samp' + a.n === curK)) || (b.n - a.n)); /* the one ON the track FIRST (highlighted), then newest first, per direct request */
   if (!all.length) { const e = document.createElement('div'); e.className = 'samp-win-empty'; e.textContent = 'NO SAMPLES YET — HOLD A SPOOL TO RECORD ONE'; list.appendChild(e); }
   let qn = 0.5; try { qn = stepDuration() * 4; } catch (e) {}
   all.forEach(S => { const key = 'samp' + S.n, cur = trackInstruments[tr] === key;
@@ -15438,7 +15444,7 @@ function openSoundPicker(tr) {
   ];
   const ordered = [];
   GROUPS.forEach(match => { INSTRUMENT_KEYS.filter(match).forEach(k => ordered.push(k)); });
-  _inclSampKeys(trackInstruments[tr]).forEach(k => ordered.push(k));
+  /* (the samples come in as ONE last option, SAMPLE — see below) */
   // Explicit divider between category groups — a flat grid with zero
   // visual boundary between them was how an instrument near the end of
   // one group (e.g. BOOBOO, last-ish in LEAD) could read as belonging to
@@ -15491,6 +15497,14 @@ function openSoundPicker(tr) {
     }, { passive: false });
     list.appendChild(opt);
   });
+  // SAMPLE — the LAST option, per direct request: opens the SAMPLES window for this track (pick any recorded sample to put on it)
+  if (_sampBankKeys().length) { const so = document.createElement('div'); so.className = 'sound-option inst-sample'; so.dataset.key = 'SAMPLE'; so.textContent = 'SAMPLE';
+    so.style.setProperty('background', 'var(--lane-color-sample, #b07ab0)'); let sx = 0, sy = 0;
+    const go = () => { try { closeSoundPicker(); } catch (e) {} try { document.getElementById('soundPicker').classList.remove('visible'); } catch (e) {} setTimeout(() => _openSampWin(tr), 30); };
+    so.addEventListener('mouseup', e => { e.stopPropagation(); go(); });
+    so.addEventListener('touchstart', e => { const t = e.touches[0]; sx = t ? t.clientX : 0; sy = t ? t.clientY : 0; }, { passive: true });
+    so.addEventListener('touchend', e => { e.stopPropagation(); e.preventDefault(); const t = e.changedTouches[0]; if (t && Math.hypot(t.clientX - sx, t.clientY - sy) > 10) return; go(); }, { passive: false });
+    list.appendChild(so); }
   document.getElementById('soundPicker').classList.add('visible');
 }
 function setTrackNameColor(tr, key) {
@@ -16191,7 +16205,8 @@ function _updateEmptyTrackVisuals(skipReorder) {
     if (!wrap) continue;
     const isEmpty = anyActive && !grid[t].some(v => v > 0) && !_trackInstrumentTouched[t];
     wrap.classList.toggle('track-empty', isEmpty);
-    if (!skipReorder) wrap.style.order = isEmpty ? (100 + t) : t; // skipReorder (new, optional) — selectSound() passes true so picking an instrument still correctly clears the dimmed "empty" look without also relocating the track in the layout, per direct request
+    const topS = window._sampTopTr === t && _isSampKey(trackInstruments[t]); // the NEWEST RECORDED sample's track sits FIRST in the stack, per direct request
+    if (topS) wrap.style.order = -1; else if (!skipReorder || wrap.style.order === '-1') wrap.style.order = isEmpty ? (100 + t) : t; // skipReorder (new, optional) — selectSound() passes true so picking an instrument still correctly clears the dimmed "empty" look without also relocating the track in the layout, per direct request
   }
 }
 function previewNote(tr, isAccent) {
@@ -20262,6 +20277,8 @@ function randAll(mode, opts) {
   // into the extra tracks instead (see the k = pool[poolIdx++] || ...
   // fallback below) rather than leaving any of them empty.
   const _emptyTrackIndices = new Set();
+  if (window._fourTrack) { try { const own = new Set(((typeof _BEAT_OWNED_KEYS !== 'undefined' && _BEAT_OWNED_KEYS[_beatType]) || [])), keep = k => own.has(k) || _BASS_KEYS_FOR_TRIM.has(k); /* 4-TRACK: the DRUM PATTERN's own instruments (and the bass) are moved into the first 4 slots so they land on tracks you HEAR, per direct report */
+      for (const hi of [4, 5]) { if (!keep(pool[hi])) continue; for (let lo = 3; lo >= 1; lo--) { if (!keep(pool[lo]) && !(trackSweep[lo])) { const t = pool[lo]; pool[lo] = pool[hi]; pool[hi] = t; break; } } } } catch (e) {} }
   if (window._fourTrack) { window._ftHidden = [4, 5]; try { _ftApplyClasses(); } catch (e) {} _emptyTrackIndices.add(4); _emptyTrackIndices.add(5); } // 4-TRACK MODE: a NEW pattern puts tracks 5 and 6 aside, empty (what was set aside before is let go)
   // NEVER any empty tracks now, at any INTENSITY, per direct request — all
   // 6 tracks always get notes. (Old low-intensity silencing kept below but
@@ -21618,6 +21635,17 @@ function restoreState(snap, opts) {
 // sustained by a prior note (per the existing "hold until the next note"
 // duration logic) so it can be shown filled from the top to halfway down —
 // visually distinguishing a legato tail from a genuinely empty step.
+// GRAYSCALE NOTES: a LEGATO PHRASE fades from the dark grey of its first note to the lighter grey of its tail ACROSS ITS WHOLE LENGTH,
+// per direct request — each cell of the phrase gets the stretch of the fade it covers (--lg-f0 → --lg-f1, 0 = the dark head, 1 = light).
+// A soft (light) first note has nothing to fade from, so its phrase stays light.
+function _legatoGradVars() {
+  for (let tr = 0; tr < NUM_TRACKS; tr++) { const cells = []; for (let st = 0; st < NUM_STEPS; st++) cells.push(document.querySelector(`.step-cell[data-track="${tr}"][data-step="${st}"]`));
+    for (let st = 0; st < NUM_STEPS; st++) { const c = cells[st]; if (!c) continue; c.style.removeProperty('--lg-f0'); c.style.removeProperty('--lg-f1'); }
+    for (let st = 0; st < NUM_STEPS; st++) { const c = cells[st]; if (!c || !c.classList.contains('legato-start')) continue;
+      let e = st; while (e + 1 < NUM_STEPS && cells[e + 1] && cells[e + 1].classList.contains('legato-tail') && !cells[e].classList.contains('legato-end')) e++;
+      const n = e - st + 1, dark = c.classList.contains('on');
+      for (let k = 0; k < n; k++) { const cc = cells[st + k]; cc.style.setProperty('--lg-f0', dark ? (k / n).toFixed(3) : '1'); cc.style.setProperty('--lg-f1', dark ? ((k + 1) / n).toFixed(3) : '1'); }
+      st = e; } } }
 function updateLegatoVisuals() {
   for (let tr = 0; tr < NUM_TRACKS; tr++) {
     const eligible = (TONAL_KEYS.has(trackInstruments[tr]) || _isSampKey(trackInstruments[tr])) && !trackChop[tr]; // (+ SAMPLE tracks — their notes are legato too)
@@ -21762,6 +21790,7 @@ function updateLegatoVisuals() {
       el.classList.toggle('legato-tail-soft', tailFlags[gs] && tailSoftFlags[gs]);
     }
   }
+  try { _legatoGradVars(); } catch (e) {} // (GRAYSCALE NOTES: the phrase fades dark → light along its whole length)
 }
 
 function markModified() {
@@ -23932,11 +23961,20 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
       if (st >= L0.length) { try { _showNotice('NOTHING HEARD — TRY AGAIN, A LITTLE LOUDER'); } catch (e) {} return; }
       st = Math.max(0, st - Math.round(r.rate * 0.005)); const L1 = L0.slice(st), R1 = R0.slice(st), F = Math.min(L1.length, Math.round(r.rate * 0.003));
       for (let i = 0; i < F; i++) { const g = i / F; L1[i] *= g; R1[i] *= g; } r.L = [L1]; r.R = [R1]; } } }
+    if (r.mic && r.L.length === 1) { /* THE END TRIMMED TOO, per direct request: if the sound stops before the recording does, the silent end is cut
+       off — the take ends 40ms after the last point that's still clearly sounding (above a twentieth of its peak and above the room's
+       noise), with a 25ms fade-out */
+      const L0 = r.L[0], R0 = r.R[0], ws = Math.max(16, Math.round(r.rate * 0.002)), nW = Math.floor(L0.length / ws); if (nW > 4) {
+        const env = new Float32Array(nW); let P = 0; for (let k = 0; k < nW; k++) { let m = 0; for (let i = k * ws, e = i + ws; i < e; i++) { const v = Math.max(Math.abs(L0[i]), Math.abs(R0[i])); if (v > m) m = v; } env[k] = m; if (m > P) P = m; }
+        const srt = Array.from(env).sort((a, b) => a - b), floor = srt[Math.floor(srt.length * 0.2)] || 0, thr = Math.max(0.05 * P, floor * 2.5);
+        let kl = nW - 1; while (kl > 0 && env[kl] < thr) kl--;
+        const end = Math.min(L0.length, (kl + 1) * ws + Math.round(r.rate * 0.04)); if (end < L0.length - Math.round(r.rate * 0.02)) {
+          const L1 = L0.slice(0, end), R1 = R0.slice(0, end), F = Math.min(end, Math.round(r.rate * 0.025)); for (let i = 0; i < F; i++) { const g = i / F, j = end - 1 - i; L1[j] *= g; R1[j] *= g; } r.L = [L1]; r.R = [R1]; r.endTrimmed = true; } } }
     const total = r.L.reduce((a, c) => a + c.length, 0); if (total < r.rate * 0.05) { try { _showNotice('TOO SHORT — HOLD THE SPOOL'); } catch (e) {} return; }
     // ROUNDED BACK TO WHOLE QUARTER NOTES, per direct request: the grab is trimmed down to the nearest whole number of quarter notes at the
     // tempo (never less than one — a grab shorter than a quarter is padded with silence up to it), so it plays back in time
     let qn = Math.round(r.rate * 0.5); try { qn = Math.max(1, Math.round(stepDuration() * 4 * r.rate)); } catch (e) {}
-    const len = Math.min(qn * 4, Math.max(1, Math.floor(total / qn)) * qn); /* (never more than ONE BAR) */
+    const s16 = Math.max(1, Math.round(qn / 4)); const len = r.mic ? Math.min(qn * 4, Math.max(1, Math.ceil(total / s16 - 0.02)) * s16) /* a MIC take: its trimmed sound, rounded UP to the next 16th (so the note is as long as the sound) */ : Math.min(qn * 4, Math.max(1, Math.floor(total / qn)) * qn); /* (never more than ONE BAR) */
     const join = parts => { const o = new Float32Array(len); let i = 0; for (const c of parts) { if (i >= len) break; const k = Math.min(c.length, len - i); o.set(k === c.length ? c : c.subarray(0, k), i); i += k; } return o; };
     let _newTr = -1; { const L = join(r.L), R = join(r.R); _newTr = _sampAddTrack({ L, R, rate: r.rate, lvl: r.lvl || 1, len: L.length, kind: r.mic ? 'mic' : 'trk' }); } _samp = null; if (false) wrap.classList.add('sample-loaded'); // → a new SAMPLE TRACK (the spools don't play it any more — track only, per direct request) { const lw = document.getElementById('leftReelWrap'); if (lw) lw.classList.add('sample-loaded'); } // (the spool takes the ACTIVE glyph colour while a sample is loaded)
     return (_newTr >= 0 && INSTRUMENTS[trackInstruments[_newTr]]) ? INSTRUMENTS[trackInstruments[_newTr]].name : 'SAVED'; /* (the badge shows the new track's name) */
@@ -29121,9 +29159,16 @@ function _maybeEngageJazzAutoRand(tr, chance) {
 // MOZAMBIQUE ride/sidestick/toms, BOSSA/SAMBA sidestick) may only ever take over a MUTED (and unlocked) track — never one
 // that's unmuted / playing. If an unmuted track already holds that instrument, that part counts as covered and is left
 // exactly as it is. Parts with no free muted track are simply skipped.
+// 4-TRACK MODE: a DRUM PATTERN's own tracks (DISCO hihat, JAZZ ride / comp…) only ever go on the 4 tracks you can SEE and hear — never on
+// the two set aside (they never sound), per direct report; with no room it asks to take one over, as in 6.
+function _ftOff(tr) { return !!(window._fourTrack && window._ftHidden && window._ftHidden.includes(tr)); }
+// …and one put in is always AUDIBLE, per direct report (hihats 'there and playing' but not heard): unmuted, EN off, and its VOL slider
+// brought up to at least the middle if it had been pulled right down.
+function _beatMakeAudible(tr) { try { if (trackChink && trackChink[tr]) _setChink(tr, false); } catch (e) {}
+  try { if (volGainToPos(trackVolume[tr]) < 0.4) { trackVolume[tr] = volPosToGain(0.6); if (trackGainNodes[tr] && ctx) trackGainNodes[tr].gain.setTargetAtTime(trackVolume[tr], ctx.currentTime, 0.02); const vb = document.getElementById(`vbar-${tr}`); if (vb) _setVolFillPct(vb, 0.6); } } catch (e) {} }
 function _beatFreeTracks(exclude) {
   const out = [];
-  for (let tr = 0; tr < NUM_TRACKS; tr++) if (!trackSweep[tr] && trackMuted[tr] && !(exclude && exclude.includes(tr))) out.push(tr);
+  for (let tr = 0; tr < NUM_TRACKS; tr++) if (!trackSweep[tr] && trackMuted[tr] && !_ftOff(tr) && !(exclude && exclude.includes(tr))) out.push(tr);
   return out;
 }
 // CONFIRMED TAKEOVER, per direct request: when there aren't enough muted tracks and the user said YES to the dialog, take
@@ -29135,7 +29180,7 @@ function _beatForceTrack(used, essentialKeys) {
   const tierOf = k => { const g = k && INSTRUMENTS[k] && INSTRUMENTS[k].group; if (g === 'kit') return 0; if (g === 'perc') return 1; if (g === 'tonal' && !_BEAT_TAKEOVER_BASS.has(k) && !_BEAT_TAKEOVER_LEAD.has(k)) return 2; return -1; };
   for (let tier = 0; tier < 3; tier++) {
     const c = [];
-    for (let tr = 0; tr < NUM_TRACKS; tr++) if (!trackSweep[tr] && !used.includes(tr) && tierOf(trackInstruments[tr]) === tier) c.push(tr);
+    for (let tr = 0; tr < NUM_TRACKS; tr++) if (!trackSweep[tr] && !used.includes(tr) && !_ftOff(tr) && tierOf(trackInstruments[tr]) === tier) c.push(tr);
     if (!c.length) continue;
     const pref = c.filter(tr => !(essentialKeys && essentialKeys.has(trackInstruments[tr])));
     return pref.length ? pref[0] : c[0];
@@ -29187,7 +29232,7 @@ function _beatPickTargets(keys, essentialKeys, altKeys) {
   const res = {}, used = [];
   keys.forEach(key => {
     const alts = (altKeys && altKeys[key]) || [key];
-    const has = (k, tr) => alts.includes(k) && !trackSweep[tr] && !used.includes(tr);
+    const has = (k, tr) => alts.includes(k) && !trackSweep[tr] && !used.includes(tr) && !_ftOff(tr);
     let ex = trackInstruments.findIndex((k, tr) => has(k, tr) && !trackMuted[tr]); // an unmuted copy wins (role covered, untouched)
     if (ex === -1) ex = trackInstruments.findIndex((k, tr) => has(k, tr));
     // RE-POPULATE, per direct request: a track that already has this instrument used to be left alone (keeping its old notes) —
@@ -29210,7 +29255,7 @@ function _applyDiscoHihatToCurrentPattern() {
   const targetTr = _beatPickTargets(['shihat'], _essentialKeys).shihat;
   if (targetTr == null) return; // an unmuted hihat is already there, or no muted track is free — leave everything as it is
   trackInstruments[targetTr] = 'shihat';
-  trackMuted[targetTr] = false; updateTrackMute(targetTr); // a beat type's own fixed tracks must always be audible when they're forced in, not silently sitting muted from before
+  trackMuted[targetTr] = false; updateTrackMute(targetTr); _beatMakeAudible(targetTr); // a beat type's own fixed tracks must always be audible when they're forced in, not silently sitting muted from before
   trackOffset[targetTr] = 0; // any leftover per-track shift would misalign this fixed pattern against the beat engine's own kick
   const tb = document.getElementById(`tbtn-${targetTr}`); if (tb) tb.textContent = INSTRUMENTS['shihat']?.name || 'HIHAT';
   setTrackNameColor(targetTr, 'shihat');
@@ -29240,7 +29285,7 @@ function _applyJazzTracksToCurrentPattern() {
   const _applyOne = (tr, key) => {
     try { _setInstrVolOffset(tr, trackInstruments[tr], key); } catch (e) {} // (a TOMS / TIMBALE offset on the old instrument is taken back off)
     trackInstruments[tr] = key;
-    trackMuted[tr] = false; updateTrackMute(tr); // a beat type's own fixed tracks must always be audible when they're forced in, not silently sitting muted from before
+    trackMuted[tr] = false; updateTrackMute(tr); _beatMakeAudible(tr); // a beat type's own fixed tracks must always be audible when they're forced in, not silently sitting muted from before
     trackOffset[tr] = 0; // any leftover per-track shift would misalign this fixed pattern against the beat engine's own kick
     const tb = document.getElementById(`tbtn-${tr}`); if (tb) tb.textContent = INSTRUMENTS[key]?.name || key;
     setTrackNameColor(tr, key);
@@ -29321,7 +29366,7 @@ function _applyMozambiqueTracksToCurrentPattern() {
   const _applyOneMoz = (tr, key) => {
     try { _setInstrVolOffset(tr, trackInstruments[tr], key); } catch (e) {} // (MOZAMBIQUE's TOMS come in 25% lower too)
     trackInstruments[tr] = key;
-    trackMuted[tr] = false; updateTrackMute(tr); // a beat type's own fixed tracks must always be audible when they're forced in, not silently sitting muted from before
+    trackMuted[tr] = false; updateTrackMute(tr); _beatMakeAudible(tr); // a beat type's own fixed tracks must always be audible when they're forced in, not silently sitting muted from before
     trackOffset[tr] = 0; // any leftover per-track shift would misalign this fixed pattern against the beat engine's own kick
     const tb = document.getElementById(`tbtn-${tr}`); if (tb) tb.textContent = INSTRUMENTS[key]?.name || key;
     setTrackNameColor(tr, key);
@@ -29367,7 +29412,7 @@ function _ensureMozambiqueKitCorrect() {
   for (let tr = 0; tr < NUM_TRACKS; tr++) {
     const k = trackInstruments[tr];
     if (k !== 'ride' && k !== 'sidestick' && k !== 'toms') continue;
-    trackMuted[tr] = false; updateTrackMute(tr);
+    trackMuted[tr] = false; updateTrackMute(tr); _beatMakeAudible(tr);
     trackOffset[tr] = 0;
     grid[tr].fill(0);
     if (k === 'ride') {
@@ -29395,7 +29440,7 @@ function _ensureJazzKitCorrect() {
   for (let tr = 0; tr < NUM_TRACKS; tr++) {
     const k = trackInstruments[tr];
     if (k !== 'ride' && k !== 'sidestick' && k !== 'ssnare') continue;
-    trackMuted[tr] = false; updateTrackMute(tr);
+    trackMuted[tr] = false; updateTrackMute(tr); _beatMakeAudible(tr);
     trackOffset[tr] = 0;
     if (k === 'ride') {
       if (grid[tr].every(v => v === 0)) {
