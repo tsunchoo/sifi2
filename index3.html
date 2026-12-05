@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-05 08:11:57 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-05 08:24:30 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -472,21 +472,23 @@ html body.mono #orbitGuide, html body.mono #jumpBoxGuide, html body.gray-mode #o
 @keyframes recBadgePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } } /* THE RECORDER BADGE: MIC… → 3 2 1 → ● REC → SAVING… → ✓ name, per direct request */
 /* (the SAMPLE ⇄ MIDI crossfader is no longer drawn on the track name — it's in the sample window only, per direct request) */
 #recBadge.conv { font-size: 1.2rem; min-width: 200px; } #recBadge .conv-bar { display: block; width: 100%; height: 6px; margin-top: 8px; border-radius: 3px; background: rgba(255,255,255,0.25); overflow: hidden; } #recBadge .conv-bar > i { display: block; height: 100%; width: 0; background: currentColor; transition: width 0.12s linear; } /* CONVERTING progress */
+/* (CENTRED with the separate TRANSLATE property, not transform — the iPhone lets a playing note's pop animation (a transform) override an
+   !important transform, which dropped the notes half a row down whenever they played, per direct report; the pops now only scale, about the middle) */
 /* SQUARE MARKERS (the square-marker modes) LINED UP LIKE EVERY OTHER DISPLAY MODE, per direct request (they were all pinned to the TOP of the cell — soft
    notes small in the top corner, phrase tails half-height bars along the top, the playhead's square jumping off them): now every note sits on
    the cell's CENTRE LINE, and a legato phrase is one bar as tall as a note (head → tail, no step), centred too. --sq-note-h = a note's height,
    measured (see _measureSqNote). */
-html body:not(.note-markers-circle):not(.four-stretch) #seqWrap .step-cell.step-cell:is(.on, .soft, .split32):not(.legato-start):not(.legato-tail)::after { top: 50% !important; bottom: auto !important; transform: translateY(-50%); }
-html body:not(.note-markers-circle):not(.four-stretch) #seqWrap .step-cell.step-cell:is(.on, .soft, .split32).popping:not(.legato-start):not(.legato-tail)::after { animation-name: step-cell-pop-marker !important; }
-html body:not(.note-markers-circle):not(.four-stretch) #seqWrap .step-cell.step-cell.legato-start:is(.on, .soft)::after { right: 0 !important; top: 50% !important; bottom: auto !important; height: var(--sq-note-h, 60%) !important; aspect-ratio: auto !important; transform: translateY(-50%) !important; }
-html body:not(.note-markers-circle):not(.four-stretch) #seqWrap .step-cell.step-cell.legato-tail::after { left: 0 !important; right: 0 !important; top: 50% !important; bottom: auto !important; height: var(--sq-note-h, 60%) !important; aspect-ratio: auto !important; transform: translateY(-50%) !important; }
+html body:not(.note-markers-circle):not(.four-stretch) #seqWrap .step-cell.step-cell:is(.on, .soft, .split32):not(.legato-start):not(.legato-tail)::after { top: 50% !important; bottom: auto !important; translate: 0 -50% !important; transform: none; }
+html body:not(.note-markers-circle):not(.four-stretch) #seqWrap .step-cell.step-cell:is(.on, .soft, .split32).popping:not(.legato-start):not(.legato-tail)::after { animation-name: step-cell-pop-marker-top !important; transform-origin: 50% 50% !important; }
+html body:not(.note-markers-circle):not(.four-stretch) #seqWrap .step-cell.step-cell.legato-start:is(.on, .soft)::after { right: 0 !important; top: 50% !important; bottom: auto !important; height: var(--sq-note-h, 60%) !important; aspect-ratio: auto !important; translate: 0 -50% !important; transform: none; }
+html body:not(.note-markers-circle):not(.four-stretch) #seqWrap .step-cell.step-cell.legato-tail::after { left: 0 !important; right: 0 !important; top: 50% !important; bottom: auto !important; height: var(--sq-note-h, 60%) !important; aspect-ratio: auto !important; translate: 0 -50% !important; transform: none; }
 html body:not(.note-markers-circle):not(.four-stretch) #seqWrap .step-cell.step-cell.legato-tail.legato-end::after { right: var(--note-marker-square-inset, 12%) !important; }
 /* …and the same in STRETCH (4 tracks), per direct request: every square marker CENTRED in its row (was grown downwards from the top, with
    half-height phrase tails along the top) — notes stretched taller about their middle, phrases one bar as tall as a stretched note */
-html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap .step-cell.step-cell:not(.legato-start):not(.legato-tail):not(.split32)::after { scale: none !important; aspect-ratio: 1 / var(--sk-sy, 1) !important; top: 50% !important; bottom: auto !important; height: auto !important; transform: translateY(-50%); transform-origin: 50% 50% !important; }
-html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap .step-cell.step-cell:is(.on, .soft).popping:not(.legato-start):not(.legato-tail):not(.split32)::after { animation-name: step-cell-pop-marker !important; }
-html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap .step-cell.step-cell.legato-start:is(.on, .soft)::after { scale: none !important; right: 0 !important; top: 50% !important; bottom: auto !important; aspect-ratio: auto !important; height: calc(var(--sq-note-h, 12px) * var(--sk-sy, 1)) !important; transform: translateY(-50%) !important; }
-html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap .step-cell.step-cell.legato-tail::after { scale: none !important; left: 0 !important; right: 0 !important; top: 50% !important; bottom: auto !important; aspect-ratio: auto !important; height: calc(var(--sq-note-h, 12px) * var(--sk-sy, 1)) !important; transform: translateY(-50%) !important; }
+html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap .step-cell.step-cell:not(.legato-start):not(.legato-tail):not(.split32)::after { scale: none !important; aspect-ratio: 1 / var(--sk-sy, 1) !important; top: 50% !important; bottom: auto !important; height: auto !important; translate: 0 -50% !important; transform: none; transform-origin: 50% 50% !important; }
+html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap .step-cell.step-cell:is(.on, .soft).popping:not(.legato-start):not(.legato-tail):not(.split32)::after { animation-name: step-cell-pop-marker-top !important; transform-origin: 50% 50% !important; }
+html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap .step-cell.step-cell.legato-start:is(.on, .soft)::after { scale: none !important; right: 0 !important; top: 50% !important; bottom: auto !important; aspect-ratio: auto !important; height: calc(var(--sq-note-h, 12px) * var(--sk-sy, 1)) !important; translate: 0 -50% !important; transform: none; }
+html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap .step-cell.step-cell.legato-tail::after { scale: none !important; left: 0 !important; right: 0 !important; top: 50% !important; bottom: auto !important; aspect-ratio: auto !important; height: calc(var(--sq-note-h, 12px) * var(--sk-sy, 1)) !important; translate: 0 -50% !important; transform: none; }
 html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap .step-cell.step-cell.legato-tail.legato-end::after { right: var(--note-marker-square-inset, 12%) !important; }
 .step-lane-cells > canvas.samp-wave { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; opacity: var(--note-marker-opacity, 1); } /* SAMPLE TRACK WAVEFORM — it IS the track's notes now */
 html body .step-lane.samp-wave-lane .step-cell.step-cell:is(.on, .soft, .split32, .legato-start, .legato-tail)::after { visibility: hidden !important; } /* (a sample track's note markers give way to its waveform, per direct request — the empty-step dots stay, to tap on) */
@@ -3275,7 +3277,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 08:11:57 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 08:24:30 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
