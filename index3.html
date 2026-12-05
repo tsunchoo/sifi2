@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-05 07:36:34 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-05 07:40:56 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3259,7 +3259,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 07:36:34 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 07:40:56 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7417,7 +7417,7 @@ function _measureSqNote() { try { if (document.body.classList.contains('note-mar
   if (!h) { const e = w.querySelector('.step-cell'); if (e) { const ins = parseFloat(getComputedStyle(document.body).getPropertyValue('--note-marker-square-inset')) || 12; h = e.getBoundingClientRect().width * (1 - 2 * ins / 100); } }
   if (h > 2) { const v = h.toFixed(2) + 'px'; if (w.style.getPropertyValue('--sq-note-h') !== v) w.style.setProperty('--sq-note-h', v); } } catch (e) {} }
 setInterval(_measureSqNote, 700); window.addEventListener('resize', () => setTimeout(_measureSqNote, 60));
-function _sampLoopSteps(S) { let sd = 0.125; try { sd = stepDuration(); } catch (e) {} const sec = S.len / S.rate; return Math.max(4, Math.min(128, Math.ceil(sec / (4 * sd) - 0.02) * 4)); }
+function _sampLoopSteps(S) { let sd = 0.125; try { sd = stepDuration(); } catch (e) {} const sec = S.len / S.rate; return Math.max(16, Math.min(128, Math.ceil(sec / (16 * sd) - 0.02) * 16)); } // LOOPS IN WHOLE BARS, per direct request: 1 bar, or 2 if it runs past the bar, 3 past two… (was rounded to the beat)
 function _sampLoopOn(tr) { const k = trackInstruments[tr]; if (!_isSampKey(k) || k === 'samp0') return false; const S = window._sampBufs[+k.slice(4)]; if (!S || !S.L) return false;
   const g = grid[tr]; if (!g || !(g[0] > 0)) return false; for (let i = 1; i < g.length; i++) if (g[i] > 0) return false; return true; }
 function _sampXfNodes(tr) { const dest = getSynthConnectNode(tr); if (!dest) return null; const ac = dest.context; const X = (window._sampXf = window._sampXf || {});
@@ -23921,9 +23921,12 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     /* HOLD TO RECORD, per direct request (replaces tap / tap): HOLD the spool — the mic opens, TWO BEEPS on the next two beats of the music
        (which carries on playing), ● REC on the beat after — and it records for AS LONG AS IT'S HELD (up to 8 bars). Let go before ● REC:
        nothing happens. The take is trimmed to its first transient and loops on the track at its own length (rounded up to the next beat). */
-    const R0 = { pending: true, cancelled: false, L: [], R: [], rate: ctx.sampleRate, lvl: 1, wasPlaying: false, n: 0, timers: [], oscs: [] };
+    const R0 = { pending: true, cancelled: false, L: [], R: [], rate: ctx.sampleRate, lvl: 1, wasPlaying: typeof playing !== 'undefined' && playing, n: 0, timers: [], oscs: [] };
     _sampRec = R0; wrap.classList.add('counting');
     window._micBusy = true; /* (the OVERLOAD guard sits out the mic's route change) */
+    /* PLAYBACK STOPS THE INSTANT THE SPOOL IS PRESSED, per direct request (playing on while the mic opened and the count ran was choking the phone) —
+       the count-in then runs at the tempo on its own, and the music starts again after the take */
+    if (R0.wasPlaying) { R0.paused = true; window._silentPlayToggle = true; try { togglePlay(); } catch (e) {} window._silentPlayToggle = false; try { _stopSilenceAll(); } catch (e) {} }
     let q = 0.5; try { q = Math.max(0.35, Math.min(0.8, stepDuration() * 4)); } catch (e) {} R0.q = q;
     const armWatch = () => { clearTimeout(window._recWatch); window._recWatch = setTimeout(() => { if (_sampRec === R0) { console.warn('rec watchdog'); _sampAbort(R0, 'SOMETHING STUCK — TRY AGAIN'); } }, (12 + q * 40) * 1000); }; /* (room for an 8-bar hold) */ /* (armed once the mic's open — not while the phone's still asking about it) */
     clearTimeout(window._recWatch); window._recWatch = setTimeout(() => { if (_sampRec === R0 && !R0.live) _sampAbort(R0, null); }, 60000);
@@ -24074,7 +24077,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     // ROUNDED BACK TO WHOLE QUARTER NOTES, per direct request: the grab is trimmed down to the nearest whole number of quarter notes at the
     // tempo (never less than one — a grab shorter than a quarter is padded with silence up to it), so it plays back in time
     let qn = Math.round(r.rate * 0.5); try { qn = Math.max(1, Math.round(stepDuration() * 4 * r.rate)); } catch (e) {}
-    const len = r.mic ? Math.min(qn * 32, Math.max(1, Math.ceil(total / qn - 0.02)) * qn) /* a MIC take: as LONG AS IT WAS HELD (its trimmed sound), rounded UP to the next BEAT — that's its loop length, per direct request (up to 8 bars) */ : Math.min(qn * 4, Math.max(1, Math.floor(total / qn)) * qn); /* (the TRACKS way: never more than ONE BAR) */
+    const len = r.mic ? Math.min(qn * 32, Math.max(1, Math.ceil(total / (qn * 4) - 0.005)) * qn * 4) /* a MIC take: as LONG AS IT WAS HELD (its trimmed sound), rounded UP to WHOLE BARS — a bit over one bar is a 2-BAR phrase, over two is 3 bars, and so on (up to 8), and it loops at that length, per direct request */ : Math.min(qn * 4, Math.max(1, Math.floor(total / qn)) * qn); /* (the TRACKS way: never more than ONE BAR) */
     const join = parts => { const o = new Float32Array(len); let i = 0; for (const c of parts) { if (i >= len) break; const k = Math.min(c.length, len - i); o.set(k === c.length ? c : c.subarray(0, k), i); i += k; } return o; };
     if (r.replaceTr != null) { try { if (_isSampKey(trackInstruments[r.replaceTr])) _sampDelete(r.replaceTr, true); } catch (e) {} } // DELETE + RE-RECORD: the old sample goes only now the new take is in — and the new one takes its track
     let _newTr = -1; { const L = join(r.L), R = join(r.R); _newTr = _sampAddTrack({ L, R, rate: r.rate, lvl: r.lvl || 1, len: L.length, kind: r.mic ? 'mic' : 'trk' }); } _samp = null; if (false) wrap.classList.add('sample-loaded'); // → a new SAMPLE TRACK (the spools don't play it any more — track only, per direct request) { const lw = document.getElementById('leftReelWrap'); if (lw) lw.classList.add('sample-loaded'); } // (the spool takes the ACTIVE glyph colour while a sample is loaded)
@@ -30291,7 +30294,7 @@ function snapshotDisplay() {
     ['#beatCount', '1-2-3-4 COUNT', 'Tap to cycle through the 3 count modes: count / count with an audible click / hidden.'],
     ['#topTempoReadout', 'TEMPO', 'The current tempo in BPM. Tap to LOCK the tempo; hold for the tempo menu: NUDGE (push/pull while held), the TEMPO slider, the lock and RE-UP to restart the pattern and count.'],
     ['#leftReelWrap', 'LEFT TAPE SPOOL', 'Hold it like a vinyl record — releasing restarts from the 1. You can also drag onto it from a held SWEEP.'],
-    ['#rightReelWrap', 'RIGHT TAPE SPOOL', 'HOLD to record from the MIC: two beeps on the next two beats, then ● REC on the beat after — it records for as long as you hold it (up to 8 bars); let go to stop (before ● REC: nothing is kept). The take starts at its first hit and LOOPS on its own SAMPLE track at its own length (rounded up to the next beat), from the next downbeat — the lane shows its own playhead. It is turned into JIBUL notes straight away (CONVERTING); then DRAG the track name left / right to crossfade between the SAMPLE (left) and its JIBUL notes (right). Double-tap to reset the drums if they\'ve been offset in the DRUMS menu.'],
+    ['#rightReelWrap', 'RIGHT TAPE SPOOL', 'HOLD to record from the MIC: the music stops, two beeps at the tempo, then ● REC — it records for as long as you hold it (up to 8 bars); let go to stop (before ● REC: nothing is kept) and the music starts again. The take starts at its first hit and LOOPS on its own SAMPLE track in WHOLE BARS (a bit over one bar = a 2-bar phrase, and so on), from the next downbeat — the lane shows its own playhead. It is turned into JIBUL notes straight away (CONVERTING); then DRAG the track name left / right to crossfade between the SAMPLE (left) and its JIBUL notes (right). Double-tap to reset the drums if they\'ve been offset in the DRUMS menu.'],
     ['#tapeWindow', 'TAPE WINDOW · TAPE DRAWER', 'Tap for SETTINGS. Drag DOWN for the TAPE DRAWER — every pattern is kept there automatically (12 max, the oldest drops off). Tap a tape to loop it (tap again to stop), or PLAY ALL — a rewind plays between tapes with different tempos.'],
     ['#modifyAuto', 'GRAPH MODE', 'Tap to step through: SPRING (the circle — springs back to the centre when you let go), HOLD (the anchor — stays where you leave it; the default), ORBIT (circles by itself — tap or drag the graph to size it and place the cursor, pinch with two fingers for an oval; HOLD this button for the lap length, 4 bars by default) and JUMP (teleports to a new spot on the beat — pinch with two fingers to draw the box it stays inside; HOLD this button for how often, 1 bar by default). In JUMP the settings switch on the beat with a tiny fade.'],
     ['#modifyGear', 'GRAPH AXES', 'Opens the GRAPH AXES menu: tick what the X-AXIS (left / right) and Y-AXIS (down / up) control — NOTES, EFFECTS, INSTRUMENTS, SAMPLES (swaps the recording on sample tracks), REVERB SIZE, DELAY TIME, FILTER, BITCRUSH, DRUM PATTERN, KEY and SCALE. Each one can be on one axis at a time. ✕ closes it.'],
