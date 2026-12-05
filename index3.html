@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-05 01:53:54 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-05 02:17:41 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -470,8 +470,15 @@ html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #sampWin .
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5) #orbitGuide [stroke], html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5) #jumpBoxGuide [stroke], html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #orbitGuide [stroke], html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #jumpBoxGuide [stroke] { stroke: #000 !important; stroke-width: 5px !important; } /* MONO / GRAY: the ORBIT path and the JUMP box solid black and thicker — full contrast, per direct report */
 html body.mono #orbitGuide, html body.mono #jumpBoxGuide, html body.gray-mode #orbitGuide, html body.gray-mode #jumpBoxGuide { filter: none !important; mix-blend-mode: normal !important; }
 @keyframes recBadgePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } } /* THE RECORDER BADGE: MIC… → 3 2 1 → ● REC → SAVING… → ✓ name, per direct request */
-.track-name-btn.samp-xf { position: relative; overflow: hidden; } .track-name-btn.samp-xf::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--xf, 0) * 100%); background: currentColor; opacity: 0.22; pointer-events: none; } .track-name-btn.samp-xf::after { content: ''; position: absolute; top: 0; bottom: 0; width: 6px; left: calc(var(--xf, 0) * (100% - 6px)); background: currentColor; opacity: 0.95; pointer-events: none; box-shadow: 0 0 6px currentColor; } /* the SAMPLE ⇄ JIBUL CROSSFADER drawn like a VOL slider, per direct request: a fill up to the fader (how much JIBUL) and a tall, thick cursor — left = the sample, right = its JIBUL notes */
+.track-name-btn.samp-xf { position: relative; overflow: hidden; } .track-name-btn.samp-xf::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--xf, 0) * 100%); background: currentColor; opacity: 0.22; pointer-events: none; } .track-name-btn.samp-xf::after { content: ''; position: absolute; top: 0; bottom: 0; width: 6px; left: calc(var(--xf, 0) * (100% - 6px)); background: currentColor; opacity: 0.95; pointer-events: none; } /* (no glow, per direct request) */ /* the SAMPLE ⇄ JIBUL CROSSFADER drawn like a VOL slider, per direct request: a fill up to the fader (how much JIBUL) and a tall, thick cursor — left = the sample, right = its JIBUL notes */
 #recBadge.conv { font-size: 1.2rem; min-width: 200px; } #recBadge .conv-bar { display: block; width: 100%; height: 6px; margin-top: 8px; border-radius: 3px; background: rgba(255,255,255,0.25); overflow: hidden; } #recBadge .conv-bar > i { display: block; height: 100%; width: 0; background: currentColor; transition: width 0.12s linear; } /* CONVERTING progress */
+#sampFxBack { position: fixed; inset: 0; z-index: 9500; background: rgba(0,0,0,0.18); }
+#sampFx { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(290px, 82vw); background: #111; color: #fff; border-radius: 10px; padding: 12px 14px 14px; box-shadow: 0 10px 34px rgba(0,0,0,0.5); font: 800 0.72rem/1 'DM Sans', sans-serif; letter-spacing: 1px; user-select: none; -webkit-user-select: none; }
+#sampFx .sfx-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; } #sampFx .sfx-x { background: none; border: none; color: #fff; font-size: 1.1rem; padding: 4px 2px 4px 10px; }
+#sampFx .sfx-lab { opacity: 0.55; font-size: 0.6rem; margin: 12px 0 6px; }
+#sampFx .sfx-oct { display: flex; align-items: center; gap: 10px; } #sampFx .sfx-oct button { width: 38px; height: 34px; border: none; border-radius: 6px; background: #333; color: #fff; font: 800 1.1rem/1 'DM Sans', sans-serif; } #sampFx .sfx-oct span { min-width: 30px; text-align: center; font-size: 1rem; }
+#sampFx .sfx-inst { width: 100%; height: 36px; border-radius: 6px; border: none; background: #333; color: #fff; font: 800 0.8rem 'DM Sans', sans-serif; padding: 0 8px; }
+#sampFx .sfx-fx { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } #sampFx .sfx-fx button { height: 38px; border: 2px solid #fff; border-radius: 6px; background: transparent; color: #fff; font: 800 0.85rem/1 'DM Sans', sans-serif; } #sampFx .sfx-fx button.on { background: #fff; color: #111; }
 #rightReelWrap.sampling, #leftReelWrap.sampling { filter: drop-shadow(0 0 6px #ff2a2a) drop-shadow(0 0 2px #ff2a2a); }
 html body #tapeReels #rightReelWrap.sampling, html body #tapeReels #leftReelWrap.sampling { scale: 1.2; } /* SAMPLER: grabbing (held) — and scaled up while held, per direct request */
 /* SAMPLER LOADED, per direct request: the right spool in the top row's ACTIVE glyph colour (the colour PLAY's stop square / lit glyphs take) */
@@ -3233,7 +3240,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 01:53:54 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 02:17:41 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -6933,7 +6940,7 @@ function _shuffleEcho() {
   const lv = 5 + Math.round(Math.random() * 10); _setFxEchoLevel(lv); // 5–15% — capped at 15%, per direct request (was 40–100%)
 }
 function _echoTrim(tr) { return trackInstruments[tr] === 'tomLo' ? 0.5 : 1; } // TOM LOW's DELAY −6dB (its dirty echo was piling onto an already fat low-mid range and clipping, under CHARLIE especially), per direct report
-function _fxEchoOn(tr) { const f = trackFx[tr]; return !!(f && (f.x > 0 || f.y > 0) && !trackPump[tr] && !trackChink[tr]); } // the DELAY stop only — never while CHK is on (a CHK track carrying a leftover FX layer used to read DL and skip BLAST)
+function _fxEchoOn(tr) { const f = trackFx[tr]; return !!(f && (f.x > 0 || f.y > 0) && (!trackPump[tr] || f.dl) && !trackChink[tr]); } /* (f.dl: DL ALONGSIDE DS — set from a sample track's FX window, where the effects can all run together, per direct request) */ // the DELAY stop only — never while CHK is on (a CHK track carrying a leftover FX layer used to read DL and skip BLAST)
 function _syncFxEcho(tr) {
   const n = trackFxNodes[tr]; if (!n || !n.echoGain || !ctx) return;
   if (window._echoDirty || (n.echoDelay._dirty && n.echoDelay._dirty.on)) _echoDirtyWire(n.echoDelay, n.echoGain); // DIRTY echo follows the toggle
@@ -6958,14 +6965,14 @@ function _syncMicEchoTaps(tr) {
 // the echo follows tempo changes (TEMPO, nudges, tape tempos) — a cheap check, only touches tracks with FX on
 setInterval(() => { if (!ctx) return; const sd = _fxEchoTime(); for (let t = 0; t < NUM_TRACKS; t++) { const n = trackFxNodes[t]; if (n && n.echoConn && Math.abs(n.echoDelay.delayTime.value - sd) > 0.001) n.echoDelay.delayTime.value = sd; if (n && n.echoConn) { const lv = window._fxEchoLevel * _echoTrim(t); if (Math.abs(n.echoGain.gain.value - lv) > 0.001) _setEchoGain(n.echoGain, lv); } if (n && (n.echoConn || (n.echoDelay && n.echoDelay._taps && n.echoDelay._taps.on))) _syncMicEchoTaps(t); } }, 500); // (+ the level, so an instrument swap picks up its own DELAY trim)
 // FX BUTTON GLYPHS, per direct request: FX = off, EN = FX1 (the envelope — CHK), DS = FX2 (distortion — BLAST), DL = DELAY
-function _fxGlyph(tr) { return trackChink[tr] ? 'EN' : trackPump[tr] ? 'DS' : _fxEchoOn(tr) ? 'DL' : _bcOn(tr) ? 'BC' : 'FX'; }
+function _fxGlyph(tr) { if (!trackChink[tr]) { const n = (trackPump[tr] ? 1 : 0) + (_fxEchoOn(tr) ? 1 : 0) + (_bcOn(tr) ? 1 : 0); if (n > 1) return 'FX'; } return trackChink[tr] ? 'EN' : trackPump[tr] ? 'DS' : _fxEchoOn(tr) ? 'DL' : _bcOn(tr) ? 'BC' : 'FX'; } // (more than one at once — from a sample track's FX window — reads FX, lit)
 // BC — a HEAVY BITCRUSH on the track, per direct request (the crunch of SWEEP held over to the right, but harder): the track's signal is
 // driven 6x into a 4-bit stair-step (16 levels, hard-clipped at the top) and a 2.4kHz low-pass, in PARALLEL with the clean path — the clean
 // path is cancelled out (−1) while BC is on, so switching is a short crossfade, never a re-wire mid-stream. The crushed side comes back at
 // 1.1 / drive (see LEVEL-FOLLOWING below): BC sits at the track's own level, never louder — it doesn't get too loud.
 // Kept as trackFx[tr].bc (so A/B, slots, tapes and saves carry it with the rest of the FX state); a watcher keeps the audio in step.
 const BC_LATE = 0.04; // (BC: how much earlier its notes are played — see fireStepAudio)
-function _bcOn(tr) { const f = trackFx[tr]; return !!(f && f.bc && !trackPump[tr] && !trackChink[tr] && !(f.x > 0 || f.y > 0)); }
+function _bcOn(tr) { const f = trackFx[tr]; return !!(f && f.bc && !trackChink[tr]); } /* (alongside DL / DS too — see the sample FX window) */
 let _bcCurve = null; window._bcNodes = [];
 function _bcSync(tr) { try {
   const cg = window._chinkGates[tr], ef = trackEnvFilters[tr]; if (!cg || !ef || cg.context !== ef.context) return; const ac = cg.context, on = _bcOn(tr);
@@ -6997,7 +7004,7 @@ function _syncFxBtn(tr) {
   const _gl = _fxGlyph(tr); // FX (off) / EN (FX1, envelope) / DS (FX2, distortion) / DL (delay), per direct request
   if (b.textContent !== _gl) b.textContent = _gl;
   b.classList.remove('chink-on');
-  b.classList.toggle('on', !!trackChink[tr] || _echo || _bcOn(tr)); // CHK lit = the FX button's old ON colour
+  b.classList.toggle('on', !!trackChink[tr] || _echo || _bcOn(tr) || !!trackPump[tr]); // CHK lit = the FX button's old ON colour
   b.classList.toggle('fx-echo', _echo);                 // FX (crunch + echo) = the same, in its own colour
   b.classList.toggle('blast-on', !!trackPump[tr]);  // BLAST = the FX button's old BLAST colour
 }
@@ -7208,6 +7215,7 @@ function setDrums8bit(on) {
   else if (ctx) { try { _drum8In('b', window._beatGain || masterGain); for (let t = 0; t < NUM_TRACKS; t++) if (_isDrumTrack(t)) _drum8In(t, masterGain); } catch (er) {} } // warm them up so the very next hits are already crushed
 }
 function getSynthConnectNode(tr) {
+  { const ov = window._synthDestOv; if (ov && ov.tr === tr) return ov.node; } // (a LOOPING SAMPLE's MIDI twin: its notes go to the crossfader's JIBUL side — see _midiTwinPlay)
   const raw = _rawSynthConnectNode(tr);
   let node = raw;
   if (ctx && _duckEligible(tr)) {
@@ -7411,12 +7419,43 @@ function _sampLoopStep(step, t) { // (called by the scheduler for every 16th it 
     if (rel === 0) { try { _sampXfApply(tr); } catch (e) {} try { triggerFxEnvelope(tr, t); } catch (e) {} const lv = (S.lvl || 1) * (S.kind === 'trk' ? 1 : 0.316); _playSampLoop(tr, S, t, lv); }
     if (S.loopMidi && S.loopMidi.steps !== LS && !S._conv) { S._conv = true; setTimeout(() => _sampConvert(S.n, () => { S._conv = false; }, true), 0); } // (the TEMPO changed — its JIBUL notes worked out again for the new loop length)
     const M = S.loopMidi; if (M && M.steps === LS && (S.xf || 0) > 0.001) { const N = _sampXfNodes(tr);
-      for (const nt of M.notes) if (nt.s === rel) { try { playJibul(nt.f, nt.len * sd, !!nt.acc, t, tr, 1.3, N && N.j); } catch (e) {} } } } } }
+      for (const nt of M.notes) if (nt.s === rel) { try { _midiTwinPlay(S.midiInst || 'jibul', nt.f * Math.pow(2, S.oct || 0), nt.len * sd, !!nt.acc, t, tr, N && N.j); } catch (e) {} } } } } }
 // EVERY SAMPLE HAS ITS JIBUL TWIN READY, per direct request: any sample without one (recorded before this, or made at another tempo) gets it
 // worked out quietly in the background, one at a time, a few seconds after start-up — so wherever a sample is chosen, it arrives as a mixer track
 function _sampTwinAll() { const todo = Object.values(window._sampBufs || {}).filter(S => S && S.L && !S.deleted && !(S.loopMidi && S.loopMidi.steps === _sampLoopSteps(S)));
   const next = () => { const S = todo.shift(); if (!S) return; _sampConvert(S.n, () => setTimeout(next, 150), true); }; next(); }
 setTimeout(() => { try { (window._sampLoadP || Promise.resolve()).then(() => setTimeout(_sampTwinAll, 2500)); } catch (e) {} }, 0);
+// THE MIDI TWIN'S OWN INSTRUMENT, per direct request (JIBUL by default — picked in the sample's FX window): any tonal instrument can play it.
+// Its notes go to the crossfader's JIBUL side (the track's sound routing pointed there just for the call).
+const _MIDI_PLAY = { jibul: (f, d, a, t, tr) => playJibul(f, d, a, t, tr, 1.3), sbass: playSynthBass, sludge: playSludgeBass, sbass3: playMotownBass, sbass4: playPlunkBass, dbass: playDoubleBass, pbass: playPulseBass,
+  stab: playStab, bashp: playBashPiano, denial: playKathedra, jcmgtr: playJcmGuitar, sstring: playStringSynth, sleg: playSynthLeg, sparkle: playHopkins, sprkls: playSparkles, clar: playSteelGuitar,
+  rhodes2: playRhodes2, sflute: playSparp, underpass: playUnderpass, spiano: playSchoolPiano, satk: playSynthAttack, bittrl: playBitTrill, boog: playPrimePiano, magic: playMagic, damask: playDamask,
+  yamask: (f, d, a, t, tr) => playYamask(f, d, a, t, tr, _yamaskPhraseTick(tr)), dulc: playBrooth, opening: playOpening, tralaarp: playTralaarp, ballsac: playBallsac, drone: playAtmos, dronePlus: playAtmosPortamento, fflute: playGlassBell };
+function _midiTwinPlay(key, f, d, a, t, tr, dest) { const fn = _MIDI_PLAY[key] || _MIDI_PLAY.jibul; if (!INSTRUMENTS[key] && key !== 'jibul') return; window._synthDestOv = dest ? { tr, node: dest } : null; try { fn(f, d, a, t, tr); } finally { window._synthDestOv = null; } }
+// THE SAMPLE FX WINDOW, per direct request — opens after a recording (once its notes are worked out) and from a SAMPLE track's FX button:
+// OCTAVE of the MIDI twin (−2 … +2), the INSTRUMENT it plays (JIBUL by default), and the track's effects as separate switches that can all be on
+// together — DL (delay), DS (distortion), BC (bitcrush), RV (reverb).
+function _sampFxState(tr) { return { dl: _fxEchoOn(tr), ds: !!trackPump[tr], bc: _bcOn(tr), rv: !!trackDelay[tr] }; }
+function _sampFxSet(tr, st) { try { if (trackChink[tr]) _setChink(tr, false); } catch (e) {}
+  const on = st.dl || st.ds; trackPump[tr] = !!st.ds; trackFx[tr] = { x: on ? 0.5 : 0, y: on ? 0.5 : 0 }; if (st.bc) trackFx[tr].bc = true; if (st.dl && st.ds) trackFx[tr].dl = true;
+  try { if (ctx) setFxActive(tr, trackFx[tr]); } catch (e) {} try { _bcSync(tr); } catch (e) {} try { if (!!trackDelay[tr] !== !!st.rv) _setTrackReverb(tr, !!st.rv); } catch (e) {}
+  try { _syncFxBtn(tr); } catch (e) {} try { markModified(); } catch (e) {} }
+function _openSampFx(tr) { const S = _sampOf(tr); if (!S) return; _closeSampFx();
+  const bk = document.createElement('div'); bk.id = 'sampFxBack'; bk.addEventListener('pointerdown', e => { if (e.target === bk) { e.preventDefault(); _closeSampFx(); } });
+  const w = document.createElement('div'); w.id = 'sampFx'; bk.appendChild(w);
+  const build = () => { const st = _sampFxState(tr), oct = S.oct || 0, mi = S.midiInst || 'jibul';
+    const keys = Object.keys(_MIDI_PLAY).filter(k => INSTRUMENTS[k]).sort((a, b) => a === 'jibul' ? -1 : b === 'jibul' ? 1 : INSTRUMENTS[a].name.localeCompare(INSTRUMENTS[b].name));
+    w.innerHTML = `<div class="sfx-head"><span>${S.name || 'SAMPLE'}</span><button class="sfx-x" type="button">✕</button></div>
+      <div class="sfx-lab">MIDI OCTAVE</div><div class="sfx-oct"><button type="button" data-o="-1">−</button><span>${oct > 0 ? '+' + oct : oct}</span><button type="button" data-o="1">+</button></div>
+      <div class="sfx-lab">MIDI INSTRUMENT</div><select class="sfx-inst">${keys.map(k => `<option value="${k}"${k === mi ? ' selected' : ''}>${INSTRUMENTS[k].name}</option>`).join('')}</select>
+      <div class="sfx-lab">EFFECTS</div><div class="sfx-fx">${['dl', 'ds', 'bc', 'rv'].map(k => `<button type="button" data-k="${k}" class="${st[k] ? 'on' : ''}">${k.toUpperCase()}</button>`).join('')}</div>`;
+    w.querySelector('.sfx-x').addEventListener('click', e => { e.stopPropagation(); _closeSampFx(); });
+    w.querySelectorAll('.sfx-oct button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); S.oct = Math.max(-2, Math.min(2, (S.oct || 0) + (+b.dataset.o))); try { _sampDbPut(S); } catch (er) {} try { markModified(); } catch (er) {} build(); }));
+    w.querySelector('.sfx-inst').addEventListener('change', e => { S.midiInst = e.target.value; try { _sampDbPut(S); } catch (er) {} try { markModified(); } catch (er) {} });
+    w.querySelectorAll('.sfx-fx button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const s2 = _sampFxState(tr); s2[b.dataset.k] = !s2[b.dataset.k]; _sampFxSet(tr, s2); build(); }));
+    ['pointerdown', 'touchstart', 'mousedown'].forEach(k => w.addEventListener(k, e => e.stopPropagation(), { passive: true })); };
+  build(); document.body.appendChild(bk); }
+function _closeSampFx() { const b = document.getElementById('sampFxBack'); if (b) b.remove(); }
 function _sampLoopCell(tr, step) { const st = window._sampLoopSt; if (!st || !st.anch[tr] || st.absAt[step] == null) return null; const S = _sampOf(tr); if (!S) return null; const LS = _sampLoopSteps(S);
   const rel = (((st.absAt[step] - st.anch[tr].a) % LS) + LS) % LS; return Math.min(NUM_STEPS - 1, Math.floor(rel * NUM_STEPS / LS)); }
 // RECORDING → JIBUL NOTES, automatically, per direct request ('CONVERTING' + a progress bar): the take is cut into 16ths along its WHOLE loop,
@@ -7594,13 +7633,13 @@ function _sampGC() { if (window._autosaveDeclinedPending || window._autosaveRest
 // in the phone's browser database (IndexedDB — room for plenty of audio, unlike the session save), and loaded back in at startup, before a
 // RESTORE puts the tracks back. Ones no longer used by the saved session (tracks, slots, tapes) are cleared out of it.
 function _sampDB() { if (!window._sampDbP) window._sampDbP = new Promise((res, rej) => { try { const r = indexedDB.open('sifiSamples', 1); r.onupgradeneeded = () => { try { r.result.createObjectStore('s', { keyPath: 'n' }); } catch (e) {} }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); return window._sampDbP; }
-function _sampDbPut(S) { try { _sampDB().then(db => { try { db.transaction('s', 'readwrite').objectStore('s').put({ n: S.n, L: S.L, R: S.R, rate: S.rate, lvl: S.lvl, len: S.len, at: S.at, kind: S.kind, name: S.name, midi: S.midi || null, sampState: S.sampState || null, xf: S.xf || 0, loopMidi: S.loopMidi || null }); } catch (e) {} }).catch(() => {}); } catch (e) {} }
+function _sampDbPut(S) { try { _sampDB().then(db => { try { db.transaction('s', 'readwrite').objectStore('s').put({ n: S.n, L: S.L, R: S.R, rate: S.rate, lvl: S.lvl, len: S.len, at: S.at, kind: S.kind, name: S.name, midi: S.midi || null, sampState: S.sampState || null, xf: S.xf || 0, loopMidi: S.loopMidi || null, oct: S.oct || 0, midiInst: S.midiInst || 'jibul' }); } catch (e) {} }).catch(() => {}); } catch (e) {} }
 function _sampDbDel(n) { try { _sampDB().then(db => { try { db.transaction('s', 'readwrite').objectStore('s').delete(n); } catch (e) {} }).catch(() => {}); } catch (e) {} }
 window._sampLoadP = (() => { try { if (!window.indexedDB) return Promise.resolve(); } catch (e) { return Promise.resolve(); }
   let saved = ''; try { saved = localStorage.getItem('_sifiAutosave') || ''; } catch (e) {}
   return _sampDB().then(db => new Promise(res => { try { const q = db.transaction('s', 'readonly').objectStore('s').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); } catch (e) { res([]); } })).then(list => {
     list.forEach(o => { if (!o || !o.n) return; /* (every saved recording comes back — the SAMPLES window lists them all) */
-      const kind = o.kind === 'trk' ? 'trk' : 'mic', nm = o.name || ((kind === 'mic' ? 'MIC ' : 'SAMPLED ') + o.n); if (kind === 'mic') { try { const dm = _sampDualMono(o.L, o.R, o.len); o.L = dm[0]; o.R = dm[1]; } catch (e) {} } /* (ones saved before the fix are centred too) */ window._sampBufs[o.n] = { L: o.L, R: o.R, rate: o.rate, lvl: o.lvl || 1, len: o.len, n: o.n, at: o.at, kind, name: nm, midi: o.midi || null, sampState: o.sampState || null, xf: o.xf || 0, loopMidi: o.loopMidi || null };
+      const kind = o.kind === 'trk' ? 'trk' : 'mic', nm = o.name || ((kind === 'mic' ? 'MIC ' : 'SAMPLED ') + o.n); if (kind === 'mic') { try { const dm = _sampDualMono(o.L, o.R, o.len); o.L = dm[0]; o.R = dm[1]; } catch (e) {} } /* (ones saved before the fix are centred too) */ window._sampBufs[o.n] = { L: o.L, R: o.R, rate: o.rate, lvl: o.lvl || 1, len: o.len, n: o.n, at: o.at, kind, name: nm, midi: o.midi || null, sampState: o.sampState || null, xf: o.xf || 0, loopMidi: o.loopMidi || null, oct: o.oct || 0, midiInst: o.midiInst || 'jibul' };
       { const C = (window._sampKindN = window._sampKindN || { mic: 0, trk: 0 }), m = /(\d+)$/.exec(nm); if (m && +m[1] > C[kind]) C[kind] = +m[1]; } // (the numbering carries on from the saved ones)
       INSTRUMENTS['samp' + o.n] = { name: nm, soft: null, accent: null, group: 'sample' }; if (o.n > _sampCount) _sampCount = o.n; });
   }).catch(() => {}); })();
@@ -7670,7 +7709,7 @@ function playBuffer(key, isAccent, time, tr, stepIdx) {
   const instrumentGain = ctx.createGain();
   const _isCongaBongoKey = (key === 'congHi' || key === 'congLo' || key === 'bongHi' || key === 'bongLo');
   const _congaBongoFxOnlyBoost = (_isCongaBongoKey && trackFx[tr] && (trackFx[tr].x > 0 || trackFx[tr].y > 0) && !trackPump[tr]) ? 1.2589 : 1; // +2dB, specifically when FX is on but NOT BLAST, per direct request
-  instrumentGain.gain.value = ((key === 'shak') ? 0.265 : (key === 'clap') ? 0.2971 /* +0.5dB more (was 0.2805), per direct request */ : (key === 'tamb') ? 0.4455 : (key === 'guiro') ? 0.1672 : (key === 'ngate') ? 0.4159 : (key === 'ride' && _beatType === 'mozambique') ? 0.3178 : (key === 'ride') ? 0.2005 /* RIDE −1dB (was 0.3566 / 0.225), per direct request */ : (key === 'timbHi' || key === 'timbMid' || key === 'timbLo') ? 0.8914 : _isCongaBongoKey ? 0.6686 : (key === 'sidestick' && _beatType === 'bossa') ? 0.2525 : (key === 'sidestick') ? 0.1195 /* SIDESTICK 20% quieter (was 0.3156 BOSSA / 0.1494), per direct request; earlier: SIDESTICK as a track instrument another -1dB (was 0.3541 BOSSA / 0.1676), per direct request; before that: -2.5dB total (was 0.2234; -1.5dB then another -1dB), per direct request */ : (key === 'tomHi' && _beatType === 'mozambique') ? 0.561 : (key === 'tomHi' || key === 'tomMid' || key === 'tomLo') ? 0.3972 : 0.5) * _congaBongoFxOnlyBoost; // SHAKER -1.5dB from the +2dB bump (was 0.315); TAMBOURINE +1dB (was 0.397); NOISE -1.6dB from the 0.5 default, per direct request; CONGA/BONGO +1dB more (was 0.5959), plus another +2dB specifically when FX (not BLAST) is engaged on that track, per direct request; TIMBALE +1.5dB more (was 0.75, pulled back from 1.1221 a few requests ago after clipping — still safely under unity gain at 0.8914, but noticeably higher into the soft-clip curve than CONGA/BONGO's own 0.6686 now, worth watching if it starts sounding hot again); SIDESTICK +1dB more overall, both variants together (was 0.1991, -1.5dB before that (0.2366), -2dB before that, -4dB before that, -0.5dB from the 0.5 default before that); SIDESTICK +4dB specifically in BOSSA on top of that same overall level (was 0.3156, same relative +4dB it always was over the base); HANDCLAP +1dB more still (was 0.25, +1dB before that (0.2228), +2dB before that, was 0.177); TOM HI/MID/LOW -5dB (was 0.7063, the +3dB-from-0.5-default level before that); RIDE +1dB more, specifically in MOZAMBIQUE only (was 0.3178, +3dB before that, same as every other beat type before that) — that beat's fixed ride pattern is mostly soft-velocity hits (the quieter sample) with only a few accents, so it was landing noticeably under SIDESTICK's all-accent pattern there; boosting just this beat's level (not the soft/accent split itself, which is deliberate structural-vs-filler phrasing, and not RIDE's level in JAZZ or anywhere else it's used) closes that gap; TOM HI -5dB more, specifically in MOZAMBIQUE only (was 0.9977, same relative +3dB-over-the-shared-tom-level it always was, just carried down from the new lower base)
+  instrumentGain.gain.value = ((key === 'shak') ? 0.265 : (key === 'clap') ? 0.2971 /* +0.5dB more (was 0.2805), per direct request */ : (key === 'tamb') ? 0.4455 : (key === 'guiro') ? 0.1672 : (key === 'ngate') ? 0.4159 : (key === 'ride' && _beatType === 'mozambique') ? 0.3178 : (key === 'ride') ? 0.2005 /* RIDE −1dB (was 0.3566 / 0.225), per direct request */ : (key === 'timbHi' || key === 'timbMid' || key === 'timbLo') ? 0.8914 : _isCongaBongoKey ? 0.6686 : (key === 'sidestick' && _beatType === 'bossa') ? 0.2525 : (key === 'sidestick') ? 0.1195 /* SIDESTICK 20% quieter (was 0.3156 BOSSA / 0.1494), per direct request; earlier: SIDESTICK as a track instrument another -1dB (was 0.3541 BOSSA / 0.1676), per direct request; before that: -2.5dB total (was 0.2234; -1.5dB then another -1dB), per direct request */ : (key === 'tomHi' && _beatType === 'mozambique') ? 0.561 * 0.861 : (key === 'tomHi' || key === 'tomMid' || key === 'tomLo') ? 0.3972 * 0.861 /* ALL TOMS −1.3dB, per direct request */ : 0.5) * _congaBongoFxOnlyBoost; // SHAKER -1.5dB from the +2dB bump (was 0.315); TAMBOURINE +1dB (was 0.397); NOISE -1.6dB from the 0.5 default, per direct request; CONGA/BONGO +1dB more (was 0.5959), plus another +2dB specifically when FX (not BLAST) is engaged on that track, per direct request; TIMBALE +1.5dB more (was 0.75, pulled back from 1.1221 a few requests ago after clipping — still safely under unity gain at 0.8914, but noticeably higher into the soft-clip curve than CONGA/BONGO's own 0.6686 now, worth watching if it starts sounding hot again); SIDESTICK +1dB more overall, both variants together (was 0.1991, -1.5dB before that (0.2366), -2dB before that, -4dB before that, -0.5dB from the 0.5 default before that); SIDESTICK +4dB specifically in BOSSA on top of that same overall level (was 0.3156, same relative +4dB it always was over the base); HANDCLAP +1dB more still (was 0.25, +1dB before that (0.2228), +2dB before that, was 0.177); TOM HI/MID/LOW -5dB (was 0.7063, the +3dB-from-0.5-default level before that); RIDE +1dB more, specifically in MOZAMBIQUE only (was 0.3178, +3dB before that, same as every other beat type before that) — that beat's fixed ride pattern is mostly soft-velocity hits (the quieter sample) with only a few accents, so it was landing noticeably under SIDESTICK's all-accent pattern there; boosting just this beat's level (not the soft/accent split itself, which is deliberate structural-vs-filler phrasing, and not RIDE's level in JAZZ or anywhere else it's used) closes that gap; TOM HI -5dB more, specifically in MOZAMBIQUE only (was 0.9977, same relative +3dB-over-the-shared-tom-level it always was, just carried down from the new lower base)
   if (INSTRUMENTS[key] && INSTRUMENTS[key].group === 'perc') instrumentGain.gain.value *= 0.9441; // ALL PERCUSSION −0.5dB at source, per direct request
   if (key === 'congHi' || key === 'congLo' || key === 'bongHi' || key === 'bongLo' || key === 'timbHi' || key === 'timbMid' || key === 'timbLo') instrumentGain.gain.value *= 0.8913; // CONGAS, BONGOS, TIMBALES another −1dB at source, per direct request
 
@@ -15741,6 +15780,7 @@ function buildUI() {
     fxBtn.textContent = trackChink[tr] ? 'CHK' : 'FX'; // CHK while CHOKE is on; otherwise stays "FX" — used to switch to a single "X" during BLAST, per direct request to stop that
     fxBtn.textContent = _fxGlyph(tr); // FX / EN / DS / DL, per direct request
     const cycleFxBtn = () => {
+      if (_isSampKey(trackInstruments[tr]) && trackInstruments[tr] !== 'samp0') { _openSampFx(tr); return; } // a SAMPLE track: its FX button opens the SAMPLE window (octave / instrument / effects), per direct request
       // NEW CYCLE, per direct request: off -> CHK (FX's old slot + colour) -> CHK+BLAST (red) -> off. Basses / no-CHK
       // instruments: off -> BLAST -> off. BLAST still carries the old FX layer underneath so it sounds the same.
       if (FX_RETIRED) {
@@ -23965,7 +24005,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     const join = parts => { const o = new Float32Array(len); let i = 0; for (const c of parts) { if (i >= len) break; const k = Math.min(c.length, len - i); o.set(k === c.length ? c : c.subarray(0, k), i); i += k; } return o; };
     let _newTr = -1; { const L = join(r.L), R = join(r.R); _newTr = _sampAddTrack({ L, R, rate: r.rate, lvl: r.lvl || 1, len: L.length, kind: r.mic ? 'mic' : 'trk' }); } _samp = null; if (false) wrap.classList.add('sample-loaded'); // → a new SAMPLE TRACK (the spools don't play it any more — track only, per direct request) { const lw = document.getElementById('leftReelWrap'); if (lw) lw.classList.add('sample-loaded'); } // (the spool takes the ACTIVE glyph colour while a sample is loaded)
     if (_newTr >= 0) { const nk = trackInstruments[_newTr], nm2 = INSTRUMENTS[nk] ? INSTRUMENTS[nk].name : 'SAVED'; /* TURNED INTO JIBUL NOTES straight away, per direct request — CONVERTING + a progress bar, then the name */
-      if (_isSampKey(nk)) setTimeout(() => { _sampConvert(+nk.slice(4), (ok, k) => { _recBadge('✓ ' + nm2 + (k === 0 ? ' — NO NOTES FOUND' : ''), 'ok', 1600); try { _sampXfVisual(_newTr); } catch (e) {} }); }, 60); }
+      if (_isSampKey(nk)) setTimeout(() => { _sampConvert(+nk.slice(4), (ok, k) => { _recBadge('✓ ' + nm2 + (k === 0 ? ' — NO NOTES FOUND' : ''), 'ok', 1600); try { _sampXfVisual(_newTr); } catch (e) {} setTimeout(() => { try { if (trackInstruments[_newTr] === nk) _openSampFx(_newTr); } catch (e) {} }, 900); }); /* + the SAMPLE FX window, per direct request */ }, 60); }
     return (_newTr >= 0 && INSTRUMENTS[trackInstruments[_newTr]]) ? INSTRUMENTS[trackInstruments[_newTr]].name : 'SAVED'; /* (the badge shows the new track's name) */
   }
   function _sampPlay(rev) {
