@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-05 02:35:46 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-05 03:18:25 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3242,7 +3242,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 02:35:46 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 03:18:25 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -6973,7 +6973,7 @@ function _fxGlyph(tr) { { const n = (trackChink[tr] ? 1 : 0) + (trackPump[tr] ? 
 // path is cancelled out (−1) while BC is on, so switching is a short crossfade, never a re-wire mid-stream. The crushed side comes back at
 // 1.1 / drive (see LEVEL-FOLLOWING below): BC sits at the track's own level, never louder — it doesn't get too loud.
 // Kept as trackFx[tr].bc (so A/B, slots, tapes and saves carry it with the rest of the FX state); a watcher keeps the audio in step.
-const BC_LATE = 0.04; // (BC: how much earlier its notes are played — see fireStepAudio)
+const BC_LATE = 0.02; // (BC: how much earlier its notes are played — see fireStepAudio) — HALVED to 20ms (was 40ms), per direct request
 function _bcOn(tr) { const f = trackFx[tr]; return !!(f && f.bc && (!trackChink[tr] || f.u)); } /* (alongside DL / DS too — see the sample FX window) */
 let _bcCurve = null; window._bcNodes = [];
 function _bcSync(tr) { try {
@@ -7317,7 +7317,7 @@ function _sampOf(tr) { const k = trackInstruments[tr]; return _isSampKey(k) ? wi
 function _sampSteps(tr) { const S = _sampOf(tr); if (!S) return 4; let sd = 0.125; try { sd = stepDuration(); } catch (e) {} return Math.max(1, Math.min(NUM_STEPS, Math.round(S.len / S.rate / sd))); }
 // NEW NOTES FOR A SAMPLE TRACK (its + tapped once, or AUTO NOTES every bar), per direct request: always a hit ON THE 1, then a few more
 // on 8ths / 16ths in a simple rhythmic shape; each hit lasts as long as the sample, cut short where the next hit comes in.
-function _sampRandNotes(tr) { if (_sampLoopOn(tr)) { try { _btnFlashNoop(tr); } catch (e) {} return; } /* a MIXER sample track (looping + its MIDI twin) STAYS a mixer track — its >> / AUTO NOTES leave it as it is, per direct request */ const L = _sampSteps(tr), N = NUM_STEPS, R = Math.random;
+function _sampRandNotes(tr) { /* (>> on a MIXER sample track: NEW TRIGGER POINTS, per direct request — it stays a mixer track: each hit restarts the sample AND its MIDI twin, see _sampHitStep) */ const L = _sampSteps(tr), N = NUM_STEPS, R = Math.random;
   const shapes = L >= 12 ? [[0], [0, 8], [0, 12], [0, 10], [0, 6, 12]] : L >= 6 ? [[0, 8], [0, 6, 12], [0, 10], [0, 4, 8, 12], [0, 6, 10], [0, 3, 8, 11]] : [[0, 4, 8, 12], [0, 6, 8, 14], [0, 3, 6, 10, 12], [0, 2, 8, 10], [0, 4, 6, 10, 12, 14], [0, 3, 8, 11, 14]];
   let hits = shapes[Math.floor(R() * shapes.length)].slice();
   if (L < 12 && R() < 0.35) { const c = 1 + 2 * Math.floor(R() * (N / 2)); if (!hits.includes(c)) hits.push(c); } // now and then an off-16th ghost
@@ -7402,7 +7402,8 @@ function _sampXfNodes(tr) { const dest = getSynthConnectNode(tr); if (!dest) ret
 function _sampXfApply(tr, now) { const N = window._sampXf && window._sampXf[tr]; if (!N) return; const S = _sampOf(tr); const x = S && S.loopMidi ? Math.max(0, Math.min(1, S.xf || 0)) : 0;
   const a = Math.cos(x * Math.PI / 2), b = Math.sin(x * Math.PI / 2), t = N.ac.currentTime;
   try { if (now) { N.s.gain.value = a; N.j.gain.value = b; } else { N.s.gain.setTargetAtTime(a, t, 0.02); N.j.gain.setTargetAtTime(b, t, 0.02); } } catch (e) {} }
-function _sampXfVisual(tr) { const b = document.getElementById(`tbtn-${tr}`); if (!b) return; const S = _sampOf(tr), on = !!(S && S.loopMidi && _sampLoopOn(tr));
+function _sampMixerOn(tr) { const k = trackInstruments[tr]; if (!_isSampKey(k) || k === 'samp0') return false; const S = window._sampBufs[+k.slice(4)]; return !!(S && S.L); }
+function _sampXfVisual(tr) { const b = document.getElementById(`tbtn-${tr}`); if (!b) return; const S = _sampOf(tr), on = !!(S && S.loopMidi && _sampMixerOn(tr));
   b.classList.toggle('samp-xf', on); if (on) b.style.setProperty('--xf', String(Math.max(0, Math.min(1, S.xf || 0)))); }
 function _playSampLoop(tr, S, time, lv) { const N = _sampXfNodes(tr); if (!N) return; const ac = N.ac;
   if (!S.bufs) S.bufs = new Map(); let buf = S.bufs.get(ac); if (!buf) { buf = ac.createBuffer(2, S.len, S.rate); buf.copyToChannel(S.L, 0); buf.copyToChannel(S.R, 1); S.bufs.set(ac, buf); }
@@ -7413,10 +7414,10 @@ function _playSampLoop(tr, S, time, lv) { const N = _sampXfNodes(tr); if (!N) re
   src.onended = () => { try { g.disconnect(); } catch (e) {} if (window._sampLoopV[tr] === me) delete window._sampLoopV[tr]; try { _sampVoices[tr].delete(me); } catch (e) {} }; }
 function _sampLoopStep(step, t) { // (called by the scheduler for every 16th it plans)
   const st = (window._sampLoopSt = window._sampLoopSt || { abs: 0, anch: {}, lastT: 0, absAt: [] }); let sd = 0.125; try { sd = stepDuration(); } catch (e) {}
-  if (!st.lastT || t < st.lastT - 0.002 || t - st.lastT > sd * 3) st.anch = {}; // (a fresh PLAY — every loop starts again on its first downbeat)
+  if (!st.lastT || t < st.lastT - 0.002 || t - st.lastT > sd * 3) { st.anch = {}; st.hit = {}; } // (a fresh PLAY — every loop starts again on its first downbeat)
   st.lastT = t; st.abs++; st.absAt[step] = st.abs;
   for (let tr = 0; tr < NUM_TRACKS; tr++) {
-    if (!_sampLoopOn(tr)) { delete st.anch[tr]; continue; } const S = _sampOf(tr), LS = _sampLoopSteps(S);
+    if (!_sampLoopOn(tr)) { delete st.anch[tr]; if (_sampMixerOn(tr)) { try { _sampHitStep(tr, step, t, st, sd); } catch (e) {} } else if (st.hit) delete st.hit[tr]; continue; } const S = _sampOf(tr), LS = _sampLoopSteps(S);
     if (st.anch[tr] == null || st.anch[tr].n !== S.n) { if (step !== 0) { delete st.anch[tr]; continue; } st.anch[tr] = { a: st.abs, n: S.n }; }
     const rel = (st.abs - st.anch[tr].a) % LS; if (trackMuted[tr] || (window._fourTrack && window._ftOff && window._ftOff(tr))) continue;
     const t0 = t; { const t = _bcOn(tr) ? Math.max(ctx.currentTime + 0.003, t0 - BC_LATE) : t0; /* (BC: early by the crush's delay) */
@@ -7477,6 +7478,18 @@ function _openSampFx(tr) { const S = _sampOf(tr); if (!S) return; _closeSampFx()
     ['pointerdown', 'touchstart', 'mousedown'].forEach(k => w.addEventListener(k, e => e.stopPropagation(), { passive: true })); };
   build(); document.body.appendChild(bk); }
 function _closeSampFx() { const b = document.getElementById('sampFxBack'); if (b) b.remove(); }
+// A MIXER sample track ON TRIGGER POINTS (its >> picked new ones, per direct request): every hit restarts the sample from its start (cutting the
+// last one) AND its MIDI twin from its first note; the twin's notes then run on until the next hit (or the end of the sample). Crossfader, EN,
+// effects and BC's early timing all as on a looping one.
+function _sampHitStep(tr, step, t0, st, sd) { const S = _sampOf(tr); if (!S) return; st.hit = st.hit || {};
+  if (trackMuted[tr] || _ftOff(tr)) { delete st.hit[tr]; return; } const LS = _sampLoopSteps(S), N = NUM_STEPS;
+  const t = _bcOn(tr) ? Math.max(ctx.currentTime + 0.003, t0 - BC_LATE) : t0;
+  const gs = (step - (trackOffset[tr] || 0) + N) % N, v = (window._padMute && window._padMute[tr * N + gs]) ? 0 : grid[tr][gs];
+  if (v > 0) { st.hit[tr] = st.abs; try { _sampXfApply(tr); } catch (e) {} try { triggerFxEnvelope(tr, t); } catch (e) {} if (trackChink[tr]) { try { _chinkHit(tr, t, v !== 1, gs); } catch (e) {} }
+    _playSampLoop(tr, S, t, (S.lvl || 1) * (S.kind === 'trk' ? 1 : 0.316) * (v === 1 ? 0.6 : 1)); }
+  if (st.hit[tr] == null) return; const rel = st.abs - st.hit[tr]; if (rel >= LS) return; const M = S.loopMidi; if (!M || M.steps !== LS) return;
+  if (trackChink[tr] && rel !== 0) for (const nt of M.notes) if (nt.s === rel) { try { _chinkHit(tr, t, !!nt.acc, gs); } catch (e) {} }
+  if ((S.xf || 0) > 0.001) { const X = _sampXfNodes(tr); for (const nt of M.notes) if (nt.s === rel) { try { _midiTwinPlay(S.midiInst || 'jibul', nt.f * Math.pow(2, S.oct || 0), Math.min(nt.len, LS - rel) * sd, !!nt.acc, t, tr, X && X.j); } catch (e) {} } } }
 function _sampLoopCell(tr, step) { const st = window._sampLoopSt; if (!st || !st.anch[tr] || st.absAt[step] == null) return null; const S = _sampOf(tr); if (!S) return null; const LS = _sampLoopSteps(S);
   const rel = (((st.absAt[step] - st.anch[tr].a) % LS) + LS) % LS; return Math.min(NUM_STEPS - 1, Math.floor(rel * NUM_STEPS / LS)); }
 // RECORDING → JIBUL NOTES, automatically, per direct request ('CONVERTING' + a progress bar): the take is cut into 16ths along its WHOLE loop,
@@ -7677,7 +7690,7 @@ function _playSampNote(tr, isAccent, time, stepIdx) {
 }
 
 function playBuffer(key, isAccent, time, tr, stepIdx) {
-  if (_isSampKey(key)) { if (_sampLoopOn(tr)) return; /* (LOOPING at its own length — see _sampLoopStep) */ try { triggerFxEnvelope(tr, time); } catch (e) {} _playSampNote(tr, isAccent, time, stepIdx); return; } // a SAMPLE track
+  if (_isSampKey(key)) { if (_sampMixerOn(tr)) return; /* (a MIXER sample track — looping, or on its trigger points — is played by _sampLoopStep) */ try { triggerFxEnvelope(tr, time); } catch (e) {} _playSampNote(tr, isAccent, time, stepIdx); return; } // a SAMPLE track
   if (key === 'toms') key = (stepIdx === 7) ? 'tomHi' : 'tomLo'; // MOZAMBIQUE's combined toms track — step 7 is the hi hit, steps 14/15 are the lo hits (see _applyMozambiqueTracksToCurrentPattern); remapped to a real sample key before anything else below touches it, so gain/buffer lookups work exactly like the old separate tracks did
   if (key === 'skick')  { triggerFxEnvelope(tr, time); playSynthKick(isAccent, time, tr); return; }
   if (key === 'shihat') { triggerFxEnvelope(tr, time); playSynthHihat(isAccent, time, tr, 0.8913 /* HIHAT instrument −1dB, per direct request (the DRUMS pattern's hats unchanged) */); return; }
@@ -8462,7 +8475,7 @@ function fireStepAudio(step, t) {
       const is32Split = rawVal === 3;
       const val = is32Split ? 2 : rawVal; // treat split as accent-level for the main hit
       if (val > 0) {
-        if (trackChink[tr] && !_sampLoopOn(tr)) _chinkHit(tr, t, val === 2, gs); // CHOKE: open the gate for just a blip on this hit (a LOOPING sample opens it itself — see _sampLoopStep)
+        if (trackChink[tr] && !_sampMixerOn(tr)) _chinkHit(tr, t, val === 2, gs); // CHOKE: open the gate for just a blip on this hit (a LOOPING sample opens it itself — see _sampLoopStep)
         if (tr !== 0) duckEchoTrack(t); // TEXTURE gets pumped by everything else going on
         const key = trackInstruments[tr];
         if (key === 'bittrl' || key === 'sbass' || key === 'sbass3' || key === 'sbass4' || key === 'dbass' || key === 'pbass' || key === 'sludge' || key === 'stab' || key === 'chug' || key === 'bashp' || key === 'denial' || key === 'jcmgtr' || key === 'sprkls' || key === 'clar' || key === 'sstring' || key === 'sleg' || key === 'sparkle' || key === 'rhodes2' || key === 'sflute' || key === 'spiano' || key === 'satk' || key === 'boog' || key === 'magic' || key === 'fflute' || key === 'blunt' || key === 'damask' || key === 'yamask' || key === 'jibul' || key === 'dulc' || (key === 'opening' || key === 'tralaarp' || key === 'ballsac') || key === 'drone' || key === 'dronePlus' || key === 'underpass') {
@@ -27023,7 +27036,7 @@ function fullReset() {
     _isDragging = false;
     _swipeStartX = touch.clientX; _swipeStartY = touch.clientY; _swipeHandled = false;
     window._lockedUnmuteTap = false;
-    _xfTr = -1; _xfMoved = false; { const S = _sampOf(_nameHoldTr); if (S && S.loopMidi && _sampLoopOn(_nameHoldTr) && !trackSweep[_nameHoldTr]) { _xfTr = _nameHoldTr; _xf0 = S.xf || 0; _xfW = Math.max(40, nameEl.getBoundingClientRect().width); } }
+    _xfTr = -1; _xfMoved = false; if (false) { const S = _sampOf(_nameHoldTr); if (S && S.loopMidi && _sampMixerOn(_nameHoldTr) && !trackSweep[_nameHoldTr]) { /* (the crossfader is no longer dragged on the track name — it's in the sample window, per direct request) */ _xfTr = _nameHoldTr; _xf0 = S.xf || 0; _xfW = Math.max(40, nameEl.getBoundingClientRect().width); } }
     if (trackSweep[_nameHoldTr]) { _nameHoldTimer = null; _dragActive = true; _dragVisited = new Set(); window._lockedUnmuteTap = !!trackMuted[_nameHoldTr]; return; } // LOCKED + MUTED: a plain tap may still UNMUTE it (never mute), per direct report — otherwise it could get stuck silent // LOCKED: no tap-mute, no picker, no mute-drag — only the unlock swipe, per direct request
     _nameHoldTimer = setTimeout(() => {
       _nameHoldTimer = null;
@@ -27057,7 +27070,8 @@ function fullReset() {
         _swipeHandled = true;
         _dragActive = false;
         if (_nameHoldTimer) { clearTimeout(_nameHoldTimer); _nameHoldTimer = null; }
-        if (!document.body.classList.contains('lock-swap') && trackSweep[_nameHoldTr]) { /* LOCKED: the instrument swipes do nothing, per direct request */ }
+        if (_isSampKey(trackInstruments[_nameHoldTr])) { /* a SAMPLE track, per direct request: LEFT = LOCK / UNLOCK (with the chevrons); right does nothing */ if (dx < 0) { try { _btnSwipeFx(document.getElementById(`tbtn-${_nameHoldTr}`), -1); } catch (e) {} _toggleTrackLock(_nameHoldTr); } }
+        else if (!document.body.classList.contains('lock-swap') && trackSweep[_nameHoldTr]) { /* LOCKED: the instrument swipes do nothing, per direct request */ }
         else if (dx < 0 && !document.body.classList.contains('lock-swap')) { // LEFT = BACK to the previous instrument — SWAPPED, per direct request (was RIGHT)
           try { _btnSwipeFx(document.getElementById(`tbtn-${_nameHoldTr}`), -1); } catch (e) {}
           if (!trackInstrumentBack(_nameHoldTr)) { try { _showNotice('NO EARLIER INSTRUMENT'); } catch (e) {} }
