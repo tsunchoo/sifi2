@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-05 08:46:25 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-05 19:51:19 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -507,6 +507,8 @@ html body.four-track.four-stretch.note-markers-circle:not(#_s1):not(#_s2) #seqWr
 html body.four-track.four-stretch.note-markers-circle:not(#_s1):not(#_s2) #seqWrap .step-cell.step-cell.legato-start:is(.on, .soft)::after { border-top-left-radius: var(--sk-note-r, 8px) !important; border-bottom-left-radius: var(--sk-note-r, 8px) !important; }
 html body.four-track.four-stretch.note-markers-circle:not(#_s1):not(#_s2) #seqWrap .step-cell.step-cell.legato-tail.legato-end::after { border-top-right-radius: var(--sk-note-r, 8px) !important; border-bottom-right-radius: var(--sk-note-r, 8px) !important; }
 html body.four-track.four-stretch.note-markers-circle:not(#_s1):not(#_s2) #seqWrap .step-cell.step-cell.split32::after { translate: 0 -50% !important; transform: none !important; top: 50% !important; }
+/* SAMPLE TRACKS, per direct request: a 3px black border round the track name (drawn inside it, so nothing shifts) */
+html body:not(#_n1):not(#_n2):not(#_n3):not(#_n4):not(#_n5):not(#_n6):not(#_n7) .track-name-btn.samp-name { outline: 3px solid #000 !important; outline-offset: -3px !important; }
 #sampFxBack { position: fixed; inset: 0; z-index: 9500; background: rgba(0,0,0,0.18); }
 #sampFx { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(290px, 82vw); background: #111; color: #fff; border-radius: 10px; padding: 12px 14px 14px; box-shadow: 0 10px 34px rgba(0,0,0,0.5); font: 800 0.72rem/1 'DM Sans', sans-serif; letter-spacing: 1px; user-select: none; -webkit-user-select: none; }
 #sampFx .sfx-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; gap: 8px; } #sampFx .sfx-name { flex: 1; min-width: 0; background: #222; border: none; border-bottom: 2px solid #555; border-radius: 4px 4px 0 0; color: #fff; font: 800 0.95rem 'DM Sans', sans-serif; letter-spacing: 1px; padding: 6px 8px; text-transform: uppercase; user-select: text; -webkit-user-select: text; } #sampFx .sfx-name:focus { outline: none; border-bottom-color: #fff; }
@@ -3292,7 +3294,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 08:46:25 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 19:51:19 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7456,7 +7458,8 @@ setInterval(_measureSqNote, 700); window.addEventListener('resize', () => setTim
 function _sampPeaks(S) { if (S._peaks && S._peaks.len === S.len) return S._peaks; const B = 1200, n = S.len, pk = new Float32Array(B);
   for (let b = 0; b < B; b++) { const a = Math.floor(b * n / B), e = Math.floor((b + 1) * n / B); let m = 0; for (let i = a; i < e; i += 4) { const v = Math.abs(S.L[i]) + Math.abs(S.R[i]); if (v > m) m = v; } pk[b] = m * 0.5; }
   let mx = 0; for (let b = 0; b < B; b++) if (pk[b] > mx) mx = pk[b]; if (mx > 0) for (let b = 0; b < B; b++) pk[b] /= mx; S._peaks = { len: S.len, pk }; return S._peaks; }
-function _sampWaveDraw(tr) { const lane = document.getElementById(`lane-${tr}`); if (!lane) return; const cellsEl = lane.querySelector('.step-lane-cells') || lane;
+function _sampNameMark(tr) { const b = document.getElementById(`tbtn-${tr}`); if (b) b.classList.toggle('samp-name', _isSampKey(trackInstruments[tr])); }
+function _sampWaveDraw(tr) { try { _sampNameMark(tr); } catch (e) {} const lane = document.getElementById(`lane-${tr}`); if (!lane) return; const cellsEl = lane.querySelector('.step-lane-cells') || lane;
   let cv = cellsEl.querySelector(':scope > canvas.samp-wave'); const S = _sampMixerOn(tr) ? _sampOf(tr) : null;
   lane.classList.toggle('samp-wave-lane', !!S); // (its note markers give way to the waveform — see the CSS)
   if (!S || lane.offsetParent === null) { if (cv) { cv.remove(); } return; }
@@ -15692,6 +15695,7 @@ function setTrackNameColor(tr, key) {
 function selectSound(tr, k) {
   try { if (window._jibulFromSamp && k !== 'jibul') delete window._jibulFromSamp[tr]; } catch (e) {} // (the sample-made JIBUL's +30% goes when the track changes instrument)
   try { if (window._clapCycle && trackInstruments[tr] !== k) delete window._clapCycle[tr]; } catch (e) {} // a fresh HANDCLAP starts its + cycle on 2 & 4 again
+  setTimeout(() => { try { _sampNameMark(tr); } catch (e) {} }, 0); // (sample tracks: the black border on the name)
   setTimeout(() => { try { _syncMusicBus(); } catch (e) {} }, 0); // the track may have just moved between MUSIC and DRUMS
   setTimeout(() => { try { _syncDrumReverbTaps(); } catch (e) {} }, 0); // drum / perc tracks follow REVERB ON BEAT
   const prevKey = trackInstruments[tr];
