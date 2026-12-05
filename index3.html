@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-05 02:17:41 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-05 02:26:05 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -474,7 +474,8 @@ html body.mono #orbitGuide, html body.mono #jumpBoxGuide, html body.gray-mode #o
 #recBadge.conv { font-size: 1.2rem; min-width: 200px; } #recBadge .conv-bar { display: block; width: 100%; height: 6px; margin-top: 8px; border-radius: 3px; background: rgba(255,255,255,0.25); overflow: hidden; } #recBadge .conv-bar > i { display: block; height: 100%; width: 0; background: currentColor; transition: width 0.12s linear; } /* CONVERTING progress */
 #sampFxBack { position: fixed; inset: 0; z-index: 9500; background: rgba(0,0,0,0.18); }
 #sampFx { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(290px, 82vw); background: #111; color: #fff; border-radius: 10px; padding: 12px 14px 14px; box-shadow: 0 10px 34px rgba(0,0,0,0.5); font: 800 0.72rem/1 'DM Sans', sans-serif; letter-spacing: 1px; user-select: none; -webkit-user-select: none; }
-#sampFx .sfx-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; } #sampFx .sfx-x { background: none; border: none; color: #fff; font-size: 1.1rem; padding: 4px 2px 4px 10px; }
+#sampFx .sfx-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; gap: 8px; } #sampFx .sfx-name { flex: 1; min-width: 0; background: #222; border: none; border-bottom: 2px solid #555; border-radius: 4px 4px 0 0; color: #fff; font: 800 0.95rem 'DM Sans', sans-serif; letter-spacing: 1px; padding: 6px 8px; text-transform: uppercase; user-select: text; -webkit-user-select: text; } #sampFx .sfx-name:focus { outline: none; border-bottom-color: #fff; }
+#sampFx .sfx-xlab { display: flex; justify-content: space-between; } #sampFx .sfx-xf { position: relative; height: 38px; border-radius: 6px; background: #333; overflow: hidden; touch-action: none; cursor: pointer; } #sampFx .sfx-xf > i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--xf, 0) * 100%); background: #fff; opacity: 0.28; } #sampFx .sfx-xf > b { position: absolute; top: 0; bottom: 0; width: 8px; left: calc(var(--xf, 0) * (100% - 8px)); background: #fff; border-radius: 2px; } /* (drawn like the track-name fader) */ #sampFx .sfx-x { background: none; border: none; color: #fff; font-size: 1.1rem; padding: 4px 2px 4px 10px; }
 #sampFx .sfx-lab { opacity: 0.55; font-size: 0.6rem; margin: 12px 0 6px; }
 #sampFx .sfx-oct { display: flex; align-items: center; gap: 10px; } #sampFx .sfx-oct button { width: 38px; height: 34px; border: none; border-radius: 6px; background: #333; color: #fff; font: 800 1.1rem/1 'DM Sans', sans-serif; } #sampFx .sfx-oct span { min-width: 30px; text-align: center; font-size: 1rem; }
 #sampFx .sfx-inst { width: 100%; height: 36px; border-radius: 6px; border: none; background: #333; color: #fff; font: 800 0.8rem 'DM Sans', sans-serif; padding: 0 8px; }
@@ -3240,7 +3241,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 02:17:41 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 02:26:05 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7445,11 +7446,20 @@ function _openSampFx(tr) { const S = _sampOf(tr); if (!S) return; _closeSampFx()
   const w = document.createElement('div'); w.id = 'sampFx'; bk.appendChild(w);
   const build = () => { const st = _sampFxState(tr), oct = S.oct || 0, mi = S.midiInst || 'jibul';
     const keys = Object.keys(_MIDI_PLAY).filter(k => INSTRUMENTS[k]).sort((a, b) => a === 'jibul' ? -1 : b === 'jibul' ? 1 : INSTRUMENTS[a].name.localeCompare(INSTRUMENTS[b].name));
-    w.innerHTML = `<div class="sfx-head"><span>${S.name || 'SAMPLE'}</span><button class="sfx-x" type="button">✕</button></div>
+    const xf = Math.max(0, Math.min(1, S.xf || 0));
+    w.innerHTML = `<div class="sfx-head"><input class="sfx-name" type="text" maxlength="18" value="${(S.name || 'SAMPLE').replace(/"/g, '')}" aria-label="sample name"><button class="sfx-x" type="button">✕</button></div>
+      <div class="sfx-lab sfx-xlab"><span>SAMPLE</span><span>MIDI</span></div><div class="sfx-xf" style="--xf:${xf}"><i></i><b></b></div>
       <div class="sfx-lab">MIDI OCTAVE</div><div class="sfx-oct"><button type="button" data-o="-1">−</button><span>${oct > 0 ? '+' + oct : oct}</span><button type="button" data-o="1">+</button></div>
       <div class="sfx-lab">MIDI INSTRUMENT</div><select class="sfx-inst">${keys.map(k => `<option value="${k}"${k === mi ? ' selected' : ''}>${INSTRUMENTS[k].name}</option>`).join('')}</select>
       <div class="sfx-lab">EFFECTS</div><div class="sfx-fx">${['dl', 'ds', 'bc', 'rv'].map(k => `<button type="button" data-k="${k}" class="${st[k] ? 'on' : ''}">${k.toUpperCase()}</button>`).join('')}</div>`;
     w.querySelector('.sfx-x').addEventListener('click', e => { e.stopPropagation(); _closeSampFx(); });
+    { const nmI = w.querySelector('.sfx-name'); const commit = () => { const v = nmI.value; if (v && v.trim()) _sampRename(S.n, v); nmI.value = S.name || ''; }; /* RENAME right here, per direct request */
+      nmI.addEventListener('change', commit); nmI.addEventListener('blur', commit); nmI.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); nmI.blur(); } }); nmI.addEventListener('keyup', e => e.stopPropagation()); nmI.addEventListener('keypress', e => e.stopPropagation()); /* (typing never reaches the app's own keys) */ }
+    { const fx = w.querySelector('.sfx-xf'); let dn = false; /* THE CROSSFADER, at the top, per direct request — the same as dragging the track name: left = the sample, right = its MIDI twin */
+      const setX = e => { const r = fx.getBoundingClientRect(); const v = Math.max(0, Math.min(1, (e.clientX - r.left - 4) / Math.max(1, r.width - 8))); S.xf = v; fx.style.setProperty('--xf', v); try { _sampXfNodes(tr); _sampXfApply(tr); _sampXfVisual(tr); } catch (er) {} };
+      fx.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); dn = true; try { fx.setPointerCapture(e.pointerId); } catch (er) {} setX(e); });
+      fx.addEventListener('pointermove', e => { if (dn) setX(e); });
+      const up = () => { if (!dn) return; dn = false; try { _sampDbPut(S); } catch (er) {} try { markModified(); } catch (er) {} }; fx.addEventListener('pointerup', up); fx.addEventListener('pointercancel', up); }
     w.querySelectorAll('.sfx-oct button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); S.oct = Math.max(-2, Math.min(2, (S.oct || 0) + (+b.dataset.o))); try { _sampDbPut(S); } catch (er) {} try { markModified(); } catch (er) {} build(); }));
     w.querySelector('.sfx-inst').addEventListener('change', e => { S.midiInst = e.target.value; try { _sampDbPut(S); } catch (er) {} try { markModified(); } catch (er) {} });
     w.querySelectorAll('.sfx-fx button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const s2 = _sampFxState(tr); s2[b.dataset.k] = !s2[b.dataset.k]; _sampFxSet(tr, s2); build(); }));
