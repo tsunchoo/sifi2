@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-05 19:51:19 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-05 20:17:10 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -513,6 +513,10 @@ html body:not(#_n1):not(#_n2):not(#_n3):not(#_n4):not(#_n5):not(#_n6):not(#_n7) 
 #sampFx { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(290px, 82vw); background: #111; color: #fff; border-radius: 10px; padding: 12px 14px 14px; box-shadow: 0 10px 34px rgba(0,0,0,0.5); font: 800 0.72rem/1 'DM Sans', sans-serif; letter-spacing: 1px; user-select: none; -webkit-user-select: none; }
 #sampFx .sfx-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; gap: 8px; } #sampFx .sfx-name { flex: 1; min-width: 0; background: #222; border: none; border-bottom: 2px solid #555; border-radius: 4px 4px 0 0; color: #fff; font: 800 0.95rem 'DM Sans', sans-serif; letter-spacing: 1px; padding: 6px 8px; text-transform: uppercase; user-select: text; -webkit-user-select: text; } #sampFx .sfx-name:focus { outline: none; border-bottom-color: #fff; }
 #sampFx .sfx-xlab { display: flex; justify-content: space-between; } #sampFx .sfx-xf { position: relative; height: 38px; border-radius: 6px; background: #333; overflow: hidden; touch-action: none; cursor: pointer; } #sampFx .sfx-xf > i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--xf, 0) * 100%); background: #fff; opacity: 0.28; } #sampFx .sfx-xf > b { position: absolute; top: 0; bottom: 0; width: 8px; left: calc(var(--xf, 0) * (100% - 8px)); background: #fff; border-radius: 2px; } /* (drawn like the track-name fader) */ #sampFx .sfx-x { background: none; border: none; color: #fff; font-size: 1.1rem; padding: 4px 2px 4px 10px; }
+#sampFx .sfx-env { display: block; width: 100%; height: 76px; border-radius: 6px; background: #222; touch-action: none; cursor: pointer; } #sampFx .sfx-envreset { opacity: 1; cursor: pointer; padding: 0 2px; text-decoration: underline; }
+#sampFx .sfx-trim { width: 100%; height: 36px; margin-top: 6px; border: 2px solid #fff; border-radius: 6px; background: transparent; color: #fff; font: 800 0.66rem/1 'DM Sans', sans-serif; letter-spacing: 1px; } #sampFx .sfx-trim small { opacity: 0.6; font-size: 0.55rem; } #sampFx .sfx-trim.on { background: #fff; color: #111; } html body #sampFx .sfx-trim > small { color: inherit !important; }
+html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampFx .sfx-env, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampFx .sfx-env { background: #eee !important; }
+html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampFx .sfx-trim, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampFx .sfx-trim { border-color: #000 !important; color: #000 !important; } html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampFx .sfx-trim.on, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampFx .sfx-trim.on { background: #000 !important; color: #fff !important; }
 #sampFx .sfx-lab { opacity: 0.55; font-size: 0.6rem; margin: 12px 0 6px; }
 #sampFx .sfx-oct { display: flex; align-items: center; gap: 10px; } #sampFx .sfx-oct button { width: 38px; height: 34px; border: none; border-radius: 6px; background: #333; color: #fff; font: 800 1.1rem/1 'DM Sans', sans-serif; } #sampFx .sfx-oct span { min-width: 30px; text-align: center; font-size: 1rem; }
 #sampFx .sfx-inst { width: 100%; height: 36px; border-radius: 6px; border: none; background: #333; color: #fff; font: 800 0.8rem 'DM Sans', sans-serif; padding: 0 8px; }
@@ -3294,7 +3298,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 19:51:19 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 20:17:10 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7464,7 +7468,7 @@ function _sampWaveDraw(tr) { try { _sampNameMark(tr); } catch (e) {} const lane 
   lane.classList.toggle('samp-wave-lane', !!S); // (its note markers give way to the waveform — see the CSS)
   if (!S || lane.offsetParent === null) { if (cv) { cv.remove(); } return; }
   const r = cellsEl.getBoundingClientRect(); if (r.width < 20 || r.height < 6) return; let sd = 0.125; try { sd = stepDuration(); } catch (e) {}
-  const loop = _sampLoopOn(tr), LS = _sampLoopSteps(S), off = ((trackOffset[tr] || 0) % NUM_STEPS + NUM_STEPS) % NUM_STEPS, sig = [S.n, grid[tr].join(''), Math.round(r.width), Math.round(r.height), LS, sd.toFixed(4), loop, off].join('|');
+  const loop = _sampLoopOn(tr), LS = _sampLoopSteps(S), off = ((trackOffset[tr] || 0) % NUM_STEPS + NUM_STEPS) % NUM_STEPS, sig = [S.n, grid[tr].join(''), Math.round(r.width), Math.round(r.height), LS, sd.toFixed(4), loop, off, S._ver || 0].join('|');
   if (cv && cv._sig === sig) return;
   if (!cv) { cv = document.createElement('canvas'); cv.className = 'samp-wave'; if (getComputedStyle(cellsEl).position === 'static') cellsEl.style.position = 'relative'; cellsEl.appendChild(cv); }
   const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(r.width), H = Math.round(r.height); cv.width = W * dpr; cv.height = H * dpr; cv._sig = sig; cv._W = W; cv._H = H; cv._dpr = dpr; cv._tr = tr;
@@ -7550,6 +7554,32 @@ function _sampFxSet(tr, st) { try { if (!!trackChink[tr] !== !!st.en) _setChink(
   const on = st.dl || st.ds; trackPump[tr] = !!st.ds; trackFx[tr] = { x: on ? 0.5 : 0, y: on ? 0.5 : 0, u: true }; if (st.bc) trackFx[tr].bc = true; if (st.dl && st.ds) trackFx[tr].dl = true;
   try { if (ctx) setFxActive(tr, trackFx[tr]); } catch (e) {} try { _bcSync(tr); } catch (e) {} try { if (!!trackDelay[tr] !== !!st.rv) _setTrackReverb(tr, !!st.rv); } catch (e) {}
   try { _syncFxBtn(tr); } catch (e) {} try { markModified(); } catch (e) {} }
+// SAMPLE ENVELOPE + TRIM, per direct request (in the sample window): the take's ORIGINAL is kept (oL/oR) and what plays is made from it —
+// a fade-in up to the ATTACK point, the body at the SUSTAIN level, a fade-out from the RELEASE point to the end — and, if it ran past 4 bars,
+// it can be cut to exactly 4 (with a tiny fade so the cut never clicks). Nothing is lost: drag back / untrim and it's all there.
+function _sampEnvOf(S) { const e = S.env || {}; return { a: Math.max(0, Math.min(1, e.a || 0)), r: Math.max(0, Math.min(1, e.r == null ? 1 : e.r)), s: Math.max(0.05, Math.min(1, e.s == null ? 1 : e.s)) }; }
+function _sampOrigSteps(S) { const n = S.oLen || S.len; let sd = 0.125; try { sd = stepDuration(); } catch (e) {} return Math.ceil(n / S.rate / (16 * sd) - 0.02) * 16; }
+function _sampTrimLen(S) { const n = S.oLen || S.len; if (!S.trim) return n; let sd = 0.125; try { sd = stepDuration(); } catch (e) {} return Math.min(n, Math.round(64 * sd * S.rate)); }
+function _sampRender(S, keepMidi) { if (!S || !S.L) return; if (!S.oL) { S.oL = S.L; S.oR = S.R; S.oLen = S.len; }
+  const oldSteps = _sampLoopSteps(S), n = _sampTrimLen(S), E = _sampEnvOf(S), A = Math.round(E.a * n), Rs = Math.round(Math.max(E.a, E.r) * n), L = new Float32Array(n), R = new Float32Array(n);
+  const cut = n < S.oLen ? Math.min(n, Math.round(0.008 * S.rate)) : 0;
+  for (let i = 0; i < n; i++) { let g = E.s; if (i < A) { const x = i / A; g *= x * x; } if (i >= Rs && n > Rs) { const x = (n - i) / (n - Rs); g *= x * x; } if (cut && i >= n - cut) g *= (n - i) / cut; L[i] = S.oL[i] * g; R[i] = S.oR[i] * g; }
+  S.L = L; S.R = R; S.len = n; S.bufs = null; S._peaks = null; S._ver = (S._ver || 0) + 1;
+  if (_sampLoopSteps(S) !== oldSteps) { S.loopMidi = null; try { _sampConvert(S.n, null, true); } catch (e) {} }
+  try { _sampDbPut(S); } catch (e) {} try { markModified(); } catch (e) {} for (let t = 0; t < NUM_TRACKS; t++) if (_sampOf(t) === S) { try { _sampWaveDraw(t); } catch (e) {} } }
+function _sampEnvPaint(cv, S) { const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return; const dpr = window.devicePixelRatio || 1; if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const mono = document.body.classList.contains('mono') || document.body.classList.contains('gray-mode'), fg = mono ? '#000' : '#fff';
+  const oL = S.oL || S.L, oR = S.oR || S.R, on = S.oLen || S.len; if (!S._opk || S._opk.n !== on) { const B = 300, pk = new Float32Array(B); let mx = 0; for (let b = 0; b < B; b++) { const a = Math.floor(b * on / B), e = Math.floor((b + 1) * on / B); let m = 0; for (let i = a; i < e; i += 8) { const v = Math.abs(oL[i]) + Math.abs(oR[i]); if (v > m) m = v; } pk[b] = m; if (m > mx) mx = m; } if (mx > 0) for (let b = 0; b < B; b++) pk[b] /= mx; S._opk = { n: on, pk }; }
+  const pk = S._opk.pk, B = pk.length, n = _sampTrimLen(S), kx = n / on * W, E = _sampEnvOf(S), mid = H / 2, top = 8, amp = mid - top;
+  const env = f => { let v = E.s; if (f < E.a) v *= (f / E.a) * (f / E.a); const rr = Math.max(E.a, E.r); if (f >= rr && rr < 1) { const x = (1 - f) / (1 - rr); v *= x * x; } return v; };
+  for (let b = 0; b < B; b++) { const x = b / B * W, f = x / kx, h = Math.max(1, pk[b] * amp); g.globalAlpha = 0.22; g.fillStyle = fg; g.fillRect(x, mid - h, W / B + 0.6, h * 2);
+    if (x < kx) { const h2 = Math.max(0.5, pk[b] * env(Math.min(1, f)) * amp); g.globalAlpha = 0.9; g.fillRect(x, mid - h2, W / B + 0.6, h2 * 2); } }
+  let sd = 0.125; try { sd = stepDuration(); } catch (e) {} const bar = 16 * sd * S.rate / on * W; g.globalAlpha = 0.35; g.fillStyle = fg; for (let k = 1; k * bar < W; k++) g.fillRect(Math.round(k * bar), 0, 1, 5); // (bar ticks)
+  if (kx < W - 1) { g.globalAlpha = 0.55; g.fillStyle = '#e0201c'; g.fillRect(kx - 1, 0, 2, H); }
+  const ax = E.a * kx, rx = Math.max(E.a, E.r) * kx, yS = top + (1 - E.s) * (H - 2 * top);
+  g.globalAlpha = 1; g.strokeStyle = fg; g.lineWidth = 2; g.beginPath(); g.moveTo(0, H - top); g.lineTo(ax, yS); g.lineTo(rx, yS); g.lineTo(kx, H - top); g.stroke();
+  for (const x of [ax, rx]) { g.beginPath(); g.arc(Math.max(7, Math.min(W - 7, x)), yS, 6.5, 0, Math.PI * 2); g.fillStyle = fg; g.fill(); g.lineWidth = 2; g.strokeStyle = mono ? '#fff' : '#111'; g.stroke(); } }
 function _openSampFx(tr) { const S = _sampOf(tr); if (!S) { _openTrackFx(tr); return; } _closeSampFx();
   const bk = document.createElement('div'); bk.id = 'sampFxBack'; bk.addEventListener('pointerdown', e => { if (e.target === bk) { e.preventDefault(); _closeSampFx(); } });
   const w = document.createElement('div'); w.id = 'sampFx'; bk.appendChild(w);
@@ -7558,6 +7588,7 @@ function _openSampFx(tr) { const S = _sampOf(tr); if (!S) { _openTrackFx(tr); re
     const xf = Math.max(0, Math.min(1, S.xf || 0));
     w.innerHTML = `<div class="sfx-head"><input class="sfx-name" type="text" maxlength="18" value="${(S.name || 'SAMPLE').replace(/"/g, '')}" aria-label="sample name"><button class="sfx-x" type="button">✕</button></div>
       <div class="sfx-lab sfx-xlab"><span>SAMPLE</span><span>MIDI</span></div><div class="sfx-xf" style="--xf:${xf}"><i></i><b></b></div>
+      <div class="sfx-lab sfx-xlab"><span>ENVELOPE</span><span class="sfx-envreset" role="button">RESET</span></div><canvas class="sfx-env"></canvas>${_sampOrigSteps(S) > 64 ? `<button type="button" class="sfx-trim${S.trim ? ' on' : ''}">${S.trim ? '✓ TRIMMED TO 4 BARS' : 'TRIM TO 4 BARS'} <small>(${_sampOrigSteps(S) / 16} BARS LONG)</small></button>` : ''}
       <div class="sfx-lab">MIDI OCTAVE</div><div class="sfx-oct"><button type="button" data-o="-1">−</button><span>${oct > 0 ? '+' + oct : oct}</span><button type="button" data-o="1">+</button></div>
       <div class="sfx-lab">MIDI INSTRUMENT</div><select class="sfx-inst">${keys.map(k => `<option value="${k}"${k === mi ? ' selected' : ''}>${INSTRUMENTS[k].name}</option>`).join('')}</select>
       <div class="sfx-lab">EFFECTS</div><div class="sfx-fx">${['en', 'dl', 'ds', 'bc', 'rv'].map(k => `<button type="button" data-k="${k}" class="${st[k] ? 'on' : ''}">${k.toUpperCase()}</button>`).join('')}</div>
@@ -7570,6 +7601,13 @@ function _openSampFx(tr) { const S = _sampOf(tr); if (!S) { _openTrackFx(tr); re
       fx.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); dn = true; try { fx.setPointerCapture(e.pointerId); } catch (er) {} setX(e); });
       fx.addEventListener('pointermove', e => { if (dn) setX(e); });
       const up = () => { if (!dn) return; dn = false; try { _sampDbPut(S); } catch (er) {} try { markModified(); } catch (er) {} }; fx.addEventListener('pointerup', up); fx.addEventListener('pointercancel', up); }
+    { const cv = w.querySelector('.sfx-env'); requestAnimationFrame(() => _sampEnvPaint(cv, S)); let dr = null; /* THE ENVELOPE: drag a dot left/right for the ATTACK / RELEASE point, up/down for the level */
+      const pos = e => { const r = cv.getBoundingClientRect(), kx = _sampTrimLen(S) / (S.oLen || S.len) * r.width; return { f: Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, kx))), v: Math.max(0.05, Math.min(1, 1 - (e.clientY - r.top - 8) / Math.max(1, r.height - 16))) }; };
+      cv.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const E = _sampEnvOf(S), p = pos(e); S.env = E; const da = Math.abs(p.f - E.a), dR = Math.abs(p.f - Math.max(E.a, E.r)); dr = { k: (da < dR || (da === dR && p.f <= E.a)) ? 'a' : 'r', f0: p.f, v0: p.v, a: E.a, r: E.r, s: E.s }; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
+      cv.addEventListener('pointermove', e => { if (!dr) return; const p = pos(e), E = S.env; if (dr.k === 'a') E.a = Math.min(p.f, E.r); else E.r = Math.max(E.a, p.f); E.s = Math.max(0.05, Math.min(1, dr.s + (p.v - dr.v0))); _sampEnvPaint(cv, S); });
+      const up = () => { if (!dr) return; dr = null; _sampRender(S); _sampEnvPaint(cv, S); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+      w.querySelector('.sfx-envreset').addEventListener('click', e => { e.stopPropagation(); S.env = null; _sampRender(S); _sampEnvPaint(cv, S); });
+      const tb = w.querySelector('.sfx-trim'); if (tb) tb.addEventListener('click', e => { e.stopPropagation(); S.trim = !S.trim; _sampRender(S); build(); }); }
     w.querySelectorAll('.sfx-oct button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); S.oct = Math.max(-2, Math.min(2, (S.oct || 0) + (+b.dataset.o))); try { _sampDbPut(S); } catch (er) {} try { markModified(); } catch (er) {} build(); }));
     w.querySelector('.sfx-inst').addEventListener('change', e => { S.midiInst = e.target.value; try { _sampDbPut(S); } catch (er) {} try { markModified(); } catch (er) {} });
     w.querySelector('.sfx-solo').addEventListener('click', e => { e.stopPropagation(); try { toggleSolo(tr); } catch (er) {} build(); }); // SOLO this track, per direct request
@@ -7783,13 +7821,13 @@ function _sampGC() { if (window._autosaveDeclinedPending || window._autosaveRest
 // in the phone's browser database (IndexedDB — room for plenty of audio, unlike the session save), and loaded back in at startup, before a
 // RESTORE puts the tracks back. Ones no longer used by the saved session (tracks, slots, tapes) are cleared out of it.
 function _sampDB() { if (!window._sampDbP) window._sampDbP = new Promise((res, rej) => { try { const r = indexedDB.open('sifiSamples', 1); r.onupgradeneeded = () => { try { r.result.createObjectStore('s', { keyPath: 'n' }); } catch (e) {} }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); return window._sampDbP; }
-function _sampDbPut(S) { try { _sampDB().then(db => { try { db.transaction('s', 'readwrite').objectStore('s').put({ n: S.n, L: S.L, R: S.R, rate: S.rate, lvl: S.lvl, len: S.len, at: S.at, kind: S.kind, name: S.name, midi: S.midi || null, sampState: S.sampState || null, xf: S.xf || 0, loopMidi: S.loopMidi || null, oct: S.oct || 0, midiInst: S.midiInst || 'jibul' }); } catch (e) {} }).catch(() => {}); } catch (e) {} }
+function _sampDbPut(S) { try { _sampDB().then(db => { try { db.transaction('s', 'readwrite').objectStore('s').put({ n: S.n, L: S.L, R: S.R, rate: S.rate, lvl: S.lvl, len: S.len, at: S.at, kind: S.kind, name: S.name, midi: S.midi || null, sampState: S.sampState || null, xf: S.xf || 0, loopMidi: S.loopMidi || null, oct: S.oct || 0, midiInst: S.midiInst || 'jibul', oL: S.oL || null, oR: S.oR || null, oLen: S.oLen || 0, env: S.env || null, trim: !!S.trim }); } catch (e) {} }).catch(() => {}); } catch (e) {} }
 function _sampDbDel(n) { try { _sampDB().then(db => { try { db.transaction('s', 'readwrite').objectStore('s').delete(n); } catch (e) {} }).catch(() => {}); } catch (e) {} }
 window._sampLoadP = (() => { try { if (!window.indexedDB) return Promise.resolve(); } catch (e) { return Promise.resolve(); }
   let saved = ''; try { saved = localStorage.getItem('_sifiAutosave') || ''; } catch (e) {}
   return _sampDB().then(db => new Promise(res => { try { const q = db.transaction('s', 'readonly').objectStore('s').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); } catch (e) { res([]); } })).then(list => {
     list.forEach(o => { if (!o || !o.n) return; /* (every saved recording comes back — the SAMPLES window lists them all) */
-      const kind = o.kind === 'trk' ? 'trk' : 'mic', nm = o.name || ((kind === 'mic' ? 'MIC ' : 'SAMPLED ') + o.n); if (kind === 'mic') { try { const dm = _sampDualMono(o.L, o.R, o.len); o.L = dm[0]; o.R = dm[1]; } catch (e) {} } /* (ones saved before the fix are centred too) */ window._sampBufs[o.n] = { L: o.L, R: o.R, rate: o.rate, lvl: o.lvl || 1, len: o.len, n: o.n, at: o.at, kind, name: nm, midi: o.midi || null, sampState: o.sampState || null, xf: o.xf || 0, loopMidi: o.loopMidi || null, oct: o.oct || 0, midiInst: o.midiInst || 'jibul' };
+      const kind = o.kind === 'trk' ? 'trk' : 'mic', nm = o.name || ((kind === 'mic' ? 'MIC ' : 'SAMPLED ') + o.n); if (kind === 'mic') { try { const dm = _sampDualMono(o.L, o.R, o.len); o.L = dm[0]; o.R = dm[1]; } catch (e) {} } /* (ones saved before the fix are centred too) */ window._sampBufs[o.n] = { L: o.L, R: o.R, rate: o.rate, lvl: o.lvl || 1, len: o.len, n: o.n, at: o.at, kind, name: nm, midi: o.midi || null, sampState: o.sampState || null, xf: o.xf || 0, loopMidi: o.loopMidi || null, oct: o.oct || 0, midiInst: o.midiInst || 'jibul' }; if (o.oL && o.oLen) { const B = window._sampBufs[o.n]; B.oL = o.oL; B.oR = o.oR; B.oLen = o.oLen; B.env = o.env || null; B.trim = !!o.trim; }
       { const C = (window._sampKindN = window._sampKindN || { mic: 0, trk: 0 }), m = /(\d+)$/.exec(nm); if (m && +m[1] > C[kind]) C[kind] = +m[1]; } // (the numbering carries on from the saved ones)
       INSTRUMENTS['samp' + o.n] = { name: nm, soft: null, accent: null, group: 'sample' }; if (o.n > _sampCount) _sampCount = o.n; });
   }).catch(() => {}); })();
