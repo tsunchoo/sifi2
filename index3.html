@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-05 08:24:30 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-05 08:36:49 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3277,7 +3277,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 08:24:30 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 08:36:49 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7446,15 +7446,17 @@ function _sampWaveDraw(tr) { const lane = document.getElementById(`lane-${tr}`);
   lane.classList.toggle('samp-wave-lane', !!S); // (its note markers give way to the waveform — see the CSS)
   if (!S || lane.offsetParent === null) { if (cv) { cv.remove(); } return; }
   const r = cellsEl.getBoundingClientRect(); if (r.width < 20 || r.height < 6) return; let sd = 0.125; try { sd = stepDuration(); } catch (e) {}
-  const loop = _sampLoopOn(tr), LS = _sampLoopSteps(S), sig = [S.n, grid[tr].join(''), Math.round(r.width), Math.round(r.height), LS, sd.toFixed(4), loop].join('|');
+  const loop = _sampLoopOn(tr), LS = _sampLoopSteps(S), off = ((trackOffset[tr] || 0) % NUM_STEPS + NUM_STEPS) % NUM_STEPS, sig = [S.n, grid[tr].join(''), Math.round(r.width), Math.round(r.height), LS, sd.toFixed(4), loop, off].join('|');
   if (cv && cv._sig === sig) return;
   if (!cv) { cv = document.createElement('canvas'); cv.className = 'samp-wave'; if (getComputedStyle(cellsEl).position === 'static') cellsEl.style.position = 'relative'; cellsEl.appendChild(cv); }
   const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(r.width), H = Math.round(r.height); cv.width = W * dpr; cv.height = H * dpr; cv._sig = sig; cv._W = W; cv._H = H; cv._dpr = dpr; cv._tr = tr;
   const P = _sampPeaks(S).pk, B = P.length, secs = S.len / S.rate, cw = W / NUM_STEPS, amp = H * 0.46, cols = new Float32Array(W);
   const seg = (x0, x1, t1) => { /* the sample's first t1 seconds laid out from x0 to x1 */ for (let x = Math.max(0, Math.floor(x0)); x < Math.min(W, x1); x++) { const f0 = (x - x0) / (x1 - x0), f1 = (x + 1 - x0) / (x1 - x0), b0 = Math.floor(f0 * t1 / secs * B), b1 = Math.max(b0 + 1, Math.floor(f1 * t1 / secs * B));
       if (b0 >= B) break; let m = 0; for (let b = b0; b < Math.min(B, b1); b++) if (P[b] > m) m = P[b]; cols[x] = Math.max(0.75, m * amp); } };
-  if (loop) { const loopSec = LS * sd; seg(0, W * Math.min(1, secs / loopSec), Math.min(secs, loopSec)); }
-  else { const hits = []; for (let i = 0; i < NUM_STEPS; i++) if (grid[tr][i] > 0) hits.push(i); hits.forEach((h, k) => { const nx = k + 1 < hits.length ? hits[k + 1] : NUM_STEPS, span = nx - h, t1 = Math.min(secs, span * sd); seg(h * cw, h * cw + W * (t1 / sd) / NUM_STEPS, t1); }); }
+  /* HOLD + DRAG slides it like any track's notes, per direct request — it's drawn from where the track's OFFSET puts it, wrapping round the lane */
+  if (loop) { const loopSec = LS * sd, x0 = off * cw, w = W * Math.min(1, secs / loopSec), t1 = Math.min(secs, loopSec); seg(x0, x0 + w, t1); if (x0 + w > W) seg(x0 - W, x0 - W + w, t1); }
+  else { const hits = []; for (let i = 0; i < NUM_STEPS; i++) if (grid[tr][i] > 0) hits.push((i + off) % NUM_STEPS); hits.sort((a, b) => a - b);
+    hits.forEach((h, k) => { const nx = k + 1 < hits.length ? hits[k + 1] : NUM_STEPS + hits[0], span = nx - h, t1 = Math.min(secs, span * sd), w = W * (t1 / sd) / NUM_STEPS; seg(h * cw, h * cw + w, t1); if (h * cw + w > W) seg(h * cw - W, h * cw - W + w, t1); }); }
   cv._cols = cols; cv._hi = null; _sampWavePaint(cv, true); }
 // THE WAVEFORM IS THE SAMPLE TRACK'S NOTES, per direct request: drawn in the notes' own colour (whatever the display mode gives them), and the
 // PLAYHEAD shows only THROUGH it — the stretch of waveform under the playhead's cell lights in the play-flash colour, nothing else does
@@ -7495,7 +7497,8 @@ function _sampLoopStep(step, t) { // (called by the scheduler for every 16th it 
   for (let tr = 0; tr < NUM_TRACKS; tr++) {
     if (!_sampLoopOn(tr)) { delete st.anch[tr]; if (_sampMixerOn(tr)) { try { _sampHitStep(tr, step, t, st, sd); } catch (e) {} } else if (st.hit) delete st.hit[tr]; continue; } const S = _sampOf(tr), LS = _sampLoopSteps(S);
     if (st.anch[tr] == null || st.anch[tr].n !== S.n) { if (step !== 0) { delete st.anch[tr]; continue; } st.anch[tr] = { a: st.abs, n: S.n }; }
-    const rel = (st.abs - st.anch[tr].a) % LS; if (trackMuted[tr] || (window._fourTrack && window._ftOff && window._ftOff(tr))) continue;
+    const _offS = Math.round((((trackOffset[tr] || 0) % NUM_STEPS + NUM_STEPS) % NUM_STEPS) * LS / NUM_STEPS); /* (SLID with HOLD + DRAG: the lane is the whole loop, so one cell = LS / 16 steps later) */
+    const rel = (((st.abs - st.anch[tr].a - _offS) % LS) + LS) % LS; if (trackMuted[tr] || (window._fourTrack && window._ftOff && window._ftOff(tr))) continue;
     const t0 = t; { const t = _bcOn(tr) ? Math.max(ctx.currentTime + 0.003, t0 - BC_LATE) : t0; /* (BC: early by the crush's delay) */
     if (rel === 0) { try { _sampXfApply(tr); } catch (e) {} try { triggerFxEnvelope(tr, t); } catch (e) {} if (trackChink[tr]) { try { _chinkHit(tr, t, true, 0); } catch (e) {} } /* (EN: the loop's start opens the envelope) */ const lv = (S.lvl || 1) * (S.kind === 'trk' ? 1 : 0.316); _playSampLoop(tr, S, t, lv); }
     if (S.loopMidi && S.loopMidi.steps !== LS && !S._conv) { S._conv = true; setTimeout(() => _sampConvert(S.n, () => { S._conv = false; }, true), 0); } // (the TEMPO changed — its JIBUL notes worked out again for the new loop length)
@@ -7533,7 +7536,7 @@ function _openSampFx(tr) { const S = _sampOf(tr); if (!S) { _openTrackFx(tr); re
       <div class="sfx-lab">MIDI OCTAVE</div><div class="sfx-oct"><button type="button" data-o="-1">−</button><span>${oct > 0 ? '+' + oct : oct}</span><button type="button" data-o="1">+</button></div>
       <div class="sfx-lab">MIDI INSTRUMENT</div><select class="sfx-inst">${keys.map(k => `<option value="${k}"${k === mi ? ' selected' : ''}>${INSTRUMENTS[k].name}</option>`).join('')}</select>
       <div class="sfx-lab">EFFECTS</div><div class="sfx-fx">${['en', 'dl', 'ds', 'bc', 'rv'].map(k => `<button type="button" data-k="${k}" class="${st[k] ? 'on' : ''}">${k.toUpperCase()}</button>`).join('')}</div>
-      <div class="sfx-row2"><button type="button" class="sfx-solo${trackSolo[tr] ? ' on' : ''}">SOLO</button><button type="button" class="sfx-rerec">HOLD: DELETE + RE-RECORD</button></div>`;
+      <div class="sfx-row2"><button type="button" class="sfx-solo${trackSolo[tr] ? ' on' : ''}">SOLO</button><button type="button" class="sfx-rerec">DELETE + RE-RECORD</button></div>`;
     w.querySelector('.sfx-x').addEventListener('click', e => { e.stopPropagation(); _closeSampFx(); });
     { const nmI = w.querySelector('.sfx-name'); const commit = () => { const v = nmI.value; if (v && v.trim()) _sampRename(S.n, v); nmI.value = S.name || ''; }; /* RENAME right here, per direct request */
       nmI.addEventListener('change', commit); nmI.addEventListener('blur', commit); nmI.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); nmI.blur(); } }); nmI.addEventListener('keyup', e => e.stopPropagation()); nmI.addEventListener('keypress', e => e.stopPropagation()); /* (typing never reaches the app's own keys) */ }
@@ -7547,9 +7550,7 @@ function _openSampFx(tr) { const S = _sampOf(tr); if (!S) { _openTrackFx(tr); re
     w.querySelector('.sfx-solo').addEventListener('click', e => { e.stopPropagation(); try { toggleSolo(tr); } catch (er) {} build(); }); // SOLO this track, per direct request
     { const rr = w.querySelector('.sfx-rerec'); /* DELETE + RE-RECORD, per direct request: HOLD it like the spool — two beeps, ● REC while held; the new take REPLACES this
          sample on this same track (this one is deleted only once the new take is safely in — let go before ● REC and nothing's lost) */
-      rr.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); try { rr.setPointerCapture(e.pointerId); } catch (er) {} rr.classList.add('on'); try { window._sampHoldStart && window._sampHoldStart(tr); } catch (er) {} });
-      const rel = e => { if (!rr.classList.contains('on')) return; rr.classList.remove('on'); try { window._sampHoldStop && window._sampHoldStop(); } catch (er) {} _closeSampFx(); };
-      rr.addEventListener('pointerup', rel); rr.addEventListener('pointercancel', rel); rr.addEventListener('contextmenu', e => e.preventDefault()); }
+      rr.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); _closeSampFx(); try { window._sampHoldStart && window._sampHoldStart(tr); } catch (er) {} }); } /* TAP: the window closes and the take starts (as a tap on the spool does) — TAP THE SPOOL to end it, per direct request */
     w.querySelectorAll('.sfx-fx button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const s2 = _sampFxState(tr); s2[b.dataset.k] = !s2[b.dataset.k]; _sampFxSet(tr, s2); build(); }));
     ['pointerdown', 'touchstart', 'mousedown'].forEach(k => w.addEventListener(k, e => e.stopPropagation(), { passive: true })); };
   build(); document.body.appendChild(bk); }
@@ -24195,10 +24196,10 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
     _spoolTapPending = false; onEngage();
     clearTimeout(_sampHoldT); _sampHoldT = 0;
-    if (!_sampRec) _sampStart(); // HOLD = record (two beeps, then ● REC until you let go), per direct request
+    if (!_sampRec) _sampStart(); else if (!_sampRec.tracks) _sampStop(); // TAP = start (music stops, two beeps, ● REC) / TAP AGAIN = stop — no holding, per direct request
   });
   const release = e => { onRelease(); try { wrap.releasePointerCapture(e.pointerId); } catch (err) {} const bb = document.getElementById('beatBtn'); if (bb) delete bb.dataset.spoolDragTriggered;
-    if (_sampRec && !_sampRec.tracks) _sampStop(); /* LET GO = the take ends (before ● REC: cancelled, quietly) */ };
+    /* (letting go does nothing — the next TAP ends the take) */ };
   wrap.addEventListener('pointerup', release);
   wrap.addEventListener('pointercancel', release);
   // Dragged from the spool onto BEAT — toggles it directly, bypassing
@@ -30363,7 +30364,7 @@ function snapshotDisplay() {
     ['#beatCount', '1-2-3-4 COUNT', 'Tap to cycle through the 3 count modes: count / count with an audible click / hidden.'],
     ['#topTempoReadout', 'TEMPO', 'The current tempo in BPM. Tap to LOCK the tempo; hold for the tempo menu: NUDGE (push/pull while held), the TEMPO slider, the lock and RE-UP to restart the pattern and count.'],
     ['#leftReelWrap', 'LEFT TAPE SPOOL', 'Hold it like a vinyl record — releasing restarts from the 1. You can also drag onto it from a held SWEEP.'],
-    ['#rightReelWrap', 'RIGHT TAPE SPOOL', 'HOLD to record from the MIC: the music stops, two beeps at the tempo, then ● REC — it records for as long as you hold it (up to 8 bars); let go to stop (before ● REC: nothing is kept) and the music starts again. The take starts at its first hit and LOOPS on its own SAMPLE track in WHOLE BARS (a bit over one bar = a 2-bar phrase, and so on), from the next downbeat — the lane shows its own playhead. It is turned into JIBUL notes straight away (CONVERTING); then DRAG the track name left / right to crossfade between the SAMPLE (left) and its JIBUL notes (right). Double-tap to reset the drums if they\'ve been offset in the DRUMS menu.'],
+    ['#rightReelWrap', 'RIGHT TAPE SPOOL', 'TAP to record from the MIC: the music stops, two beeps at the tempo, then ● REC — TAP AGAIN to stop (up to 8 bars; a tap before ● REC cancels) and the music starts again. The take starts at its first hit and LOOPS on its own SAMPLE track in WHOLE BARS (a bit over one bar = a 2-bar phrase, and so on), from the next downbeat — the lane shows its waveform and its own playhead. It is turned into JIBUL notes straight away (CONVERTING), and its SAMPLE window opens. Double-tap to reset the drums if they\'ve been offset in the DRUMS menu.'],
     ['#tapeWindow', 'TAPE WINDOW · TAPE DRAWER', 'Tap for SETTINGS. Drag DOWN for the TAPE DRAWER — every pattern is kept there automatically (12 max, the oldest drops off). Tap a tape to loop it (tap again to stop), or PLAY ALL — a rewind plays between tapes with different tempos.'],
     ['#modifyAuto', 'GRAPH MODE', 'Tap to step through: SPRING (the circle — springs back to the centre when you let go), HOLD (the anchor — stays where you leave it; the default), ORBIT (circles by itself — tap or drag the graph to size it and place the cursor, pinch with two fingers for an oval; HOLD this button for the lap length, 4 bars by default) and JUMP (teleports to a new spot on the beat — pinch with two fingers to draw the box it stays inside; HOLD this button for how often, 1 bar by default). In JUMP the settings switch on the beat with a tiny fade.'],
     ['#modifyGear', 'GRAPH AXES', 'Opens the GRAPH AXES menu: tick what the X-AXIS (left / right) and Y-AXIS (down / up) control — NOTES, EFFECTS, INSTRUMENTS, SAMPLES (swaps the recording on sample tracks), REVERB SIZE, DELAY TIME, FILTER, BITCRUSH, DRUM PATTERN, KEY and SCALE. Each one can be on one axis at a time. ✕ closes it.'],
