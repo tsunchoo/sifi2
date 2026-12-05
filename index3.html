@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-05 07:23:58 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-05 07:36:34 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -481,6 +481,13 @@ html body:not(.note-markers-circle):not(.four-stretch) #seqWrap .step-cell.step-
 html body:not(.note-markers-circle):not(.four-stretch) #seqWrap .step-cell.step-cell.legato-start:is(.on, .soft)::after { right: 0 !important; top: 50% !important; bottom: auto !important; height: var(--sq-note-h, 60%) !important; aspect-ratio: auto !important; transform: translateY(-50%) !important; }
 html body:not(.note-markers-circle):not(.four-stretch) #seqWrap .step-cell.step-cell.legato-tail::after { left: 0 !important; right: 0 !important; top: 50% !important; bottom: auto !important; height: var(--sq-note-h, 60%) !important; aspect-ratio: auto !important; transform: translateY(-50%) !important; }
 html body:not(.note-markers-circle):not(.four-stretch) #seqWrap .step-cell.step-cell.legato-tail.legato-end::after { right: var(--note-marker-square-inset, 12%) !important; }
+/* …and the same in STRETCH (4 tracks), per direct request: every square marker CENTRED in its row (was grown downwards from the top, with
+   half-height phrase tails along the top) — notes stretched taller about their middle, phrases one bar as tall as a stretched note */
+html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap .step-cell.step-cell:not(.legato-start):not(.legato-tail):not(.split32)::after { scale: none !important; aspect-ratio: 1 / var(--sk-sy, 1) !important; top: 50% !important; bottom: auto !important; height: auto !important; transform: translateY(-50%); transform-origin: 50% 50% !important; }
+html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap .step-cell.step-cell:is(.on, .soft).popping:not(.legato-start):not(.legato-tail):not(.split32)::after { animation-name: step-cell-pop-marker !important; }
+html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap .step-cell.step-cell.legato-start:is(.on, .soft)::after { scale: none !important; right: 0 !important; top: 50% !important; bottom: auto !important; aspect-ratio: auto !important; height: calc(var(--sq-note-h, 12px) * var(--sk-sy, 1)) !important; transform: translateY(-50%) !important; }
+html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap .step-cell.step-cell.legato-tail::after { scale: none !important; left: 0 !important; right: 0 !important; top: 50% !important; bottom: auto !important; aspect-ratio: auto !important; height: calc(var(--sq-note-h, 12px) * var(--sk-sy, 1)) !important; transform: translateY(-50%) !important; }
+html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap .step-cell.step-cell.legato-tail.legato-end::after { right: var(--note-marker-square-inset, 12%) !important; }
 #sampFxBack { position: fixed; inset: 0; z-index: 9500; background: rgba(0,0,0,0.18); }
 #sampFx { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(290px, 82vw); background: #111; color: #fff; border-radius: 10px; padding: 12px 14px 14px; box-shadow: 0 10px 34px rgba(0,0,0,0.5); font: 800 0.72rem/1 'DM Sans', sans-serif; letter-spacing: 1px; user-select: none; -webkit-user-select: none; }
 #sampFx .sfx-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; gap: 8px; } #sampFx .sfx-name { flex: 1; min-width: 0; background: #222; border: none; border-bottom: 2px solid #555; border-radius: 4px 4px 0 0; color: #fff; font: 800 0.95rem 'DM Sans', sans-serif; letter-spacing: 1px; padding: 6px 8px; text-transform: uppercase; user-select: text; -webkit-user-select: text; } #sampFx .sfx-name:focus { outline: none; border-bottom-color: #fff; }
@@ -518,8 +525,8 @@ html body.four-track.four-stretch.note-markers-circle.notes-grayscale #seqWrap .
 html body.four-track.four-stretch.note-markers-circle.seq-playing #seqWrap .auto-notes-lane.anb-a .step-cell.step-cell.split32::after { animation: auto-bar-a var(--anb-dur, 0.5s) ease-out; } /* AUTO NOTES: the 32nd pair pulses with the bar exactly like the other notes */
 html body.four-track.four-stretch.note-markers-circle.seq-playing #seqWrap .auto-notes-lane.anb-b .step-cell.step-cell.split32::after { animation: auto-bar-b var(--anb-dur, 0.5s) ease-out; }
 html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell.step-cell.split32.playing::after { background-color: var(--play-flash-color, #f8ff00) !important; filter: none; opacity: var(--note-marker-opacity, 1); }
-html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap .step-cell::after { transform-origin: 50% 0 !important; } /* SQUARES in STRETCH grow DOWN from their top (not out from their middle, which pushed the tops up into the name row) */
-html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap :not(.auto-notes-lane) > .step-cell.step-cell.legato-tail::after { top: 0 !important; bottom: auto !important; height: var(--sk-note-r, 7.6px) !important; } /* SQUARE markers (MOND etc.) in STRETCH: the phrase's TAIL is half a note's height, top-aligned with its full-square first note — the same look as without STRETCH — instead of the full (doubly stretched) row height, per direct report */
+/* (STRETCH squares no longer grow down from their top — centred, see SQUARE MARKERS … LINED UP) */
+/* (the STRETCH square phrase-tail rule — half height, along the top — retired: centred now, see SQUARE MARKERS … LINED UP) */
 html body.four-track.four-stretch.note-markers-circle #seqWrap :not(.auto-notes-lane) > .step-cell.step-cell:is(.legato-start, .legato-tail)::after { top: calc(50% - var(--sk-note-r, 7.6px) * var(--sk-sy, 1)) !important; bottom: auto !important; height: calc(var(--sk-note-r, 7.6px) * 2) !important; } /* (and on the same centre line as the single notes) */ /* STRETCH: LEGATO phrases the SAME HEIGHT as single notes, per direct report — their top/bottom insets came off the (taller) stretched cell AND then got the stretch on top, so they stood much taller; now they're a single note's height, centred, stretched the same */
 html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell.step-cell.legato-start:is(.on, .soft)::after { border-top-left-radius: var(--sk-note-r, 9999px) calc(var(--sk-note-r, 9999px) / var(--sk-sy, 1)) !important; border-bottom-left-radius: var(--sk-note-r, 9999px) calc(var(--sk-note-r, 9999px) / var(--sk-sy, 1)) !important; }
 html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell.step-cell.legato-tail.legato-end::after { border-top-right-radius: var(--sk-note-r, 9999px) calc(var(--sk-note-r, 9999px) / var(--sk-sy, 1)) !important; border-bottom-right-radius: var(--sk-note-r, 9999px) calc(var(--sk-note-r, 9999px) / var(--sk-sy, 1)) !important; } /* (the same corner as a single note — see _fourTrackLayout) */
@@ -3252,7 +3259,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 07:23:58 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 07:36:34 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7406,7 +7413,7 @@ function _btnFlashNoop(tr) {} // (nothing to show — kept as a hook)
 // (SQUARE MARKERS: a note's height in px, for the centred legato bars — see SQUARE MARKERS … LINED UP)
 function _measureSqNote() { try { if (document.body.classList.contains('note-markers-circle')) return; const w = document.getElementById('seqWrap'); if (!w) return;
   const c = w.querySelector('.step-cell.on:not(.legato-start):not(.legato-tail):not(.split32):not(.popping)'); let h = 0;
-  if (c) h = parseFloat(getComputedStyle(c, '::after').height) || 0;
+  if (c) h = parseFloat(getComputedStyle(c, '::after').width) || 0; /* (its WIDTH — a square's height at rest; in STRETCH the height is the stretched one) */
   if (!h) { const e = w.querySelector('.step-cell'); if (e) { const ins = parseFloat(getComputedStyle(document.body).getPropertyValue('--note-marker-square-inset')) || 12; h = e.getBoundingClientRect().width * (1 - 2 * ins / 100); } }
   if (h > 2) { const v = h.toFixed(2) + 'px'; if (w.style.getPropertyValue('--sq-note-h') !== v) w.style.setProperty('--sq-note-h', v); } } catch (e) {} }
 setInterval(_measureSqNote, 700); window.addEventListener('resize', () => setTimeout(_measureSqNote, 60));
