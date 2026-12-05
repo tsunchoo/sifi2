@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-05 07:20:32 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-05 07:23:58 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -472,6 +472,15 @@ html body.mono #orbitGuide, html body.mono #jumpBoxGuide, html body.gray-mode #o
 @keyframes recBadgePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } } /* THE RECORDER BADGE: MIC… → 3 2 1 → ● REC → SAVING… → ✓ name, per direct request */
 /* (the SAMPLE ⇄ MIDI crossfader is no longer drawn on the track name — it's in the sample window only, per direct request) */
 #recBadge.conv { font-size: 1.2rem; min-width: 200px; } #recBadge .conv-bar { display: block; width: 100%; height: 6px; margin-top: 8px; border-radius: 3px; background: rgba(255,255,255,0.25); overflow: hidden; } #recBadge .conv-bar > i { display: block; height: 100%; width: 0; background: currentColor; transition: width 0.12s linear; } /* CONVERTING progress */
+/* SQUARE MARKERS (MOND etc.) LINED UP LIKE EVERY OTHER DISPLAY MODE, per direct request (they were all pinned to the TOP of the cell — soft
+   notes small in the top corner, phrase tails half-height bars along the top, the playhead's square jumping off them): now every note sits on
+   the cell's CENTRE LINE, and a legato phrase is one bar as tall as a note (head → tail, no step), centred too. --sq-note-h = a note's height,
+   measured (see _measureSqNote). */
+html body:not(.note-markers-circle):not(.four-stretch) #seqWrap .step-cell.step-cell:is(.on, .soft, .split32):not(.legato-start):not(.legato-tail)::after { top: 50% !important; bottom: auto !important; transform: translateY(-50%); }
+html body:not(.note-markers-circle):not(.four-stretch) #seqWrap .step-cell.step-cell:is(.on, .soft, .split32).popping:not(.legato-start):not(.legato-tail)::after { animation-name: step-cell-pop-marker !important; }
+html body:not(.note-markers-circle):not(.four-stretch) #seqWrap .step-cell.step-cell.legato-start:is(.on, .soft)::after { right: 0 !important; top: 50% !important; bottom: auto !important; height: var(--sq-note-h, 60%) !important; aspect-ratio: auto !important; transform: translateY(-50%) !important; }
+html body:not(.note-markers-circle):not(.four-stretch) #seqWrap .step-cell.step-cell.legato-tail::after { left: 0 !important; right: 0 !important; top: 50% !important; bottom: auto !important; height: var(--sq-note-h, 60%) !important; aspect-ratio: auto !important; transform: translateY(-50%) !important; }
+html body:not(.note-markers-circle):not(.four-stretch) #seqWrap .step-cell.step-cell.legato-tail.legato-end::after { right: var(--note-marker-square-inset, 12%) !important; }
 #sampFxBack { position: fixed; inset: 0; z-index: 9500; background: rgba(0,0,0,0.18); }
 #sampFx { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(290px, 82vw); background: #111; color: #fff; border-radius: 10px; padding: 12px 14px 14px; box-shadow: 0 10px 34px rgba(0,0,0,0.5); font: 800 0.72rem/1 'DM Sans', sans-serif; letter-spacing: 1px; user-select: none; -webkit-user-select: none; }
 #sampFx .sfx-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; gap: 8px; } #sampFx .sfx-name { flex: 1; min-width: 0; background: #222; border: none; border-bottom: 2px solid #555; border-radius: 4px 4px 0 0; color: #fff; font: 800 0.95rem 'DM Sans', sans-serif; letter-spacing: 1px; padding: 6px 8px; text-transform: uppercase; user-select: text; -webkit-user-select: text; } #sampFx .sfx-name:focus { outline: none; border-bottom-color: #fff; }
@@ -3243,7 +3252,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 07:20:32 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 07:23:58 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7394,6 +7403,13 @@ function _sampDelete(tr, quiet) {
 // Every recording is also turned into JIBUL notes along its whole length (see _sampConvert); the TRACK NAME is then a CROSSFADE — drag it:
 // left = the sample, right = its JIBUL version, in between = both (equal-power).
 function _btnFlashNoop(tr) {} // (nothing to show — kept as a hook)
+// (SQUARE MARKERS: a note's height in px, for the centred legato bars — see SQUARE MARKERS … LINED UP)
+function _measureSqNote() { try { if (document.body.classList.contains('note-markers-circle')) return; const w = document.getElementById('seqWrap'); if (!w) return;
+  const c = w.querySelector('.step-cell.on:not(.legato-start):not(.legato-tail):not(.split32):not(.popping)'); let h = 0;
+  if (c) h = parseFloat(getComputedStyle(c, '::after').height) || 0;
+  if (!h) { const e = w.querySelector('.step-cell'); if (e) { const ins = parseFloat(getComputedStyle(document.body).getPropertyValue('--note-marker-square-inset')) || 12; h = e.getBoundingClientRect().width * (1 - 2 * ins / 100); } }
+  if (h > 2) { const v = h.toFixed(2) + 'px'; if (w.style.getPropertyValue('--sq-note-h') !== v) w.style.setProperty('--sq-note-h', v); } } catch (e) {} }
+setInterval(_measureSqNote, 700); window.addEventListener('resize', () => setTimeout(_measureSqNote, 60));
 function _sampLoopSteps(S) { let sd = 0.125; try { sd = stepDuration(); } catch (e) {} const sec = S.len / S.rate; return Math.max(4, Math.min(128, Math.ceil(sec / (4 * sd) - 0.02) * 4)); }
 function _sampLoopOn(tr) { const k = trackInstruments[tr]; if (!_isSampKey(k) || k === 'samp0') return false; const S = window._sampBufs[+k.slice(4)]; if (!S || !S.L) return false;
   const g = grid[tr]; if (!g || !(g[0] > 0)) return false; for (let i = 1; i < g.length; i++) if (g[i] > 0) return false; return true; }
