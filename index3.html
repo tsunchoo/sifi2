@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-05 07:16:07 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-05 07:20:32 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -479,6 +479,7 @@ html body.mono #orbitGuide, html body.mono #jumpBoxGuide, html body.gray-mode #o
 #sampFx .sfx-lab { opacity: 0.55; font-size: 0.6rem; margin: 12px 0 6px; }
 #sampFx .sfx-oct { display: flex; align-items: center; gap: 10px; } #sampFx .sfx-oct button { width: 38px; height: 34px; border: none; border-radius: 6px; background: #333; color: #fff; font: 800 1.1rem/1 'DM Sans', sans-serif; } #sampFx .sfx-oct span { min-width: 30px; text-align: center; font-size: 1rem; }
 #sampFx .sfx-inst { width: 100%; height: 36px; border-radius: 6px; border: none; background: #333; color: #fff; font: 800 0.8rem 'DM Sans', sans-serif; padding: 0 8px; }
+#sampFx .sfx-title { flex: 1; min-width: 0; padding: 6px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #sampFx .sfx-row2.one { grid-template-columns: 1fr; }
 #sampFx .sfx-row2 { display: grid; grid-template-columns: 1fr 2.2fr; gap: 6px; margin-top: 12px; } #sampFx .sfx-row2 button { height: 40px; border: 2px solid #fff; border-radius: 6px; background: transparent; color: #fff; font: 800 0.66rem/1.1 'DM Sans', sans-serif; letter-spacing: 1px; -webkit-touch-callout: none; touch-action: none; } #sampFx .sfx-row2 button.on { background: #fff; color: #111; } #sampFx .sfx-rerec.on { background: #e0201c !important; border-color: #e0201c; color: #fff !important; }
 #sampFx .sfx-fx { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; } #sampFx .sfx-fx button { height: 38px; border: 2px solid #fff; border-radius: 6px; background: transparent; color: #fff; font: 800 0.85rem/1 'DM Sans', sans-serif; } #sampFx .sfx-fx button.on { background: #fff; color: #111; }
 #rightReelWrap.sampling, #leftReelWrap.sampling { filter: drop-shadow(0 0 6px #ff2a2a) drop-shadow(0 0 2px #ff2a2a); }
@@ -3242,7 +3243,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 07:16:07 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 07:20:32 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -6764,6 +6765,7 @@ function getOrCreateDelay(tr) {
 function _setTrackReverb(tr, on) {
   if (_revBlocked()) on = false; // BATTERY SAVER (but not in MODIFY — reverb is allowed there, per direct request) — refuse to engage reverb on any track, even via a path that bypasses the greyed-out/disabled icon (drag-to-engage, pattern load, RAND, etc.)
   trackDelay[tr] = !!on;
+  try { _queueFxBtnSync(); } catch (e) {} // (the FX button lights for reverb too now)
   const btn = document.getElementById(`delaybtn-${tr}`);
   if (btn) btn.classList.toggle('on', trackDelay[tr]);
   if (trackDelay[tr]) { try { _ensurePatternReverb(); } catch (e) {} } // any R switched on → REVERB MIX ≥ 35% + icon lit, so it's always audible (per direct request)
@@ -6967,7 +6969,8 @@ function _syncMicEchoTaps(tr) {
 // the echo follows tempo changes (TEMPO, nudges, tape tempos) — a cheap check, only touches tracks with FX on
 setInterval(() => { if (!ctx) return; const sd = _fxEchoTime(); for (let t = 0; t < NUM_TRACKS; t++) { const n = trackFxNodes[t]; if (n && n.echoConn && Math.abs(n.echoDelay.delayTime.value - sd) > 0.001) n.echoDelay.delayTime.value = sd; if (n && n.echoConn) { const lv = window._fxEchoLevel * _echoTrim(t); if (Math.abs(n.echoGain.gain.value - lv) > 0.001) _setEchoGain(n.echoGain, lv); } if (n && (n.echoConn || (n.echoDelay && n.echoDelay._taps && n.echoDelay._taps.on))) _syncMicEchoTaps(t); } }, 500); // (+ the level, so an instrument swap picks up its own DELAY trim)
 // FX BUTTON GLYPHS, per direct request: FX = off, EN = FX1 (the envelope — CHK), DS = FX2 (distortion — BLAST), DL = DELAY
-function _fxGlyph(tr) { { const n = (trackChink[tr] ? 1 : 0) + (trackPump[tr] ? 1 : 0) + (_fxEchoOn(tr) ? 1 : 0) + (_bcOn(tr) ? 1 : 0); if (n > 1) return 'FX'; } return trackChink[tr] ? 'EN' : trackPump[tr] ? 'DS' : _fxEchoOn(tr) ? 'DL' : _bcOn(tr) ? 'BC' : 'FX'; } // (more than one at once — from a sample track's FX window — reads FX, lit)
+function _fxAny(tr) { return !!trackChink[tr] || _fxEchoOn(tr) || !!trackPump[tr] || _bcOn(tr) || !!trackDelay[tr]; }
+function _fxGlyph(tr) { return 'FX'; /* the FX button is just OFF / ON now (lit = any effect, reverb included), per direct request — the effects themselves are in the EFFECTS window */ { const n = (trackChink[tr] ? 1 : 0) + (trackPump[tr] ? 1 : 0) + (_fxEchoOn(tr) ? 1 : 0) + (_bcOn(tr) ? 1 : 0); if (n > 1) return 'FX'; } return trackChink[tr] ? 'EN' : trackPump[tr] ? 'DS' : _fxEchoOn(tr) ? 'DL' : _bcOn(tr) ? 'BC' : 'FX'; } // (more than one at once — from a sample track's FX window — reads FX, lit)
 // BC — a HEAVY BITCRUSH on the track, per direct request (the crunch of SWEEP held over to the right, but harder): the track's signal is
 // driven 6x into a 4-bit stair-step (16 levels, hard-clipped at the top) and a 2.4kHz low-pass, in PARALLEL with the clean path — the clean
 // path is cancelled out (−1) while BC is on, so switching is a short crossfade, never a re-wire mid-stream. The crushed side comes back at
@@ -6990,7 +6993,7 @@ function _bcSync(tr) { try {
   N.wet.gain.setTargetAtTime(on ? 1.1 / N.drive.gain.value : 0, t, 0.006); N.cancel.gain.setTargetAtTime(on ? -1 : 0, t, 0.006);
   if (!on && N.fed) N.unT = setTimeout(() => { if (N.want) return; try { cg.disconnect(N.drive); cg.disconnect(N.cancel); cg.disconnect(N.an); } catch (e) {} N.fed = false; }, 120); // (unplugged when off — costs nothing)
 } catch (e) {} }
-setInterval(() => { try { for (let t = 0; t < NUM_TRACKS; t++) _sampXfVisual(t); } catch (e) {} }, 400); // (the crossfade marker follows whatever happens to the track)
+setInterval(() => { try { for (let t = 0; t < NUM_TRACKS; t++) { _sampXfVisual(t); _syncFxBtn(t); } } catch (e) {} }, 400); // (+ the FX button's ON / OFF follows every change — reverb included — wherever it comes from) // (the crossfade marker follows whatever happens to the track)
 setInterval(() => { try { for (let t = 0; t < NUM_TRACKS; t++) { let N = window._bcNodes[t]; if (_bcOn(t) || (N && N.want)) _bcSync(t); N = window._bcNodes[t];
   if (N && N.want && N.fed) { N.an.getFloatTimeDomainData(N.buf); let p = 0; for (let i = 0; i < N.buf.length; i += 2) { const v = Math.abs(N.buf[i]); if (v > p) p = v; }
     N.pk = Math.max(p, N.pk * 0.95); if (N.pk > 0.0005) { const d = Math.max(2, Math.min(120, 0.45 / N.pk)), tt = N.ac.currentTime; N.drive.gain.setTargetAtTime(d, tt, 0.08); N.wet.gain.setTargetAtTime(1.1 / d, tt, 0.08); } } } } catch (e) {} }, 150);
@@ -7005,10 +7008,8 @@ function _syncFxBtn(tr) {
   const _echo = _fxEchoOn(tr);
   const _gl = _fxGlyph(tr); // FX (off) / EN (FX1, envelope) / DS (FX2, distortion) / DL (delay), per direct request
   if (b.textContent !== _gl) b.textContent = _gl;
-  b.classList.remove('chink-on');
-  b.classList.toggle('on', !!trackChink[tr] || _echo || _bcOn(tr) || !!trackPump[tr]); // CHK lit = the FX button's old ON colour
-  b.classList.toggle('fx-echo', _echo);                 // FX (crunch + echo) = the same, in its own colour
-  b.classList.toggle('blast-on', !!trackPump[tr]);  // BLAST = the FX button's old BLAST colour
+  b.classList.remove('chink-on', 'fx-echo', 'blast-on');
+  b.classList.toggle('on', _fxAny(tr)); // ON = any effect at all (EN, DL, DS, BC, RV)
 }
 // CHK squeezed horizontally to exactly the width the two-letter "FX" glyph took, per direct request
 function _measureChkSqueeze() {
@@ -7446,7 +7447,7 @@ function _sampFxSet(tr, st) { try { if (!!trackChink[tr] !== !!st.en) _setChink(
   const on = st.dl || st.ds; trackPump[tr] = !!st.ds; trackFx[tr] = { x: on ? 0.5 : 0, y: on ? 0.5 : 0, u: true }; if (st.bc) trackFx[tr].bc = true; if (st.dl && st.ds) trackFx[tr].dl = true;
   try { if (ctx) setFxActive(tr, trackFx[tr]); } catch (e) {} try { _bcSync(tr); } catch (e) {} try { if (!!trackDelay[tr] !== !!st.rv) _setTrackReverb(tr, !!st.rv); } catch (e) {}
   try { _syncFxBtn(tr); } catch (e) {} try { markModified(); } catch (e) {} }
-function _openSampFx(tr) { const S = _sampOf(tr); if (!S) return; _closeSampFx();
+function _openSampFx(tr) { const S = _sampOf(tr); if (!S) { _openTrackFx(tr); return; } _closeSampFx();
   const bk = document.createElement('div'); bk.id = 'sampFxBack'; bk.addEventListener('pointerdown', e => { if (e.target === bk) { e.preventDefault(); _closeSampFx(); } });
   const w = document.createElement('div'); w.id = 'sampFx'; bk.appendChild(w);
   const build = () => { const st = _sampFxState(tr), oct = S.oct || 0, mi = S.midiInst || 'jibul';
@@ -7476,6 +7477,20 @@ function _openSampFx(tr) { const S = _sampOf(tr); if (!S) return; _closeSampFx()
       rr.addEventListener('pointerup', rel); rr.addEventListener('pointercancel', rel); rr.addEventListener('contextmenu', e => e.preventDefault()); }
     w.querySelectorAll('.sfx-fx button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const s2 = _sampFxState(tr); s2[b.dataset.k] = !s2[b.dataset.k]; _sampFxSet(tr, s2); build(); }));
     ['pointerdown', 'touchstart', 'mousedown'].forEach(k => w.addEventListener(k, e => e.stopPropagation(), { passive: true })); };
+  build(); document.body.appendChild(bk); }
+// THE EFFECTS WINDOW for every other track, per direct request — built from the sample window: the track's name, its effects as separate
+// switches that can all be on together (EN, DL, DS, BC, RV), and SOLO. (Its FX button now just shows OFF / ON and opens this.)
+function _openTrackFx(tr) { _closeSampFx(); const k = trackInstruments[tr]; if (!k || !INSTRUMENTS[k]) return;
+  const bk = document.createElement('div'); bk.id = 'sampFxBack'; bk.addEventListener('pointerdown', e => { if (e.target === bk) { e.preventDefault(); _closeSampFx(); } });
+  const w = document.createElement('div'); w.id = 'sampFx'; w.className = 'track-fx'; bk.appendChild(w);
+  const build = () => { const st = _sampFxState(tr), nm = (document.getElementById(`tbtn-${tr}`) || {}).textContent || INSTRUMENTS[k].name;
+    w.innerHTML = `<div class="sfx-head"><span class="sfx-title">${nm}</span><button class="sfx-x" type="button">✕</button></div>
+      <div class="sfx-lab">EFFECTS</div><div class="sfx-fx">${['en', 'dl', 'ds', 'bc', 'rv'].map(x => `<button type="button" data-k="${x}" class="${st[x] ? 'on' : ''}">${x.toUpperCase()}</button>`).join('')}</div>
+      <div class="sfx-row2 one"><button type="button" class="sfx-solo${trackSolo[tr] ? ' on' : ''}">SOLO</button></div>`;
+    w.querySelector('.sfx-x').addEventListener('click', e => { e.stopPropagation(); _closeSampFx(); });
+    w.querySelector('.sfx-solo').addEventListener('click', e => { e.stopPropagation(); try { toggleSolo(tr); } catch (er) {} build(); });
+    w.querySelectorAll('.sfx-fx button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const s2 = _sampFxState(tr); s2[b.dataset.k] = !s2[b.dataset.k]; _sampFxSet(tr, s2); build(); }));
+    ['pointerdown', 'touchstart', 'mousedown'].forEach(x => w.addEventListener(x, e => e.stopPropagation(), { passive: true })); };
   build(); document.body.appendChild(bk); }
 function _closeSampFx() { const b = document.getElementById('sampFxBack'); if (b) b.remove(); }
 // A MIXER sample track ON TRIGGER POINTS (its >> picked new ones, per direct request): every hit restarts the sample from its start (cutting the
@@ -15815,7 +15830,7 @@ function buildUI() {
     fxBtn.textContent = trackChink[tr] ? 'CHK' : 'FX'; // CHK while CHOKE is on; otherwise stays "FX" — used to switch to a single "X" during BLAST, per direct request to stop that
     fxBtn.textContent = _fxGlyph(tr); // FX / EN / DS / DL, per direct request
     const cycleFxBtn = () => {
-      if (_isSampKey(trackInstruments[tr]) && trackInstruments[tr] !== 'samp0') { _openSampFx(tr); return; } // a SAMPLE track: its FX button opens the SAMPLE window (octave / instrument / effects), per direct request
+      _openSampFx(tr); return; // EVERY TRACK: the FX button opens its EFFECTS window (a SAMPLE track: the SAMPLE window with octave / instrument / crossfader too), per direct request
       // NEW CYCLE, per direct request: off -> CHK (FX's old slot + colour) -> CHK+BLAST (red) -> off. Basses / no-CHK
       // instruments: off -> BLAST -> off. BLAST still carries the old FX layer underneath so it sounds the same.
       if (FX_RETIRED) {
@@ -15888,7 +15903,7 @@ function buildUI() {
     // Delay toggle button
     const delayBtn = document.createElement('button');
     delayBtn.className = 'shift-btn right'; delayBtn.textContent = 'R';
-    delayBtn.id = `delaybtn-${tr}`;
+    delayBtn.id = `delaybtn-${tr}`; delayBtn.style.display = 'none'; // REVERB has moved into the track's EFFECTS window (RV) — the button's gone and the VOL slider takes its width, per direct request (kept hidden: other code still reads its state)
     delayBtn.classList.toggle('on', trackDelay[tr]);
     // Uses mouseup (not click) specifically because the drag-to-engage
     // system (DRAGGABLE_BTN_SELECTORS, which includes .shift-btn) only
