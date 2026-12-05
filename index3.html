@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-05 01:08:42 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-05 01:53:54 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -470,7 +470,7 @@ html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #sampWin .
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5) #orbitGuide [stroke], html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5) #jumpBoxGuide [stroke], html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #orbitGuide [stroke], html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #jumpBoxGuide [stroke] { stroke: #000 !important; stroke-width: 5px !important; } /* MONO / GRAY: the ORBIT path and the JUMP box solid black and thicker — full contrast, per direct report */
 html body.mono #orbitGuide, html body.mono #jumpBoxGuide, html body.gray-mode #orbitGuide, html body.gray-mode #jumpBoxGuide { filter: none !important; mix-blend-mode: normal !important; }
 @keyframes recBadgePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } } /* THE RECORDER BADGE: MIC… → 3 2 1 → ● REC → SAVING… → ✓ name, per direct request */
-.track-name-btn.samp-xf { position: relative; } .track-name-btn.samp-xf::after { content: ''; position: absolute; top: 18%; bottom: 18%; width: 3px; border-radius: 2px; left: calc(var(--xf, 0) * (100% - 9px) + 3px); background: currentColor; opacity: 0.85; pointer-events: none; box-shadow: 0 0 4px currentColor; } /* the SAMPLE ⇄ JIBUL CROSSFADE marker: left = the sample, right = its JIBUL notes */
+.track-name-btn.samp-xf { position: relative; overflow: hidden; } .track-name-btn.samp-xf::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--xf, 0) * 100%); background: currentColor; opacity: 0.22; pointer-events: none; } .track-name-btn.samp-xf::after { content: ''; position: absolute; top: 0; bottom: 0; width: 6px; left: calc(var(--xf, 0) * (100% - 6px)); background: currentColor; opacity: 0.95; pointer-events: none; box-shadow: 0 0 6px currentColor; } /* the SAMPLE ⇄ JIBUL CROSSFADER drawn like a VOL slider, per direct request: a fill up to the fader (how much JIBUL) and a tall, thick cursor — left = the sample, right = its JIBUL notes */
 #recBadge.conv { font-size: 1.2rem; min-width: 200px; } #recBadge .conv-bar { display: block; width: 100%; height: 6px; margin-top: 8px; border-radius: 3px; background: rgba(255,255,255,0.25); overflow: hidden; } #recBadge .conv-bar > i { display: block; height: 100%; width: 0; background: currentColor; transition: width 0.12s linear; } /* CONVERTING progress */
 #rightReelWrap.sampling, #leftReelWrap.sampling { filter: drop-shadow(0 0 6px #ff2a2a) drop-shadow(0 0 2px #ff2a2a); }
 html body #tapeReels #rightReelWrap.sampling, html body #tapeReels #leftReelWrap.sampling { scale: 1.2; } /* SAMPLER: grabbing (held) — and scaled up while held, per direct request */
@@ -3233,7 +3233,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 01:08:42 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 01:53:54 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -6964,6 +6964,7 @@ function _fxGlyph(tr) { return trackChink[tr] ? 'EN' : trackPump[tr] ? 'DS' : _f
 // path is cancelled out (−1) while BC is on, so switching is a short crossfade, never a re-wire mid-stream. The crushed side comes back at
 // 1.1 / drive (see LEVEL-FOLLOWING below): BC sits at the track's own level, never louder — it doesn't get too loud.
 // Kept as trackFx[tr].bc (so A/B, slots, tapes and saves carry it with the rest of the FX state); a watcher keeps the audio in step.
+const BC_LATE = 0.04; // (BC: how much earlier its notes are played — see fireStepAudio)
 function _bcOn(tr) { const f = trackFx[tr]; return !!(f && f.bc && !trackPump[tr] && !trackChink[tr] && !(f.x > 0 || f.y > 0)); }
 let _bcCurve = null; window._bcNodes = [];
 function _bcSync(tr) { try {
@@ -7406,19 +7407,25 @@ function _sampLoopStep(step, t) { // (called by the scheduler for every 16th it 
     if (!_sampLoopOn(tr)) { delete st.anch[tr]; continue; } const S = _sampOf(tr), LS = _sampLoopSteps(S);
     if (st.anch[tr] == null || st.anch[tr].n !== S.n) { if (step !== 0) { delete st.anch[tr]; continue; } st.anch[tr] = { a: st.abs, n: S.n }; }
     const rel = (st.abs - st.anch[tr].a) % LS; if (trackMuted[tr] || (window._fourTrack && window._ftOff && window._ftOff(tr))) continue;
+    const t0 = t; { const t = _bcOn(tr) ? Math.max(ctx.currentTime + 0.003, t0 - BC_LATE) : t0; /* (BC: early by the crush's delay) */
     if (rel === 0) { try { _sampXfApply(tr); } catch (e) {} try { triggerFxEnvelope(tr, t); } catch (e) {} const lv = (S.lvl || 1) * (S.kind === 'trk' ? 1 : 0.316); _playSampLoop(tr, S, t, lv); }
-    if (S.loopMidi && S.loopMidi.steps !== LS && !S._conv) { S._conv = true; setTimeout(() => _sampConvert(S.n, () => { S._conv = false; try { window._recBadge && window._recBadge(null); } catch (e) {} }), 0); } // (the TEMPO changed — its JIBUL notes worked out again for the new loop length)
+    if (S.loopMidi && S.loopMidi.steps !== LS && !S._conv) { S._conv = true; setTimeout(() => _sampConvert(S.n, () => { S._conv = false; }, true), 0); } // (the TEMPO changed — its JIBUL notes worked out again for the new loop length)
     const M = S.loopMidi; if (M && M.steps === LS && (S.xf || 0) > 0.001) { const N = _sampXfNodes(tr);
-      for (const nt of M.notes) if (nt.s === rel) { try { playJibul(nt.f, nt.len * sd, !!nt.acc, t, tr, 1.3, N && N.j); } catch (e) {} } } } }
+      for (const nt of M.notes) if (nt.s === rel) { try { playJibul(nt.f, nt.len * sd, !!nt.acc, t, tr, 1.3, N && N.j); } catch (e) {} } } } } }
+// EVERY SAMPLE HAS ITS JIBUL TWIN READY, per direct request: any sample without one (recorded before this, or made at another tempo) gets it
+// worked out quietly in the background, one at a time, a few seconds after start-up — so wherever a sample is chosen, it arrives as a mixer track
+function _sampTwinAll() { const todo = Object.values(window._sampBufs || {}).filter(S => S && S.L && !S.deleted && !(S.loopMidi && S.loopMidi.steps === _sampLoopSteps(S)));
+  const next = () => { const S = todo.shift(); if (!S) return; _sampConvert(S.n, () => setTimeout(next, 150), true); }; next(); }
+setTimeout(() => { try { (window._sampLoadP || Promise.resolve()).then(() => setTimeout(_sampTwinAll, 2500)); } catch (e) {} }, 0);
 function _sampLoopCell(tr, step) { const st = window._sampLoopSt; if (!st || !st.anch[tr] || st.absAt[step] == null) return null; const S = _sampOf(tr); if (!S) return null; const LS = _sampLoopSteps(S);
   const rel = (((st.absAt[step] - st.anch[tr].a) % LS) + LS) % LS; return Math.min(NUM_STEPS - 1, Math.floor(rel * NUM_STEPS / LS)); }
 // RECORDING → JIBUL NOTES, automatically, per direct request ('CONVERTING' + a progress bar): the take is cut into 16ths along its WHOLE loop,
 // each one's pitch found (YIN), held lines kept together, a note always on the 1 — same rules as before, now the full length, not just a bar.
-function _sampConvert(n, done) { const S = window._sampBufs[n]; if (!S || !S.L) { if (done) done(false); return; } const LS = _sampLoopSteps(S);
+function _sampConvert(n, done, quiet) { const S = window._sampBufs[n]; if (!S || !S.L) { if (done) done(false); return; } const LS = _sampLoopSteps(S);
   if (S.loopMidi && S.loopMidi.steps === LS) { if (done) done(true); return; }
   let sd = 0.125; try { sd = stepDuration(); } catch (e) {} const rate = S.rate, len = S.len, mono = new Float32Array(len); for (let i = 0; i < len; i++) mono[i] = 0.5 * (S.L[i] + S.R[i]);
   const sN = Math.round(sd * rate), steps = LS, rms = [], f0 = []; let s2 = 0;
-  const badge = window._recBadge; let bar = null; const prog = f => { try { if (!bar || !bar.isConnected) { badge && badge('CONVERTING', 'conv'); const b = document.getElementById('recBadge'); if (b) { bar = document.createElement('div'); bar.className = 'conv-bar'; bar.innerHTML = '<i></i>'; b.appendChild(bar); } } if (bar) bar.firstChild.style.width = Math.round(f * 100) + '%'; } catch (e) {} };
+  const badge = quiet ? null : window._recBadge; let bar = null; const prog = f => { if (quiet) return; try { if (!bar || !bar.isConnected) { badge && badge('CONVERTING', 'conv'); const b = document.getElementById('recBadge'); if (b) { bar = document.createElement('div'); bar.className = 'conv-bar'; bar.innerHTML = '<i></i>'; b.appendChild(bar); } } if (bar) bar.firstChild.style.width = Math.round(f * 100) + '%'; } catch (e) {} };
   prog(0);
   const chunk = () => { const end = Math.min(steps, s2 + 6);
     for (; s2 < end; s2++) { const a = s2 * sN, b = Math.min(len, a + sN); let e = 0; for (let i = a; i < b; i++) e += mono[i] * mono[i]; rms.push(b > a ? Math.sqrt(e / (b - a)) : 0);
@@ -7529,9 +7536,9 @@ function _sampRename(n, nm) { const S = window._sampBufs[n]; if (!S) return; nm 
 function _sampUse(tr, n) { const key = 'samp' + n; if (!window._sampBufs[n] || trackInstruments[tr] === key) return; const wasEmpty = trackInstruments[tr] === 'samp0';
   try { const pv = _sampVoice[tr]; if (pv) { pv.g.gain.cancelScheduledValues(0); pv.g.gain.value = 0; pv.src.stop(); } } catch (e) {} delete _sampVoice[tr];
   selectSound(tr, key); try { window._sampEmptyOrder = (window._sampEmptyOrder || []).filter(t => t !== tr); } catch (e) {}
-  if (wasEmpty || !grid[tr].some(v => v > 0)) { grid[tr].fill(0); grid[tr][0] = 2; }
+  grid[tr].fill(0); grid[tr][0] = 2; /* A SAMPLE PUT ON A TRACK ALWAYS COMES AS ITS MIXER TRACK, per direct request: one note on the 1 → it loops at its own length, with its JIBUL twin on the name's crossfader */
   const L = _sampSteps(tr); trackLegatoLen[tr] = {}; for (let s2 = 0; s2 < NUM_STEPS; s2++) if (grid[tr][s2] > 0) trackLegatoLen[tr][s2] = L;
-  if (_sampLoopOn(tr)) { trackLegatoLen[tr] = { 0: NUM_STEPS }; const S = window._sampBufs[n]; if (S && !(S.loopMidi && S.loopMidi.steps === _sampLoopSteps(S))) _sampConvert(n, () => { try { window._recBadge && window._recBadge(null); } catch (e) {} }); } // (a LOOPING sample — its JIBUL side worked out if it hasn't been)
+  if (_sampLoopOn(tr)) { trackLegatoLen[tr] = { 0: NUM_STEPS }; const S = window._sampBufs[n]; if (S && !(S.loopMidi && S.loopMidi.steps === _sampLoopSteps(S))) _sampConvert(n, () => { try { _sampXfVisual(tr); } catch (e) {} }, true); } /* (normally already made — see _sampTwinAll) */ // (a LOOPING sample — its JIBUL side worked out if it hasn't been)
   try { _sampXfVisual(tr); } catch (e) {}
   try { setTrackNameColor(tr, key); } catch (e) {} try { redrawTrackCells(tr); } catch (e) {} try { updateLegatoVisuals(); } catch (e) {} try { markModified(); } catch (e) {} }
 function _openSampWin(tr) { const TRASH_SVG = '<svg width="16" height="18" viewBox="0 0 16 18" fill="none" style="display:block;margin:auto;pointer-events:none;"><path d="M1 4 H15 M5.5 4 V1.8 H10.5 V4 M3 4 L3.9 16.6 H12.1 L13 4" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>'; /* a PLAIN TRASHCAN (was ✕), per direct request */
@@ -8383,7 +8390,9 @@ function _markKickBassDuck(step, t) {
 function fireStepAudio(step, t) {
     window._beatHitFlag = false;
     _markKickBassDuck(step, t);
+    const _t0 = t;
     for (let tr = 0; tr < NUM_TRACKS; tr++) {
+      const t = _bcOn(tr) ? Math.max(ctx ? ctx.currentTime + 0.003 : 0, _t0 - BC_LATE) : _t0; // BC DELAY COMPENSATION, per direct report: the crush eats the soft start of each hit, so it was heard ~40ms late — a BC track's notes are played that much EARLY instead, so they land on the beat
       if (trackMuted[tr]) continue;
       if (window._fourTrack && window._ftHidden && window._ftHidden.includes(tr)) continue; // 4-TRACK MODE: the two set-aside tracks never sound
       const _renderThisTrack = !_renderTapTracks || _renderTapTracks.has(tr);
@@ -9214,13 +9223,14 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     const base = { grid: grid.map(r => r.slice()), rev: trackDelay.slice(), fx: [], drums: drumsFx(), auto: [], inst: trackInstruments.slice(), rsize: window._reverbIntensity, dtime: echoStop(), crush: window._eightBitMix || 0, key: keyNow().note, scale: keyNow().scale }; for (let tr = 0; tr < NUM_TRACKS; tr++) { base.fx.push(fxOf(tr)); base.auto.push(autoOn(tr)); }
     const notes = [], empties = [], effOn = [], effOff = [], pick = [];
     for (let tr = 0; tr < NUM_TRACKS; tr++) {
+      if (_ftOff(tr)) { pick.push(null); continue; } // 4-TRACK MODE: the two set-aside tracks are OUT OF THE MIX — the graph leaves them alone (no notes, effects or instruments changed on them), per direct request
       for (let st = 0; st < NUM_STEPS; st++) (base.grid[tr][st] > 0 ? notes : empties).push([tr, st]);
       (base.rev[tr] ? effOn : effOff).push([tr, 'R']); (fxOn(base.fx[tr]) ? effOn : effOff).push([tr, 'FX']);
       if (!trackSweep[tr] && !_isSampKey(base.inst[tr])) (base.auto[tr] ? effOn : effOff).push([tr, 'AUTO']); // (not on SAMPLE tracks — they're filled by hand) // AUTO NOTES (the track's + on AUTO) is one more effect, like R and the FX stops, per direct request
       pick.push(RAND_FX[Math.floor(Math.random() * RAND_FX.length)]); // this track's random effect when one gets added
     }
-    const chk = shuffle([...Array(NUM_TRACKS).keys()]); // the order tracks go onto FX1 (CHK) as EFFECTS is pulled towards LESS
-    const instPick = []; for (let tr = 0; tr < NUM_TRACKS; tr++) { const k = base.inst[tr], c = instCat(k); if (k === 'samp0' || (k === 'jibul' && window._jibulFromSamp && typeof window._jibulFromSamp[tr] === 'number')) { instPick.push([]); continue; } /* (a JIBUL made from a sample always STAYS JIBUL — the graph doesn't swap it, per direct report) */ if (_isSampKey(k)) { instPick.push(shuffle(_sampBankKeys().filter(o => o !== k && INSTRUMENTS[o])).slice(0, 6)); continue; } /* a SAMPLE track: its list is the OTHER recordings — moved by the SAMPLES axis only, per direct request */ instPick.push(k ? shuffle(INSTRUMENT_KEYS.filter(o => o !== k && instCat(o) === c && !_isSampKey(o) && !base.inst.some((u, t) => t !== tr && u === o))).slice(0, 6) : []); } /* (INSTRUMENTS never brings in a sample now — SAMPLES is its own axis, per direct request) */ // INSTRUMENTS axis: each track's own 6 alternatives (same kind of sound), fixed for this pattern
+    const chk = shuffle([...Array(NUM_TRACKS).keys()].filter(t => !_ftOff(t))); // the order tracks go onto FX1 (CHK) as EFFECTS is pulled towards LESS
+    const instPick = []; for (let tr = 0; tr < NUM_TRACKS; tr++) { const k = base.inst[tr], c = instCat(k); if (_ftOff(tr) || k === 'samp0' || (k === 'jibul' && window._jibulFromSamp && typeof window._jibulFromSamp[tr] === 'number')) { instPick.push([]); continue; } /* (a JIBUL made from a sample always STAYS JIBUL — the graph doesn't swap it, per direct report) */ if (_isSampKey(k)) { instPick.push(shuffle(_sampBankKeys().filter(o => o !== k && INSTRUMENTS[o])).slice(0, 6)); continue; } /* a SAMPLE track: its list is the OTHER recordings — moved by the SAMPLES axis only, per direct request */ instPick.push(k ? shuffle(INSTRUMENT_KEYS.filter(o => o !== k && instCat(o) === c && !_isSampKey(o) && !base.inst.some((u, t) => t !== tr && u === o))).slice(0, 6) : []); } /* (INSTRUMENTS never brings in a sample now — SAMPLES is its own axis, per direct request) */ // INSTRUMENTS axis: each track's own 6 alternatives (same kind of sound), fixed for this pattern
     return { instPick, base, name: nameNow(), notes: shuffle(notes), empties: shuffle(empties), effOn: shuffle(effOn), effOnN: effOn.length, removed: 0, effOff: shuffle(effOff), pick, chk, x: 0.5, y: 0.5 };
   }
   // DRUMS' own FX in the pad too, per direct request — 0 off, 1 FX1 (CHK), 2 FX2 (BLAST), 3 DELAY (as the DRUMS FX button)
@@ -9713,6 +9723,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     revealRaf = requestAnimationFrame(loop);
   };
   window._modifyPadDbg = { apply: (x, y) => { if (!pad) pad = capture(); apply(x, y); }, end, state: () => pad };
+  window._padRecapture = () => { if (!pad) return; const x = pad.x, y = pad.y; pad = capture(); pad.x = x; pad.y = y; }; // (4 / 6 TRACKS switched: the graph starts again from how things are now — without the set-aside tracks)
 })();
 // MODIFY MODE, per direct request — the 3rd stop of the logo's drag-down cycle (NORMAL → LIVE → MODIFY → NORMAL). The note lanes collapse and the song name
 // bar takes over the freed height. Leaving LIVE (drag the key down, or any mode change) also leaves MODIFY.
@@ -12438,7 +12449,7 @@ const BIT_TRILL_FAST_FIRST = true;
 function playBitTrill(freq, durSec, isAccent, time, tr, _bass) {
   if (!ctx || !freq) return;
   const dest = getSynthConnectNode(tr);
-  const dur = Math.max(0.03, durSec), rel = 0.025, vel = (isAccent ? 0.075 : 0.06) * 1.122 * (_bass ? 1.12 * 0.8913 : 0.7943); // (+1dB, per direct request) (BIT BASS: +1dB more for the low end) — then BIT TRILL −2dB and BIT BASS −1dB, per direct request
+  const dur = Math.max(0.03, durSec), rel = 0.025, vel = (isAccent ? 0.075 : 0.06) * 1.122 * (_bass ? 1.12 * 0.8913 : 0.7943 * 0.7499); // (+1dB, per direct request) (BIT BASS: +1dB more for the low end) — then BIT TRILL −2dB and BIT BASS −1dB, per direct request — and BIT TRILL −2.5dB more (×0.7499), per direct request
   const osc = ctx.createOscillator(); osc.type = 'square';
   // the segment lengths (each used twice: low, then high)
   const segs = []; { let L = 0.002, tot = 0; while (tot < dur) { segs.push(L); tot += L * 2; L *= 2; } if (!BIT_TRILL_FAST_FIRST) segs.reverse(); }
@@ -23829,11 +23840,20 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     const goRec = () => { if (_sampRec !== R0 || R0.cancelled || !R0.pending) return; if (!R0.live) return;
       R0.pending = false; wrap.classList.remove('counting', 'count-tick'); wrap.classList.add('sampling'); _recBadge('● REC', 'rec');
       R0.maxT = setTimeout(() => { if (_sampRec === R0) { R0.maxed = true; _sampStop(); } }, (q * 32 + 0.1) * 1000); }; /* (8 bars at most) */
-    const goLive = () => { R0.live = true; armWatch(); startCount(); }; /* (the recorder's running — NOW the count-in starts) */
+    const goLive = () => { if (R0.live) return; const go = () => { if (R0.live || R0.cancelled || _sampRec !== R0) return; R0.live = true; armWatch(); startCount(); };
+      /* (the AUDIO CLOCK running first — iOS pauses it while it switches to the mic, and the beeps / ● REC are timed on it) */ if (ctx.state === 'running') go(); else { try { ctx.resume().then(go, go); } catch (e) {} setTimeout(go, 700); } }; /* (the recorder's running — NOW the count-in starts) */
     R0.timers.push(setTimeout(() => { if (_sampRec !== R0 || R0.cancelled) return; _openMic(); }, 0));
     const _openMic = () => {
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
+    /* NEVER STUCK ON 'MIC…', per direct report: once the mic is already allowed, it gets 2.5s to open — if the phone hasn't handed it over by
+       then, the request is dropped and made once more (the usual cause: the last take's mic still being let go), and if that fails too the
+       badge says so and everything resets. (The very first time, while the phone is ASKING, there's no time limit.) */
+    const _tok = {}; R0.gumTok = _tok; R0.gumTry = (R0.gumTry || 0) + 1;
+    const _allowed = !!(window._micGranted || window._micPerm === 'granted');
+    const _gto = _allowed ? setTimeout(() => { if (R0.gumTok !== _tok || R0.cancelled || _sampRec !== R0) return; R0.gumTok = null; console.warn('mic slow — retry', R0.gumTry);
+      try { window._micRelease(); } catch (e) {} if (R0.gumTry < 2) { _recBadge('MIC…'); setTimeout(() => { if (_sampRec === R0 && !R0.cancelled) _openMic(); }, 250); } else _sampAbort(R0, 'THE MIC DIDN\'T OPEN — LET GO AND TRY AGAIN'); }, 2500) : 0;
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(stream => { try { window._micStreams.add(stream); } catch (e) {} window._micGranted = true;
+      if (R0.gumTok !== _tok) { try { stream.getTracks().forEach(t => t.stop()); window._micStreams.delete(stream); } catch (e) {} return; } clearTimeout(_gto); /* (a late answer to a request that was already given up on) */
       if (R0.cancelled || _sampRec !== R0) { try { window._micRelease(); } catch (e) {} return; }
       try { if (ctx.state !== 'running') ctx.resume(); } catch (e) {}
       /* (recorded by the phone's own RECORDER — Safari can feed silence from the mic into Web Audio; the Web Audio way is the fallback) */
@@ -23852,7 +23872,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
         const kk = Math.min(a.length, max - R0.n); R0.L.push(a.slice(0, kk)); R0.R.push(b.slice(0, kk)); R0.n += kk; };
       src.connect(sp); sp.connect(sink); sink.connect(ctx.destination);
       Object.assign(R0, { stream, src, sp, sink }); goLive();
-    }).catch(e => { console.warn('mic', e); _sampAbort(R0, 'MIC NOT ALLOWED — CHECK SETTINGS > SAFARI > MICROPHONE'); });
+    }).catch(e => { if (R0.gumTok !== _tok) return; clearTimeout(_gto); console.warn('mic', e); _sampAbort(R0, (e && e.name === 'NotAllowedError') ? 'MIC NOT ALLOWED — CHECK SETTINGS > SAFARI > MICROPHONE' : 'THE MIC DIDN\'T OPEN — LET GO AND TRY AGAIN'); });
     };
   }
   /* the one way out when something goes wrong: everything stopped, the mic let go, the badge cleared (or showing the problem briefly), music back */
@@ -29668,6 +29688,8 @@ function toggleFourTrack() {
   if (goingTo4) { window._ftHidden = _ftPickHidden(); window._ftAutoWas = {}; window._ftHidden.forEach(tr => { if (autoShiftStops[tr]) { window._ftAutoWas[tr] = true; try { autoShiftStops[tr](); } catch (e) {} } }); }
   window._fourTrack = goingTo4; try { localStorage.setItem('sifi4Track', window._fourTrack ? '1' : '0'); } catch (e) {}
   _applyFourTrack();
+  if (goingTo4) (window._ftHidden || []).forEach(tr => { try { _sampSilence(tr); } catch (e) {} }); // (a sample still playing on a set-aside track stops now)
+  try { window._padRecapture && window._padRecapture(); } catch (e) {} // the MODULATE graph: the set-aside tracks out of it (or back in)
   if (!goingTo4) { Object.keys(window._ftAutoWas || {}).forEach(tr => { const rb = document.getElementById(`randbtn-${tr}`); if (rb && rb._restartAuto && !autoShiftStops[tr]) { try { rb._restartAuto(); } catch (e) {} } }); window._ftAutoWas = {}; } // (their AUTO NOTES back on too)
   try { markModified(); } catch (e) {}
   /* (no '… SET ASIDE' message any more, per direct request — the 4 / 6 by the logo says it) */
