@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-05 07:56:19 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-05 08:06:14 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3272,7 +3272,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 07:56:19 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 08:06:14 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -24050,17 +24050,28 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
         const blob = new Blob(r.chunks, { type: r.mime || 'audio/mp4' });
         blob.arrayBuffer().then(ab => new Promise((ok, bad) => { try { const pr = ctx.decodeAudioData(ab, ok, bad); if (pr && pr.then) pr.then(ok, bad); } catch (e) { bad(e); } })).then(buf => {
           const L = buf.getChannelData(0).slice(), R = (buf.numberOfChannels > 1 ? buf.getChannelData(1) : buf.getChannelData(0)).slice();
-          const nm = _sampFinish({ replaceTr: r.replaceTr, L: [L], R: [R], rate: buf.sampleRate, lvl: 1, mic: true, maxed: !!r.maxed, wall: (r.stopPerf && r.recPerf) ? (r.stopPerf - r.recPerf) / 1000 : null, align: (r.Dperf != null && r.recPerf != null) ? (r.Dperf - r.recPerf) / 1000 : null }); _recBadge(nm ? '✓ ' + nm : 'NOTHING SAVED — TRY AGAIN', nm ? 'ok' : 'err', nm ? 1400 : 2200); }) /* (a take that didn't make a track SAYS so on the badge, per direct report) */.catch(e => { console.warn('mic decode', e); _recBadge('COULDN\'T READ THE RECORDING — TRY AGAIN', 'err', 2200); }); };
+          const nm = _sampFinish({ replaceTr: r.replaceTr, L: [L], R: [R], rate: buf.sampleRate, lvl: 1, mic: true, maxed: !!r.maxed, wall: (r.stopPerf && r.recPerf) ? (r.stopPerf - r.recPerf) / 1000 : null, recDur: (r.stopPerf && r.Dperf) ? (r.stopPerf - r.Dperf) / 1000 : null, align: (r.Dperf != null && r.recPerf != null) ? (r.Dperf - r.recPerf) / 1000 : null }); _recBadge(nm ? '✓ ' + nm : 'NOTHING SAVED — TRY AGAIN', nm ? 'ok' : 'err', nm ? 1400 : 2200); }) /* (a take that didn't make a track SAYS so on the badge, per direct report) */.catch(e => { console.warn('mic decode', e); _recBadge('COULDN\'T READ THE RECORDING — TRY AGAIN', 'err', 2200); }); };
       try { r.rec.stop(); } catch (e) { try { r.rec.onstop(); } catch (er) {} } return; }
     if (r.tracks) { try { r.taps.forEach(t => { try { t.disconnect(r.sum); } catch (e) {} }); r.sum.disconnect(); r.sp.disconnect(); r.sink.disconnect(); r.sp.onaudioprocess = null; } catch (e) {} }
     else { try { r.src.disconnect(); r.sp.disconnect(); r.sink.disconnect(); r.sp.onaudioprocess = null; } catch (e) {} try { window._micRelease(); } catch (e) {} } // (the mic is switched straight off again)
     _sampResume(r); const _nm = _sampFinish(Object.assign(r, { mic: !r.tracks, align: (!r.tracks && r.Dperf != null && r.recPerf != null) ? (r.Dperf - r.recPerf) / 1000 : null })); if (!r.tracks) _recBadge(_nm ? '✓ ' + _nm : 'NOTHING SAVED — TRY AGAIN', _nm ? 'ok' : 'err', _nm ? 1400 : 2200);
   }
+  window._sampFinishDbg = r => _sampFinish(r); // (for testing the trim)
   function _sampFinish(r) { // (every take ends up here: the mic one brought up to level, trimmed to whole beats, onto its own SAMPLE track)
     if (r.mic) { // the LAST 150ms off — that's your finger letting go of the spool (it was the loudest thing in a quiet take, so it became the sample)
       const cat = parts => { const n = parts.reduce((a, c) => a + c.length, 0), o = new Float32Array(n); let i = 0; parts.forEach(c => { o.set(c, i); i += c.length; }); return o; };
       const L0 = cat(r.L), R0 = cat(r.R), cut = r.maxed ? 0 : Math.round(r.rate * 0.15); if (L0.length > cut + r.rate * 0.06) { r.L = [L0.slice(0, L0.length - cut)]; r.R = [R0.slice(0, R0.length - cut)]; } }
-    if (r.mic && r.align != null) { /* LINED UP TO THE 1: the mic started early → that much cut off the front; late → that much silence put in front */
+    if (r.mic) { /* THE BEEPS FIND THE START, per direct report (takes often began with a gap — the clock line-up is unreliable on the phone, and when it
+         gave up it kept the count-in, so a BEEP became the "first hit"): the take's first few seconds are scanned in 10ms pieces for the two count-in
+         tones (880 / 1320Hz, Goertzel); if the mic heard them, everything up to just after the LAST one goes — the take is then lined up by its
+         own sound, whatever the recorder's start-up delay. (Through headphones the mic doesn't hear them: the clock line-up below is used.) */
+      try { const cat = parts => { const n = parts.reduce((a, c) => a + c.length, 0), o = new Float32Array(n); let i = 0; parts.forEach(c => { o.set(c, i); i += c.length; }); return o; };
+        const L0 = cat(r.L), R0b = cat(r.R), N = Math.max(64, Math.round(r.rate * 0.01)), lim = Math.min(L0.length, Math.round(r.rate * 6), r.recDur > 0 ? Math.max(N, Math.round(L0.length + r.rate * (0.15 + 0.3 - r.recDur))) : 1e12); let lastBeep = -1; /* (only up to just past ● REC — a sung note at the beep's pitch later on is never mistaken for it) */
+        const gz = (st, f) => { const w = 2 * Math.PI * f / r.rate, cw = 2 * Math.cos(w); let s1 = 0, s2 = 0; for (let i = st; i < st + N; i++) { const x = (L0[i] + R0b[i]) * 0.5, s0 = x + cw * s1 - s2; s2 = s1; s1 = s0; } return (s1 * s1 + s2 * s2 - cw * s1 * s2) * 2 / N; };
+        for (let st = 0; st + N <= lim; st += N) { let en = 0; for (let i = st; i < st + N; i++) { const x = (L0[i] + R0b[i]) * 0.5; en += x * x; } if (en < N * 2e-7) continue;
+          if (gz(st, 880) > en * 0.45 || gz(st, 1320) > en * 0.45) lastBeep = st + N; }
+        if (lastBeep > 0 && lastBeep < L0.length - r.rate * 0.1) { const cutAt = lastBeep + Math.round(r.rate * 0.04); r.L = [L0.slice(cutAt)]; r.R = [R0b.slice(cutAt)]; r.synced = true; r.beepCut = true; } } catch (e) {} }
+    if (r.mic && r.align != null && !r.beepCut) { /* LINED UP TO THE 1: the mic started early → that much cut off the front; late → that much silence put in front */
       const cat = parts => { const n = parts.reduce((a, c) => a + c.length, 0), o = new Float32Array(n); let i = 0; parts.forEach(c => { o.set(c, i); i += c.length; }); return o; };
       const L0 = cat(r.L), R0 = cat(r.R); let al = r.align;
       /* THE PHONE'S RECORDER CAN START LATE (it warms up) — then the recording is SHORTER than the time it ran for, and the missing bit is at
@@ -24092,7 +24103,11 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
         let P = 0; for (let k = 0; k < nW; k++) if (env[k] > P) P = env[k];
         const srt = Array.from(env).sort((a, b) => a - b), floor = srt.length ? srt[Math.floor(srt.length * 0.2)] : 0;
         if (P < 0.01) { try { _showNotice('NOTHING HEARD — TRY AGAIN, A LITTLE LOUDER'); } catch (e) {} return; } /* (only a truly silent take is refused now — a loud, busy one used to be wrongly thrown away, per direct report) */
-        const thr = Math.min(Math.max(0.3 * P, floor * 6), 0.7 * P); /* (always reachable — it can never skip past the whole take) */ let k0 = 0; while (k0 < nW && env[k0] < thr) k0++;
+        const thr = Math.min(Math.max(0.3 * P, floor * 6), 0.7 * P); /* (always reachable — it can never skip past the whole take) */
+        /* …and it has to LAST — at least half of the next 40ms still well up — so a click, a tap on the phone or the mic switching on isn't taken for
+           the start (that left a silent gap before the real sound), per direct report */
+        const sw = Math.max(3, Math.round(0.04 * r.rate / ws)), held = k => { let c = 0; for (let q2 = k; q2 < Math.min(nW, k + sw); q2++) if (env[q2] >= 0.12 * P) c++; return c >= sw * 0.5; };
+        let k0 = 0; while (k0 < nW && !(env[k0] >= thr && held(k0))) k0++; if (k0 >= nW) { k0 = 0; while (k0 < nW && env[k0] < thr) k0++; }
         const back = Math.max(floor * 2.5, 0.06 * P), maxBack = Math.round(0.04 * r.rate / ws); let j = k0; while (j > 0 && k0 - j < maxBack && env[j - 1] > back) j--;
         const st0 = Math.max(0, j * ws - Math.round(r.rate * 0.002)); const L1 = L0.slice(st0), R1 = R0.slice(st0), F = Math.min(L1.length, Math.round(r.rate * 0.002));
         for (let i = 0; i < F; i++) { const g = i / F; L1[i] *= g; R1[i] *= g; } r.L = [L1]; r.R = [R1]; r.synced = false; r.trimmed = true; }
