@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-05 08:41:20 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-05 08:46:25 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -497,6 +497,16 @@ body.rec-counting #recBadge.rec { visibility: hidden !important; }
 #recCounter .rc-bar { font-size: 1rem; letter-spacing: 3px; opacity: 0.9; white-space: nowrap; } #recCounter .rc-beat { font-size: 8.5rem; line-height: 1; }
 #recCounter.hit .rc-beat { animation: rc-hit 0.28s ease-out; } #recCounter.down { background: rgba(255, 255, 255, 0.95); color: #e0201c; } @keyframes rc-hit { 0% { transform: scale(1.25); } 100% { transform: scale(1); } } /* (the 1 of each bar in white) */
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #recCounter, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #recCounter { background: #000 !important; color: #fff !important; } html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #recCounter *, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #recCounter * { color: #fff !important; } html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #recCounter.down, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #recCounter.down { background: #fff !important; border: 4px solid #000; } html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #recCounter.down *, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #recCounter.down * { color: #000 !important; }
+/* STRETCH, ROUND MARKERS — CENTRED WITHOUT LEANING ON TRANSFORMS, per direct report (LCD on the iPhone: phrases sat lower than the notes around
+   them). They were stretched with `scale` and lined up by how it combines with the -50% `transform` — which the iPhone does its own way (and
+   its pop animations override). Now nothing is scaled: each marker is simply drawn at its stretched size (a note: width × stretch; a phrase:
+   a note's height × stretch) and centred on the row with the separate `translate`; the pops only scale, about the middle. */
+html body.four-track.four-stretch.note-markers-circle:not(#_s1):not(#_s2) #seqWrap .step-cell.step-cell:not(.legato-start):not(.legato-tail):not(.split32)::after { scale: none !important; aspect-ratio: 1 / var(--sk-sy, 1) !important; top: 50% !important; bottom: auto !important; height: auto !important; translate: 0 -50% !important; transform: none; transform-origin: 50% 50% !important; border-radius: 9999px !important; }
+html body.four-track.four-stretch.note-markers-circle:not(#_s1):not(#_s2) #seqWrap .step-cell.step-cell.popping:not(.legato-start):not(.legato-tail):not(.split32)::after { animation-name: step-cell-pop-marker-top !important; }
+html body.four-track.four-stretch.note-markers-circle:not(#_s1):not(#_s2) #seqWrap .step-cell.step-cell:is(.legato-start, .legato-tail)::after { scale: none !important; top: 50% !important; bottom: auto !important; aspect-ratio: auto !important; height: calc(var(--sk-note-r, 7.6px) * 2 * var(--sk-sy, 1)) !important; translate: 0 -50% !important; transform: none !important; transform-origin: 50% 50% !important; border-radius: 0 !important; }
+html body.four-track.four-stretch.note-markers-circle:not(#_s1):not(#_s2) #seqWrap .step-cell.step-cell.legato-start:is(.on, .soft)::after { border-top-left-radius: var(--sk-note-r, 8px) !important; border-bottom-left-radius: var(--sk-note-r, 8px) !important; }
+html body.four-track.four-stretch.note-markers-circle:not(#_s1):not(#_s2) #seqWrap .step-cell.step-cell.legato-tail.legato-end::after { border-top-right-radius: var(--sk-note-r, 8px) !important; border-bottom-right-radius: var(--sk-note-r, 8px) !important; }
+html body.four-track.four-stretch.note-markers-circle:not(#_s1):not(#_s2) #seqWrap .step-cell.step-cell.split32::after { translate: 0 -50% !important; transform: none !important; top: 50% !important; }
 #sampFxBack { position: fixed; inset: 0; z-index: 9500; background: rgba(0,0,0,0.18); }
 #sampFx { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(290px, 82vw); background: #111; color: #fff; border-radius: 10px; padding: 12px 14px 14px; box-shadow: 0 10px 34px rgba(0,0,0,0.5); font: 800 0.72rem/1 'DM Sans', sans-serif; letter-spacing: 1px; user-select: none; -webkit-user-select: none; }
 #sampFx .sfx-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; gap: 8px; } #sampFx .sfx-name { flex: 1; min-width: 0; background: #222; border: none; border-bottom: 2px solid #555; border-radius: 4px 4px 0 0; color: #fff; font: 800 0.95rem 'DM Sans', sans-serif; letter-spacing: 1px; padding: 6px 8px; text-transform: uppercase; user-select: text; -webkit-user-select: text; } #sampFx .sfx-name:focus { outline: none; border-bottom-color: #fff; }
@@ -3282,7 +3292,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 08:41:20 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 08:46:25 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
