@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-05 03:18:25 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-05 07:16:07 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -470,7 +470,7 @@ html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #sampWin .
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5) #orbitGuide [stroke], html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5) #jumpBoxGuide [stroke], html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #orbitGuide [stroke], html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5) #jumpBoxGuide [stroke] { stroke: #000 !important; stroke-width: 5px !important; } /* MONO / GRAY: the ORBIT path and the JUMP box solid black and thicker — full contrast, per direct report */
 html body.mono #orbitGuide, html body.mono #jumpBoxGuide, html body.gray-mode #orbitGuide, html body.gray-mode #jumpBoxGuide { filter: none !important; mix-blend-mode: normal !important; }
 @keyframes recBadgePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.72; } } /* THE RECORDER BADGE: MIC… → 3 2 1 → ● REC → SAVING… → ✓ name, per direct request */
-.track-name-btn.samp-xf { position: relative; overflow: hidden; } .track-name-btn.samp-xf::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--xf, 0) * 100%); background: currentColor; opacity: 0.22; pointer-events: none; } .track-name-btn.samp-xf::after { content: ''; position: absolute; top: 0; bottom: 0; width: 6px; left: calc(var(--xf, 0) * (100% - 6px)); background: currentColor; opacity: 0.95; pointer-events: none; } /* (no glow, per direct request) */ /* the SAMPLE ⇄ JIBUL CROSSFADER drawn like a VOL slider, per direct request: a fill up to the fader (how much JIBUL) and a tall, thick cursor — left = the sample, right = its JIBUL notes */
+/* (the SAMPLE ⇄ MIDI crossfader is no longer drawn on the track name — it's in the sample window only, per direct request) */
 #recBadge.conv { font-size: 1.2rem; min-width: 200px; } #recBadge .conv-bar { display: block; width: 100%; height: 6px; margin-top: 8px; border-radius: 3px; background: rgba(255,255,255,0.25); overflow: hidden; } #recBadge .conv-bar > i { display: block; height: 100%; width: 0; background: currentColor; transition: width 0.12s linear; } /* CONVERTING progress */
 #sampFxBack { position: fixed; inset: 0; z-index: 9500; background: rgba(0,0,0,0.18); }
 #sampFx { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(290px, 82vw); background: #111; color: #fff; border-radius: 10px; padding: 12px 14px 14px; box-shadow: 0 10px 34px rgba(0,0,0,0.5); font: 800 0.72rem/1 'DM Sans', sans-serif; letter-spacing: 1px; user-select: none; -webkit-user-select: none; }
@@ -3242,7 +3242,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 03:18:25 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 07:16:07 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7403,8 +7403,8 @@ function _sampXfApply(tr, now) { const N = window._sampXf && window._sampXf[tr];
   const a = Math.cos(x * Math.PI / 2), b = Math.sin(x * Math.PI / 2), t = N.ac.currentTime;
   try { if (now) { N.s.gain.value = a; N.j.gain.value = b; } else { N.s.gain.setTargetAtTime(a, t, 0.02); N.j.gain.setTargetAtTime(b, t, 0.02); } } catch (e) {} }
 function _sampMixerOn(tr) { const k = trackInstruments[tr]; if (!_isSampKey(k) || k === 'samp0') return false; const S = window._sampBufs[+k.slice(4)]; return !!(S && S.L); }
-function _sampXfVisual(tr) { const b = document.getElementById(`tbtn-${tr}`); if (!b) return; const S = _sampOf(tr), on = !!(S && S.loopMidi && _sampMixerOn(tr));
-  b.classList.toggle('samp-xf', on); if (on) b.style.setProperty('--xf', String(Math.max(0, Math.min(1, S.xf || 0)))); }
+function _sampXfVisual(tr) { const b = document.getElementById(`tbtn-${tr}`); if (!b) return; const S = _sampOf(tr), on = false; /* (the crossfader is NOT drawn on the track name any more — it lives in the sample window only, per direct request) */
+  b.classList.remove('samp-xf'); b.style.removeProperty('--xf'); }
 function _playSampLoop(tr, S, time, lv) { const N = _sampXfNodes(tr); if (!N) return; const ac = N.ac;
   if (!S.bufs) S.bufs = new Map(); let buf = S.bufs.get(ac); if (!buf) { buf = ac.createBuffer(2, S.len, S.rate); buf.copyToChannel(S.L, 0); buf.copyToChannel(S.R, 1); S.bufs.set(ac, buf); }
   const pv = (window._sampLoopV = window._sampLoopV || {})[tr]; if (pv && pv.ac === ac) { try { pv.g.gain.cancelScheduledValues(time); pv.g.gain.setValueAtTime(pv.g.gain.value, time); pv.g.gain.linearRampToValueAtTime(0, time + 0.006); pv.src.stop(time + 0.012); } catch (e) {} }
