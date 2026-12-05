@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-05 08:36:49 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-05 08:41:20 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -492,6 +492,11 @@ html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap .step-cell.
 html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap .step-cell.step-cell.legato-tail.legato-end::after { right: var(--note-marker-square-inset, 12%) !important; }
 .step-lane-cells > canvas.samp-wave { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; opacity: var(--note-marker-opacity, 1); } /* SAMPLE TRACK WAVEFORM — it IS the track's notes now */
 html body .step-lane.samp-wave-lane .step-cell.step-cell:is(.on, .soft, .split32, .legato-start, .legato-tail)::after { visibility: hidden !important; } /* (a sample track's note markers give way to its waveform, per direct request — the empty-step dots stay, to tap on) */
+#recCounter { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 9400; pointer-events: none; text-align: center; color: #fff; font-family: 'DM Sans', sans-serif; font-weight: 800; background: rgba(224, 32, 28, 0.88); border-radius: 18px; padding: 10px 34px 6px; min-width: 150px; box-shadow: 0 10px 30px rgba(0,0,0,0.35); }
+body.rec-counting #recBadge.rec { visibility: hidden !important; }
+#recCounter .rc-bar { font-size: 1rem; letter-spacing: 3px; opacity: 0.9; white-space: nowrap; } #recCounter .rc-beat { font-size: 8.5rem; line-height: 1; }
+#recCounter.hit .rc-beat { animation: rc-hit 0.28s ease-out; } #recCounter.down { background: rgba(255, 255, 255, 0.95); color: #e0201c; } @keyframes rc-hit { 0% { transform: scale(1.25); } 100% { transform: scale(1); } } /* (the 1 of each bar in white) */
+html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #recCounter, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #recCounter { background: #000 !important; color: #fff !important; } html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #recCounter *, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #recCounter * { color: #fff !important; } html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #recCounter.down, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #recCounter.down { background: #fff !important; border: 4px solid #000; } html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #recCounter.down *, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #recCounter.down * { color: #000 !important; }
 #sampFxBack { position: fixed; inset: 0; z-index: 9500; background: rgba(0,0,0,0.18); }
 #sampFx { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(290px, 82vw); background: #111; color: #fff; border-radius: 10px; padding: 12px 14px 14px; box-shadow: 0 10px 34px rgba(0,0,0,0.5); font: 800 0.72rem/1 'DM Sans', sans-serif; letter-spacing: 1px; user-select: none; -webkit-user-select: none; }
 #sampFx .sfx-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; gap: 8px; } #sampFx .sfx-name { flex: 1; min-width: 0; background: #222; border: none; border-bottom: 2px solid #555; border-radius: 4px 4px 0 0; color: #fff; font: 800 0.95rem 'DM Sans', sans-serif; letter-spacing: 1px; padding: 6px 8px; text-transform: uppercase; user-select: text; -webkit-user-select: text; } #sampFx .sfx-name:focus { outline: none; border-bottom-color: #fff; }
@@ -3277,7 +3282,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 08:36:49 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 08:41:20 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7471,6 +7476,13 @@ function _sampWavePaint(cv, force) { const lane = document.getElementById(`lane-
   if (a >= 0) { g.fillStyle = cv._flash; for (let x = Math.max(0, a); x < Math.min(W, b); x++) { const h = cols[x]; if (h > 0) g.fillRect(x, mid - h, 1, h * 2); } } }
 setInterval(() => { try { for (let t = 0; t < NUM_TRACKS; t++) _sampWaveDraw(t); } catch (e) {} }, 500);
 (function _sampWaveTick() { try { document.querySelectorAll('canvas.samp-wave').forEach(cv => _sampWavePaint(cv, false)); } catch (e) {} requestAnimationFrame(_sampWaveTick); })(); // (the playhead through the waveform, every frame — only redrawn when it moves)
+// A BIG BEAT COUNTER WHILE RECORDING, per direct request (the music is silent then, so there's nothing to keep time to): the beat of the
+// bar (1–4), huge, flashing on every beat in time with the tempo, the bar number above it — on the audio clock, from ● REC
+function _recCounterStart(T0, q) { _recCounterStop(); const el = document.createElement('div'); el.id = 'recCounter'; el.innerHTML = '<div class="rc-bar"></div><div class="rc-beat"></div>'; document.body.appendChild(el); document.body.classList.add('rec-counting'); /* (it takes the ● REC badge's place) */
+  let last = -1; const tick = () => { if (!document.getElementById('recCounter')) return; const t = ctx.currentTime - T0, k = Math.floor(t / q + 0.0001);
+    if (k >= 0 && k !== last) { last = k; el.querySelector('.rc-beat').textContent = String(k % 4 + 1); el.querySelector('.rc-bar').textContent = '● REC · BAR ' + (Math.floor(k / 4) + 1); el.classList.toggle('down', k % 4 === 0); el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
+    window._recCounterRaf = requestAnimationFrame(tick); }; tick(); }
+function _recCounterStop() { cancelAnimationFrame(window._recCounterRaf || 0); document.body.classList.remove('rec-counting'); const el = document.getElementById('recCounter'); if (el) el.remove(); }
 function _sampLoopSteps(S) { let sd = 0.125; try { sd = stepDuration(); } catch (e) {} const sec = S.len / S.rate; return Math.max(16, Math.min(128, Math.ceil(sec / (16 * sd) - 0.02) * 16)); } // LOOPS IN WHOLE BARS, per direct request: 1 bar, or 2 if it runs past the bar, 3 past two… (was rounded to the beat)
 function _sampLoopOn(tr) { const k = trackInstruments[tr]; if (!_isSampKey(k) || k === 'samp0') return false; const S = window._sampBufs[+k.slice(4)]; if (!S || !S.L) return false;
   const g = grid[tr]; if (!g || !(g[0] > 0)) return false; for (let i = 1; i < g.length; i++) if (g[i] > 0) return false; return true; }
@@ -23945,7 +23957,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     window._micBusy = true; try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
     const done = () => { try { if (navigator.audioSession) { navigator.audioSession.type = 'auto'; navigator.audioSession.type = 'playback'; } } catch (e) {} clearTimeout(window._micBusyT); window._micBusyT = setTimeout(() => { window._micBusy = false; }, 3500); };
     navigator.mediaDevices.getUserMedia({ audio: true }).then(st => { st.getTracks().forEach(t => { try { t.stop(); } catch (e) {} }); window._micGranted = true; done(); }).catch(done); };
-  function _sampResume(r) { try { if (r && r.muted && ctx) { const a = r.muted.gain, t = ctx.currentTime; a.cancelScheduledValues(t); a.setValueAtTime(a.value, t); a.linearRampToValueAtTime(1, t + 0.03); r.muted = null; } } catch (e) {} /* (the music back after a take — see ALWAYS MUTED WHILE RECORDING) */ clearTimeout(window._micBusyT); window._micBusyT = setTimeout(() => { window._micBusy = false; }, 3500); /* (the OVERLOAD guard back on once things have settled) */ if (r && r.wasPlaying && typeof playing !== 'undefined' && !playing) { setTimeout(() => { /* (after a MIC take: a moment's pause first, so Bluetooth is back in full quality before the music comes back in) */ try { if (!playing) { window._silentPlayToggle = true; togglePlay(); window._silentPlayToggle = false; } } catch (e) { window._silentPlayToggle = false; } }, (r && r.tracks) ? 30 : 900); } }
+  function _sampResume(r) { try { _recCounterStop(); } catch (e) {} try { if (r && r.muted && ctx) { const a = r.muted.gain, t = ctx.currentTime; a.cancelScheduledValues(t); a.setValueAtTime(a.value, t); a.linearRampToValueAtTime(1, t + 0.03); r.muted = null; } } catch (e) {} /* (the music back after a take — see ALWAYS MUTED WHILE RECORDING) */ clearTimeout(window._micBusyT); window._micBusyT = setTimeout(() => { window._micBusy = false; }, 3500); /* (the OVERLOAD guard back on once things have settled) */ if (r && r.wasPlaying && typeof playing !== 'undefined' && !playing) { setTimeout(() => { /* (after a MIC take: a moment's pause first, so Bluetooth is back in full quality before the music comes back in) */ try { if (!playing) { window._silentPlayToggle = true; togglePlay(); window._silentPlayToggle = false; } } catch (e) { window._silentPlayToggle = false; } }, (r && r.tracks) ? 30 : 900); } }
   // the TRACKS way (the original): taps the tonal, non-bass tracks — used when the splash page's SPOOL SAMPLER is set to TRACKS
   function _sampStartTracks() {
     // the LEFT SPOOL now, per direct request: ALL the tracks that are sounding (not muted) — the drum pattern isn't a track, so it's not in it
@@ -23997,7 +24009,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     const startCount = () => { if (_sampRec !== R0 || R0.cancelled) return;
       /* TWO BEEPS ON THE BEAT: with the music playing, on the next two beats of the pattern (the scheduler's own clock); stopped, at the tempo from now */
       let T1 = ctx.currentTime + 0.15; try { if (typeof playing !== 'undefined' && playing && typeof nextStepTime === 'number' && nextStepTime > ctx.currentTime - 0.05) { const sd = stepDuration(); let k = (4 - ((currentStep + 1) % 4)) % 4, tb = nextStepTime + k * sd; while (tb < ctx.currentTime + 0.12) tb += 4 * sd; T1 = tb; } } catch (e) {}
-      const T3 = T1 + 2 * q; const msTo = t => Math.max(0, (t - ctx.currentTime) * 1000);
+      const T3 = T1 + 2 * q; R0.T3 = T3; R0.q = q; const msTo = t => Math.max(0, (t - ctx.currentTime) * 1000);
       R0.Dperf = performance.now() + (T3 - ctx.currentTime + lat) * 1000; /* (the REC beat as you hear it) */
       /* ALWAYS MUTED WHILE RECORDING, per direct request: the music (it keeps its place — the pattern runs on underneath) fades out over the last
          20ms before ● REC and comes back the moment the take ends or is cancelled — so the mic never picks it up */
@@ -24009,7 +24021,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
         R0.timers.push(setTimeout(() => { if (_sampRec !== R0 || R0.cancelled) return; _recBadge(String(i + 1)); wrap.classList.remove('count-tick'); void wrap.offsetWidth; wrap.classList.add('count-tick'); }, msTo(t) + lat * 1000)); }
       R0.timers.push(setTimeout(() => { R0.beat5 = true; goRec(); }, msTo(T3) + lat * 1000)); };
     const goRec = () => { if (_sampRec !== R0 || R0.cancelled || !R0.pending) return; if (!R0.live) return;
-      R0.pending = false; wrap.classList.remove('counting', 'count-tick'); wrap.classList.add('sampling'); _recBadge('● REC', 'rec');
+      R0.pending = false; wrap.classList.remove('counting', 'count-tick'); wrap.classList.add('sampling'); _recBadge('● REC', 'rec'); try { _recCounterStart(R0.T3 != null ? R0.T3 : ctx.currentTime, R0.q || 0.5); } catch (e) {}
       R0.maxT = setTimeout(() => { if (_sampRec === R0) { R0.maxed = true; _sampStop(); } }, (q * 32 + 0.1) * 1000); }; /* (8 bars at most) */
     const goLive = () => { if (R0.live) return; const go = () => { if (R0.live || R0.cancelled || _sampRec !== R0) return; R0.live = true; armWatch(); startCount(); };
       /* (the AUDIO CLOCK running first — iOS pauses it while it switches to the mic, and the beeps / ● REC are timed on it) */ if (ctx.state === 'running') go(); else { try { ctx.resume().then(go, go); } catch (e) {} setTimeout(go, 700); } }; /* (the recorder's running — NOW the count-in starts) */
