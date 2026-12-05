@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-05 20:17:10 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-05 20:29:17 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -517,6 +517,9 @@ html body:not(#_n1):not(#_n2):not(#_n3):not(#_n4):not(#_n5):not(#_n6):not(#_n7) 
 #sampFx .sfx-trim { width: 100%; height: 36px; margin-top: 6px; border: 2px solid #fff; border-radius: 6px; background: transparent; color: #fff; font: 800 0.66rem/1 'DM Sans', sans-serif; letter-spacing: 1px; } #sampFx .sfx-trim small { opacity: 0.6; font-size: 0.55rem; } #sampFx .sfx-trim.on { background: #fff; color: #111; } html body #sampFx .sfx-trim > small { color: inherit !important; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampFx .sfx-env, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampFx .sfx-env { background: #eee !important; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampFx .sfx-trim, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampFx .sfx-trim { border-color: #000 !important; color: #000 !important; } html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampFx .sfx-trim.on, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampFx .sfx-trim.on { background: #000 !important; color: #fff !important; }
+#sampFx .sfx-qrow { display: flex; gap: 6px; margin-top: 6px; align-items: center; } #sampFx .sfx-qrow .sfx-trim { flex: 1; margin-top: 0; } #sampFx .sfx-qinfo { flex: 1; opacity: 0.55; font-size: 0.6rem; }
+#sampFx .sfx-q { width: 52px; flex: 0 0 52px; height: 36px; border: 2px solid #fff; border-radius: 6px; background: transparent; color: #fff; font: 800 1rem/1 'DM Sans', sans-serif; } #sampFx .sfx-q.on { background: #fff; color: #111; }
+html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampFx .sfx-q, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampFx .sfx-q { border-color: #000 !important; color: #000 !important; } html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampFx .sfx-q.on, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampFx .sfx-q.on { background: #000 !important; color: #fff !important; }
 #sampFx .sfx-lab { opacity: 0.55; font-size: 0.6rem; margin: 12px 0 6px; }
 #sampFx .sfx-oct { display: flex; align-items: center; gap: 10px; } #sampFx .sfx-oct button { width: 38px; height: 34px; border: none; border-radius: 6px; background: #333; color: #fff; font: 800 1.1rem/1 'DM Sans', sans-serif; } #sampFx .sfx-oct span { min-width: 30px; text-align: center; font-size: 1rem; }
 #sampFx .sfx-inst { width: 100%; height: 36px; border-radius: 6px; border: none; background: #333; color: #fff; font: 800 0.8rem 'DM Sans', sans-serif; padding: 0 8px; }
@@ -3298,7 +3301,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 20:17:10 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 20:29:17 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7557,25 +7560,44 @@ function _sampFxSet(tr, st) { try { if (!!trackChink[tr] !== !!st.en) _setChink(
 // SAMPLE ENVELOPE + TRIM, per direct request (in the sample window): the take's ORIGINAL is kept (oL/oR) and what plays is made from it —
 // a fade-in up to the ATTACK point, the body at the SUSTAIN level, a fade-out from the RELEASE point to the end — and, if it ran past 4 bars,
 // it can be cut to exactly 4 (with a tiny fade so the cut never clicks). Nothing is lost: drag back / untrim and it's all there.
+// TRANSIENTS + Q, per direct request: the take's hits are found (energy jumps on a 2.5ms grid, at least ~70ms apart, each one walked back to
+// where its rise begins); Q then moves every hit onto the NEAREST 16TH — the take is cut into slices at its hits and each slice is placed on
+// its 16th (no stretching, so nothing changes pitch): a slice that now has less room is cut short with a tiny fade, one with more room fades
+// out and leaves a gap. Works on the ORIGINAL take, so Q off puts it all back; the envelope and the 4-bar trim apply after it.
+function _sampTransients(S) { const L = S.oL || S.L, R = S.oR || S.R, n = S.oLen || S.len; if (S._trn && S._trn.n === n) return S._trn.t;
+  const hop = Math.max(32, Math.round(0.0025 * S.rate)), F = Math.floor(n / hop), e = new Float32Array(F); let pk = 0;
+  for (let f = 0; f < F; f++) { let a = 0; for (let i = f * hop, j = i + hop; i < j; i++) { const v = 0.5 * (L[i] + R[i]); a += v * v; } e[f] = Math.sqrt(a / hop); if (e[f] > pk) pk = e[f]; }
+  const out = [], gap = Math.round(0.07 * S.rate / hop), floor = Math.max(pk * 0.08, 0.002), lb = Math.round(0.03 * S.rate / hop); let last = -1e9;
+  for (let f = 1; f < F; f++) { if (e[f] < floor || f - last < gap) continue; let mn = 1e9; for (let k = Math.max(0, f - lb); k < f; k++) if (e[k] < mn) mn = e[k];
+    if (e[f] > mn * 2.2 + floor * 0.25 && e[f] > e[f - 1] * 1.25) { let g = f; while (g > 0 && f - g < 8 && e[g - 1] < e[g] * 0.97 && e[g - 1] > mn * 1.05) g--; out.push(g * hop); last = f; } }
+  S._trn = { n, t: out }; return out; }
+function _sampQuantBase(S) { let sd = 0.125; try { sd = stepDuration(); } catch (e) {} const n = S.oLen || S.len, sN = sd * S.rate, key = n + '|' + sN.toFixed(1);
+  if (S._qb && S._qb.key === key) return S._qb; const T = _sampTransients(S), L = S.oL || S.L, R = S.oR || S.R;
+  const src = [0], dst = [0]; for (const t of T) { const q = Math.round(Math.round(t / sN) * sN); if (q <= dst[dst.length - 1] || q >= n || t <= src[src.length - 1]) continue; src.push(t); dst.push(q); }
+  const oL = new Float32Array(n), oR = new Float32Array(n), fi = Math.max(1, Math.round(0.0006 * S.rate)), fo = Math.round(0.005 * S.rate);
+  for (let k = 0; k < src.length; k++) { const s0 = src[k], s1 = k + 1 < src.length ? src[k + 1] : n, d0 = dst[k], d1 = k + 1 < dst.length ? dst[k + 1] : n, m = Math.min(s1 - s0, d1 - d0);
+    for (let i = 0; i < m; i++) { let g = 1; if (k > 0 && i < fi) g = i / fi; if (i > m - fo && (m < d1 - d0 || m < s1 - s0)) g *= Math.max(0, (m - i) / fo); oL[d0 + i] = L[s0 + i] * g; oR[d0 + i] = R[s0 + i] * g; } }
+  S._qb = { key, L: oL, R: oR, src, dst }; return S._qb; }
 function _sampEnvOf(S) { const e = S.env || {}; return { a: Math.max(0, Math.min(1, e.a || 0)), r: Math.max(0, Math.min(1, e.r == null ? 1 : e.r)), s: Math.max(0.05, Math.min(1, e.s == null ? 1 : e.s)) }; }
 function _sampOrigSteps(S) { const n = S.oLen || S.len; let sd = 0.125; try { sd = stepDuration(); } catch (e) {} return Math.ceil(n / S.rate / (16 * sd) - 0.02) * 16; }
 function _sampTrimLen(S) { const n = S.oLen || S.len; if (!S.trim) return n; let sd = 0.125; try { sd = stepDuration(); } catch (e) {} return Math.min(n, Math.round(64 * sd * S.rate)); }
-function _sampRender(S, keepMidi) { if (!S || !S.L) return; if (!S.oL) { S.oL = S.L; S.oR = S.R; S.oLen = S.len; }
+function _sampRender(S, remidi) { if (!S || !S.L) return; if (!S.oL) { S.oL = S.L; S.oR = S.R; S.oLen = S.len; } const QB = S.q ? _sampQuantBase(S) : null, bL = QB ? QB.L : S.oL, bR = QB ? QB.R : S.oR;
   const oldSteps = _sampLoopSteps(S), n = _sampTrimLen(S), E = _sampEnvOf(S), A = Math.round(E.a * n), Rs = Math.round(Math.max(E.a, E.r) * n), L = new Float32Array(n), R = new Float32Array(n);
   const cut = n < S.oLen ? Math.min(n, Math.round(0.008 * S.rate)) : 0;
-  for (let i = 0; i < n; i++) { let g = E.s; if (i < A) { const x = i / A; g *= x * x; } if (i >= Rs && n > Rs) { const x = (n - i) / (n - Rs); g *= x * x; } if (cut && i >= n - cut) g *= (n - i) / cut; L[i] = S.oL[i] * g; R[i] = S.oR[i] * g; }
+  for (let i = 0; i < n; i++) { let g = E.s; if (i < A) { const x = i / A; g *= x * x; } if (i >= Rs && n > Rs) { const x = (n - i) / (n - Rs); g *= x * x; } if (cut && i >= n - cut) g *= (n - i) / cut; L[i] = bL[i] * g; R[i] = bR[i] * g; }
   S.L = L; S.R = R; S.len = n; S.bufs = null; S._peaks = null; S._ver = (S._ver || 0) + 1;
-  if (_sampLoopSteps(S) !== oldSteps) { S.loopMidi = null; try { _sampConvert(S.n, null, true); } catch (e) {} }
+  if (remidi || _sampLoopSteps(S) !== oldSteps) { S.loopMidi = null; try { _sampConvert(S.n, null, true); } catch (e) {} }
   try { _sampDbPut(S); } catch (e) {} try { markModified(); } catch (e) {} for (let t = 0; t < NUM_TRACKS; t++) if (_sampOf(t) === S) { try { _sampWaveDraw(t); } catch (e) {} } }
 function _sampEnvPaint(cv, S) { const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return; const dpr = window.devicePixelRatio || 1; if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   const mono = document.body.classList.contains('mono') || document.body.classList.contains('gray-mode'), fg = mono ? '#000' : '#fff';
-  const oL = S.oL || S.L, oR = S.oR || S.R, on = S.oLen || S.len; if (!S._opk || S._opk.n !== on) { const B = 300, pk = new Float32Array(B); let mx = 0; for (let b = 0; b < B; b++) { const a = Math.floor(b * on / B), e = Math.floor((b + 1) * on / B); let m = 0; for (let i = a; i < e; i += 8) { const v = Math.abs(oL[i]) + Math.abs(oR[i]); if (v > m) m = v; } pk[b] = m; if (m > mx) mx = m; } if (mx > 0) for (let b = 0; b < B; b++) pk[b] /= mx; S._opk = { n: on, pk }; }
+  const QB = S.q ? _sampQuantBase(S) : null, oL = QB ? QB.L : (S.oL || S.L), oR = QB ? QB.R : (S.oR || S.R), on = S.oLen || S.len, pkey = on + (QB ? QB.key : ''); if (!S._opk || S._opk.n !== pkey) { const B = 300, pk = new Float32Array(B); let mx = 0; for (let b = 0; b < B; b++) { const a = Math.floor(b * on / B), e = Math.floor((b + 1) * on / B); let m = 0; for (let i = a; i < e; i += 8) { const v = Math.abs(oL[i]) + Math.abs(oR[i]); if (v > m) m = v; } pk[b] = m; if (m > mx) mx = m; } if (mx > 0) for (let b = 0; b < B; b++) pk[b] /= mx; S._opk = { n: pkey, pk }; }
   const pk = S._opk.pk, B = pk.length, n = _sampTrimLen(S), kx = n / on * W, E = _sampEnvOf(S), mid = H / 2, top = 8, amp = mid - top;
   const env = f => { let v = E.s; if (f < E.a) v *= (f / E.a) * (f / E.a); const rr = Math.max(E.a, E.r); if (f >= rr && rr < 1) { const x = (1 - f) / (1 - rr); v *= x * x; } return v; };
   for (let b = 0; b < B; b++) { const x = b / B * W, f = x / kx, h = Math.max(1, pk[b] * amp); g.globalAlpha = 0.22; g.fillStyle = fg; g.fillRect(x, mid - h, W / B + 0.6, h * 2);
     if (x < kx) { const h2 = Math.max(0.5, pk[b] * env(Math.min(1, f)) * amp); g.globalAlpha = 0.9; g.fillRect(x, mid - h2, W / B + 0.6, h2 * 2); } }
   let sd = 0.125; try { sd = stepDuration(); } catch (e) {} const bar = 16 * sd * S.rate / on * W; g.globalAlpha = 0.35; g.fillStyle = fg; for (let k = 1; k * bar < W; k++) g.fillRect(Math.round(k * bar), 0, 1, 5); // (bar ticks)
+  { const TT = QB ? QB.dst.slice(1) : _sampTransients(S); g.globalAlpha = 0.8; g.fillStyle = QB ? '#f8ff00' : fg; if (QB && mono) g.fillStyle = fg; for (const t of TT) { const x = t / on * W; g.beginPath(); g.moveTo(x - 3.5, H); g.lineTo(x + 3.5, H); g.lineTo(x, H - 6); g.fill(); } } // (the TRANSIENTS — little marks along the bottom; yellow once Q has put them on the 16ths)
   if (kx < W - 1) { g.globalAlpha = 0.55; g.fillStyle = '#e0201c'; g.fillRect(kx - 1, 0, 2, H); }
   const ax = E.a * kx, rx = Math.max(E.a, E.r) * kx, yS = top + (1 - E.s) * (H - 2 * top);
   g.globalAlpha = 1; g.strokeStyle = fg; g.lineWidth = 2; g.beginPath(); g.moveTo(0, H - top); g.lineTo(ax, yS); g.lineTo(rx, yS); g.lineTo(kx, H - top); g.stroke();
@@ -7588,7 +7610,7 @@ function _openSampFx(tr) { const S = _sampOf(tr); if (!S) { _openTrackFx(tr); re
     const xf = Math.max(0, Math.min(1, S.xf || 0));
     w.innerHTML = `<div class="sfx-head"><input class="sfx-name" type="text" maxlength="18" value="${(S.name || 'SAMPLE').replace(/"/g, '')}" aria-label="sample name"><button class="sfx-x" type="button">✕</button></div>
       <div class="sfx-lab sfx-xlab"><span>SAMPLE</span><span>MIDI</span></div><div class="sfx-xf" style="--xf:${xf}"><i></i><b></b></div>
-      <div class="sfx-lab sfx-xlab"><span>ENVELOPE</span><span class="sfx-envreset" role="button">RESET</span></div><canvas class="sfx-env"></canvas>${_sampOrigSteps(S) > 64 ? `<button type="button" class="sfx-trim${S.trim ? ' on' : ''}">${S.trim ? '✓ TRIMMED TO 4 BARS' : 'TRIM TO 4 BARS'} <small>(${_sampOrigSteps(S) / 16} BARS LONG)</small></button>` : ''}
+      <div class="sfx-lab sfx-xlab"><span>ENVELOPE</span><span class="sfx-envreset" role="button">RESET</span></div><canvas class="sfx-env"></canvas><div class="sfx-qrow"><button type="button" class="sfx-q${S.q ? ' on' : ''}">Q</button>${_sampOrigSteps(S) > 64 ? `<button type="button" class="sfx-trim${S.trim ? ' on' : ''}">${S.trim ? '✓ TRIMMED TO 4 BARS' : 'TRIM TO 4 BARS'} <small>(${_sampOrigSteps(S) / 16} BARS LONG)</small></button>` : `<span class="sfx-qinfo">${_sampTransients(S).length} HITS FOUND</span>`}</div>
       <div class="sfx-lab">MIDI OCTAVE</div><div class="sfx-oct"><button type="button" data-o="-1">−</button><span>${oct > 0 ? '+' + oct : oct}</span><button type="button" data-o="1">+</button></div>
       <div class="sfx-lab">MIDI INSTRUMENT</div><select class="sfx-inst">${keys.map(k => `<option value="${k}"${k === mi ? ' selected' : ''}>${INSTRUMENTS[k].name}</option>`).join('')}</select>
       <div class="sfx-lab">EFFECTS</div><div class="sfx-fx">${['en', 'dl', 'ds', 'bc', 'rv'].map(k => `<button type="button" data-k="${k}" class="${st[k] ? 'on' : ''}">${k.toUpperCase()}</button>`).join('')}</div>
@@ -7607,6 +7629,7 @@ function _openSampFx(tr) { const S = _sampOf(tr); if (!S) { _openTrackFx(tr); re
       cv.addEventListener('pointermove', e => { if (!dr) return; const p = pos(e), E = S.env; if (dr.k === 'a') E.a = Math.min(p.f, E.r); else E.r = Math.max(E.a, p.f); E.s = Math.max(0.05, Math.min(1, dr.s + (p.v - dr.v0))); _sampEnvPaint(cv, S); });
       const up = () => { if (!dr) return; dr = null; _sampRender(S); _sampEnvPaint(cv, S); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
       w.querySelector('.sfx-envreset').addEventListener('click', e => { e.stopPropagation(); S.env = null; _sampRender(S); _sampEnvPaint(cv, S); });
+      w.querySelector('.sfx-q').addEventListener('click', e => { e.stopPropagation(); S.q = !S.q; _sampRender(S, true); build(); }); // Q: hits onto the nearest 16ths (again: back as played)
       const tb = w.querySelector('.sfx-trim'); if (tb) tb.addEventListener('click', e => { e.stopPropagation(); S.trim = !S.trim; _sampRender(S); build(); }); }
     w.querySelectorAll('.sfx-oct button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); S.oct = Math.max(-2, Math.min(2, (S.oct || 0) + (+b.dataset.o))); try { _sampDbPut(S); } catch (er) {} try { markModified(); } catch (er) {} build(); }));
     w.querySelector('.sfx-inst').addEventListener('change', e => { S.midiInst = e.target.value; try { _sampDbPut(S); } catch (er) {} try { markModified(); } catch (er) {} });
@@ -7821,13 +7844,13 @@ function _sampGC() { if (window._autosaveDeclinedPending || window._autosaveRest
 // in the phone's browser database (IndexedDB — room for plenty of audio, unlike the session save), and loaded back in at startup, before a
 // RESTORE puts the tracks back. Ones no longer used by the saved session (tracks, slots, tapes) are cleared out of it.
 function _sampDB() { if (!window._sampDbP) window._sampDbP = new Promise((res, rej) => { try { const r = indexedDB.open('sifiSamples', 1); r.onupgradeneeded = () => { try { r.result.createObjectStore('s', { keyPath: 'n' }); } catch (e) {} }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); return window._sampDbP; }
-function _sampDbPut(S) { try { _sampDB().then(db => { try { db.transaction('s', 'readwrite').objectStore('s').put({ n: S.n, L: S.L, R: S.R, rate: S.rate, lvl: S.lvl, len: S.len, at: S.at, kind: S.kind, name: S.name, midi: S.midi || null, sampState: S.sampState || null, xf: S.xf || 0, loopMidi: S.loopMidi || null, oct: S.oct || 0, midiInst: S.midiInst || 'jibul', oL: S.oL || null, oR: S.oR || null, oLen: S.oLen || 0, env: S.env || null, trim: !!S.trim }); } catch (e) {} }).catch(() => {}); } catch (e) {} }
+function _sampDbPut(S) { try { _sampDB().then(db => { try { db.transaction('s', 'readwrite').objectStore('s').put({ n: S.n, L: S.L, R: S.R, rate: S.rate, lvl: S.lvl, len: S.len, at: S.at, kind: S.kind, name: S.name, midi: S.midi || null, sampState: S.sampState || null, xf: S.xf || 0, loopMidi: S.loopMidi || null, oct: S.oct || 0, midiInst: S.midiInst || 'jibul', oL: S.oL || null, oR: S.oR || null, oLen: S.oLen || 0, env: S.env || null, trim: !!S.trim, q: !!S.q }); } catch (e) {} }).catch(() => {}); } catch (e) {} }
 function _sampDbDel(n) { try { _sampDB().then(db => { try { db.transaction('s', 'readwrite').objectStore('s').delete(n); } catch (e) {} }).catch(() => {}); } catch (e) {} }
 window._sampLoadP = (() => { try { if (!window.indexedDB) return Promise.resolve(); } catch (e) { return Promise.resolve(); }
   let saved = ''; try { saved = localStorage.getItem('_sifiAutosave') || ''; } catch (e) {}
   return _sampDB().then(db => new Promise(res => { try { const q = db.transaction('s', 'readonly').objectStore('s').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); } catch (e) { res([]); } })).then(list => {
     list.forEach(o => { if (!o || !o.n) return; /* (every saved recording comes back — the SAMPLES window lists them all) */
-      const kind = o.kind === 'trk' ? 'trk' : 'mic', nm = o.name || ((kind === 'mic' ? 'MIC ' : 'SAMPLED ') + o.n); if (kind === 'mic') { try { const dm = _sampDualMono(o.L, o.R, o.len); o.L = dm[0]; o.R = dm[1]; } catch (e) {} } /* (ones saved before the fix are centred too) */ window._sampBufs[o.n] = { L: o.L, R: o.R, rate: o.rate, lvl: o.lvl || 1, len: o.len, n: o.n, at: o.at, kind, name: nm, midi: o.midi || null, sampState: o.sampState || null, xf: o.xf || 0, loopMidi: o.loopMidi || null, oct: o.oct || 0, midiInst: o.midiInst || 'jibul' }; if (o.oL && o.oLen) { const B = window._sampBufs[o.n]; B.oL = o.oL; B.oR = o.oR; B.oLen = o.oLen; B.env = o.env || null; B.trim = !!o.trim; }
+      const kind = o.kind === 'trk' ? 'trk' : 'mic', nm = o.name || ((kind === 'mic' ? 'MIC ' : 'SAMPLED ') + o.n); if (kind === 'mic') { try { const dm = _sampDualMono(o.L, o.R, o.len); o.L = dm[0]; o.R = dm[1]; } catch (e) {} } /* (ones saved before the fix are centred too) */ window._sampBufs[o.n] = { L: o.L, R: o.R, rate: o.rate, lvl: o.lvl || 1, len: o.len, n: o.n, at: o.at, kind, name: nm, midi: o.midi || null, sampState: o.sampState || null, xf: o.xf || 0, loopMidi: o.loopMidi || null, oct: o.oct || 0, midiInst: o.midiInst || 'jibul' }; if (o.oL && o.oLen) { const B = window._sampBufs[o.n]; B.oL = o.oL; B.oR = o.oR; B.oLen = o.oLen; B.env = o.env || null; B.trim = !!o.trim; B.q = !!o.q; }
       { const C = (window._sampKindN = window._sampKindN || { mic: 0, trk: 0 }), m = /(\d+)$/.exec(nm); if (m && +m[1] > C[kind]) C[kind] = +m[1]; } // (the numbering carries on from the saved ones)
       INSTRUMENTS['samp' + o.n] = { name: nm, soft: null, accent: null, group: 'sample' }; if (o.n > _sampCount) _sampCount = o.n; });
   }).catch(() => {}); })();
