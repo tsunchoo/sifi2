@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-05 20:29:17 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-06 17:35:57 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -518,7 +518,7 @@ html body:not(#_n1):not(#_n2):not(#_n3):not(#_n4):not(#_n5):not(#_n6):not(#_n7) 
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampFx .sfx-env, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampFx .sfx-env { background: #eee !important; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampFx .sfx-trim, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampFx .sfx-trim { border-color: #000 !important; color: #000 !important; } html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampFx .sfx-trim.on, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampFx .sfx-trim.on { background: #000 !important; color: #fff !important; }
 #sampFx .sfx-qrow { display: flex; gap: 6px; margin-top: 6px; align-items: center; } #sampFx .sfx-qrow .sfx-trim { flex: 1; margin-top: 0; } #sampFx .sfx-qinfo { flex: 1; opacity: 0.55; font-size: 0.6rem; }
-#sampFx .sfx-q { width: 52px; flex: 0 0 52px; height: 36px; border: 2px solid #fff; border-radius: 6px; background: transparent; color: #fff; font: 800 1rem/1 'DM Sans', sans-serif; } #sampFx .sfx-q.on { background: #fff; color: #111; }
+#sampFx .sfx-qrow .sfx-inst { flex: 1; width: auto; min-width: 0; } #sampFx .sfx-q { padding: 0; width: 52px; flex: 0 0 52px; display: flex; align-items: center; justify-content: center; height: 36px; border: 2px solid #fff; border-radius: 6px; background: transparent; color: #fff; font: 800 1rem/1 'DM Sans', sans-serif; } #sampFx .sfx-q.on { background: #fff; color: #111; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampFx .sfx-q, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampFx .sfx-q { border-color: #000 !important; color: #000 !important; } html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampFx .sfx-q.on, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampFx .sfx-q.on { background: #000 !important; color: #fff !important; }
 #sampFx .sfx-lab { opacity: 0.55; font-size: 0.6rem; margin: 12px 0 6px; }
 #sampFx .sfx-oct { display: flex; align-items: center; gap: 10px; } #sampFx .sfx-oct button { width: 38px; height: 34px; border: none; border-radius: 6px; background: #333; color: #fff; font: 800 1.1rem/1 'DM Sans', sans-serif; } #sampFx .sfx-oct span { min-width: 30px; text-align: center; font-size: 1rem; }
@@ -3301,7 +3301,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-05 20:29:17 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-06 17:35:57 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7431,7 +7431,7 @@ function _sampAddTrack(S) {
 INSTRUMENTS.samp0 = { name: 'EMPTY SAMPLE', soft: null, accent: null, group: 'sample' }; window._sampEmptyOrder = [];
 function _sampDelete(tr, quiet) {
   try { _sampSilence(tr); } catch (e) {}
-  const k = trackInstruments[tr]; if (!_isSampKey(k) || k === 'samp0') return false; try { const S0 = window._sampBufs[+k.slice(4)]; if (S0) S0.deleted = true; } catch (e) {} // (swiped away = really gone, once nothing else uses it)
+  const k = trackInstruments[tr]; if (!_isSampKey(k) || k === 'samp0') return false; try { const S0 = window._sampBufs[+k.slice(4)]; if (S0) { S0.deleted = true; _sampDbPut(S0); } } catch (e) {} // (swiped away = really gone, once nothing else uses it)
   try { const pv = _sampVoice[tr]; if (pv) { pv.g.gain.cancelScheduledValues(0); pv.g.gain.value = 0; pv.src.stop(); } } catch (e) {} delete _sampVoice[tr];
   trackInstruments[tr] = 'samp0'; grid[tr].fill(0); trackLegatoLen[tr] = {};
   window._sampEmptyOrder = window._sampEmptyOrder.filter(t => t !== tr); window._sampEmptyOrder.push(tr);
@@ -7471,7 +7471,7 @@ function _sampWaveDraw(tr) { try { _sampNameMark(tr); } catch (e) {} const lane 
   lane.classList.toggle('samp-wave-lane', !!S); // (its note markers give way to the waveform — see the CSS)
   if (!S || lane.offsetParent === null) { if (cv) { cv.remove(); } return; }
   const r = cellsEl.getBoundingClientRect(); if (r.width < 20 || r.height < 6) return; let sd = 0.125; try { sd = stepDuration(); } catch (e) {}
-  const loop = _sampLoopOn(tr), LS = _sampLoopSteps(S), off = ((trackOffset[tr] || 0) % NUM_STEPS + NUM_STEPS) % NUM_STEPS, sig = [S.n, grid[tr].join(''), Math.round(r.width), Math.round(r.height), LS, sd.toFixed(4), loop, off, S._ver || 0].join('|');
+  const loop = _sampLoopOn(tr), LS = _sampLoopSteps(S), off = ((trackOffset[tr] || 0) % NUM_STEPS + NUM_STEPS) % NUM_STEPS, sig = [S.n, grid[tr].join(''), Math.round(r.width), Math.round(r.height), LS, sd.toFixed(4), loop, off, S._ver || 0, S.loopMidi ? S.loopMidi.steps + ':' + S.loopMidi.notes.map(n => n.s + '.' + n.len + (n.acc ? 'a' : '')).join(',') : '-'].join('|');
   if (cv && cv._sig === sig) return;
   if (!cv) { cv = document.createElement('canvas'); cv.className = 'samp-wave'; if (getComputedStyle(cellsEl).position === 'static') cellsEl.style.position = 'relative'; cellsEl.appendChild(cv); }
   const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(r.width), H = Math.round(r.height); cv.width = W * dpr; cv.height = H * dpr; cv._sig = sig; cv._W = W; cv._H = H; cv._dpr = dpr; cv._tr = tr;
@@ -7479,10 +7479,12 @@ function _sampWaveDraw(tr) { try { _sampNameMark(tr); } catch (e) {} const lane 
   const seg = (x0, x1, t1) => { /* the sample's first t1 seconds laid out from x0 to x1 */ for (let x = Math.max(0, Math.floor(x0)); x < Math.min(W, x1); x++) { const f0 = (x - x0) / (x1 - x0), f1 = (x + 1 - x0) / (x1 - x0), b0 = Math.floor(f0 * t1 / secs * B), b1 = Math.max(b0 + 1, Math.floor(f1 * t1 / secs * B));
       if (b0 >= B) break; let m = 0; for (let b = b0; b < Math.min(B, b1); b++) if (P[b] > m) m = P[b]; cols[x] = Math.max(0.75, m * amp); } };
   /* HOLD + DRAG slides it like any track's notes, per direct request — it's drawn from where the track's OFFSET puts it, wrapping round the lane */
-  if (loop) { const loopSec = LS * sd, x0 = off * cw, w = W * Math.min(1, secs / loopSec), t1 = Math.min(secs, loopSec); seg(x0, x0 + w, t1); if (x0 + w > W) seg(x0 - W, x0 - W + w, t1); }
+  const nb = [], M = S.loopMidi && S.loopMidi.steps === LS ? S.loopMidi.notes : []; /* THE MIDI NOTES back in the row, per direct request — over the waveform (now faint) */
+  const notesAt = (x0, pxPerStep, maxS) => { for (const nt of M) { if (nt.s >= maxS) continue; const a = x0 + nt.s * pxPerStep, b = x0 + Math.min(nt.s + nt.len, maxS) * pxPerStep; nb.push([a, b, !!nt.acc]); if (b > W) nb.push([a - W, b - W, !!nt.acc]); } };
+  if (loop) { const loopSec = LS * sd, x0 = off * cw, w = W * Math.min(1, secs / loopSec), t1 = Math.min(secs, loopSec); seg(x0, x0 + w, t1); if (x0 + w > W) seg(x0 - W, x0 - W + w, t1); notesAt(x0, W / LS, LS); }
   else { const hits = []; for (let i = 0; i < NUM_STEPS; i++) if (grid[tr][i] > 0) hits.push((i + off) % NUM_STEPS); hits.sort((a, b) => a - b);
-    hits.forEach((h, k) => { const nx = k + 1 < hits.length ? hits[k + 1] : NUM_STEPS + hits[0], span = nx - h, t1 = Math.min(secs, span * sd), w = W * (t1 / sd) / NUM_STEPS; seg(h * cw, h * cw + w, t1); if (h * cw + w > W) seg(h * cw - W, h * cw - W + w, t1); }); }
-  cv._cols = cols; cv._hi = null; _sampWavePaint(cv, true); }
+    hits.forEach((h, k) => { const nx = k + 1 < hits.length ? hits[k + 1] : NUM_STEPS + hits[0], span = nx - h, t1 = Math.min(secs, span * sd), w = W * (t1 / sd) / NUM_STEPS; seg(h * cw, h * cw + w, t1); if (h * cw + w > W) seg(h * cw - W, h * cw - W + w, t1); notesAt(h * cw, cw, span); }); }
+  cv._nb = nb; cv._cols = cols; cv._hi = null; _sampWavePaint(cv, true); }
 // THE WAVEFORM IS THE SAMPLE TRACK'S NOTES, per direct request: drawn in the notes' own colour (whatever the display mode gives them), and the
 // PLAYHEAD shows only THROUGH it — the stretch of waveform under the playhead's cell lights in the play-flash colour, nothing else does
 function _sampWavePaint(cv, force) { const lane = document.getElementById(`lane-${cv._tr}`); if (!lane || !cv._cols) return;
@@ -7492,15 +7494,17 @@ function _sampWavePaint(cv, force) { const lane = document.getElementById(`lane-
     if (!col || col === 'rgba(0, 0, 0, 0)' || col === 'transparent') col = getComputedStyle(document.body).getPropertyValue('--text').trim() || '#000'; cv._col = col;
     cv._flash = getComputedStyle(document.body).getPropertyValue('--play-flash-color').trim() || '#f8ff00'; }
   const cols = cv._cols, a = hi >= 0 ? Math.floor(hi * cw) : -1, b = hi >= 0 ? Math.ceil((hi + 1) * cw) : -1;
-  g.fillStyle = cv._col; for (let x = 0; x < W; x++) { const h = cols[x]; if (h > 0 && !(x >= a && x < b)) g.fillRect(x, mid - h, 1, h * 2); }
-  if (a >= 0) { g.fillStyle = cv._flash; for (let x = Math.max(0, a); x < Math.min(W, b); x++) { const h = cols[x]; if (h > 0) g.fillRect(x, mid - h, 1, h * 2); } } }
+  const NB = cv._nb || [], nh = Math.max(4, Math.min(H * 0.42, 16)), rr = (x0, x1, h, al) => { const w = Math.max(2, x1 - x0 - 1.5), r = Math.min(h / 2, w / 2, 5); g.globalAlpha = al; g.beginPath(); if (g.roundRect) g.roundRect(x0, mid - h / 2, w, h, r); else g.rect(x0, mid - h / 2, w, h); g.fill(); };
+  const paint = (wcol, ncol, wal) => { g.fillStyle = wcol; g.globalAlpha = wal; for (let x = 0; x < W; x++) { const h = cols[x]; if (h > 0) g.fillRect(x, mid - h, 1, h * 2); } g.fillStyle = ncol; for (const n of NB) rr(n[0], n[1], n[2] ? nh : nh * 0.72, n[2] ? 1 : 0.7); g.globalAlpha = 1; };
+  paint(cv._col, cv._col, NB.length ? 0.25 : 1); /* (the waveform at 25% once there are notes to show) */
+  if (a >= 0) { g.save(); g.beginPath(); g.rect(a, 0, b - a, H); g.clip(); g.clearRect(a, 0, b - a, H); paint(cv._flash, cv._flash, NB.length ? 0.4 : 1); g.restore(); } } /* (the PLAYHEAD lights whatever's under it — notes and waveform) */
 setInterval(() => { try { for (let t = 0; t < NUM_TRACKS; t++) _sampWaveDraw(t); } catch (e) {} }, 500);
 (function _sampWaveTick() { try { document.querySelectorAll('canvas.samp-wave').forEach(cv => _sampWavePaint(cv, false)); } catch (e) {} requestAnimationFrame(_sampWaveTick); })(); // (the playhead through the waveform, every frame — only redrawn when it moves)
 // A BIG BEAT COUNTER WHILE RECORDING, per direct request (the music is silent then, so there's nothing to keep time to): the beat of the
 // bar (1–4), huge, flashing on every beat in time with the tempo, the bar number above it — on the audio clock, from ● REC
 function _recCounterStart(T0, q) { _recCounterStop(); const el = document.createElement('div'); el.id = 'recCounter'; el.innerHTML = '<div class="rc-bar"></div><div class="rc-beat"></div>'; document.body.appendChild(el); document.body.classList.add('rec-counting'); /* (it takes the ● REC badge's place) */
   let last = -1; const tick = () => { if (!document.getElementById('recCounter')) return; const t = ctx.currentTime - T0, k = Math.floor(t / q + 0.0001);
-    if (k >= 0 && k !== last) { last = k; el.querySelector('.rc-beat').textContent = String(k % 4 + 1); el.querySelector('.rc-bar').textContent = '● REC · BAR ' + (Math.floor(k / 4) + 1); el.classList.toggle('down', k % 4 === 0); el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
+    if (k >= 0 && k !== last) { last = k; el.querySelector('.rc-beat').textContent = String(k % 4 + 1); el.querySelector('.rc-bar').textContent = 'RECORDING… · BAR ' + (Math.floor(k / 4) + 1); el.classList.toggle('down', k % 4 === 0); el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
     window._recCounterRaf = requestAnimationFrame(tick); }; tick(); }
 function _recCounterStop() { cancelAnimationFrame(window._recCounterRaf || 0); document.body.classList.remove('rec-counting'); const el = document.getElementById('recCounter'); if (el) el.remove(); }
 function _sampLoopSteps(S) { let sd = 0.125; try { sd = stepDuration(); } catch (e) {} const sec = S.len / S.rate; return Math.max(16, Math.min(128, Math.ceil(sec / (16 * sd) - 0.02) * 16)); } // LOOPS IN WHOLE BARS, per direct request: 1 bar, or 2 if it runs past the bar, 3 past two… (was rounded to the beat)
@@ -7539,7 +7543,7 @@ function _sampLoopStep(step, t) { // (called by the scheduler for every 16th it 
       for (const nt of M.notes) if (nt.s === rel) { try { _midiTwinPlay(S.midiInst || 'jibul', nt.f * Math.pow(2, S.oct || 0), nt.len * sd, !!nt.acc, t, tr, N && N.j); } catch (e) {} } } } } }
 // EVERY SAMPLE HAS ITS JIBUL TWIN READY, per direct request: any sample without one (recorded before this, or made at another tempo) gets it
 // worked out quietly in the background, one at a time, a few seconds after start-up — so wherever a sample is chosen, it arrives as a mixer track
-function _sampTwinAll() { const todo = Object.values(window._sampBufs || {}).filter(S => S && S.L && !S.deleted && !(S.loopMidi && S.loopMidi.steps === _sampLoopSteps(S)));
+function _sampTwinAll() { const todo = Object.values(window._sampBufs || {}).filter(S => S && S.L && !S.deleted && !(S.loopMidi && S.loopMidi.steps === _sampLoopSteps(S) && S.loopMidi.v === 2));
   const next = () => { const S = todo.shift(); if (!S) return; _sampConvert(S.n, () => setTimeout(next, 150), true); }; next(); }
 setTimeout(() => { try { (window._sampLoadP || Promise.resolve()).then(() => setTimeout(_sampTwinAll, 2500)); } catch (e) {} }, 0);
 // THE MIDI TWIN'S OWN INSTRUMENT, per direct request (JIBUL by default — picked in the sample's FX window): any tonal instrument can play it.
@@ -7610,9 +7614,9 @@ function _openSampFx(tr) { const S = _sampOf(tr); if (!S) { _openTrackFx(tr); re
     const xf = Math.max(0, Math.min(1, S.xf || 0));
     w.innerHTML = `<div class="sfx-head"><input class="sfx-name" type="text" maxlength="18" value="${(S.name || 'SAMPLE').replace(/"/g, '')}" aria-label="sample name"><button class="sfx-x" type="button">✕</button></div>
       <div class="sfx-lab sfx-xlab"><span>SAMPLE</span><span>MIDI</span></div><div class="sfx-xf" style="--xf:${xf}"><i></i><b></b></div>
-      <div class="sfx-lab sfx-xlab"><span>ENVELOPE</span><span class="sfx-envreset" role="button">RESET</span></div><canvas class="sfx-env"></canvas><div class="sfx-qrow"><button type="button" class="sfx-q${S.q ? ' on' : ''}">Q</button>${_sampOrigSteps(S) > 64 ? `<button type="button" class="sfx-trim${S.trim ? ' on' : ''}">${S.trim ? '✓ TRIMMED TO 4 BARS' : 'TRIM TO 4 BARS'} <small>(${_sampOrigSteps(S) / 16} BARS LONG)</small></button>` : `<span class="sfx-qinfo">${_sampTransients(S).length} HITS FOUND</span>`}</div>
+      ${_sampOrigSteps(S) > 64 ? `<button type="button" class="sfx-trim${S.trim ? ' on' : ''}">${S.trim ? '✓ TRIMMED TO 4 BARS' : 'TRIM TO 4 BARS'} <small>(${_sampOrigSteps(S) / 16} BARS LONG)</small></button>` : ''}
       <div class="sfx-lab">MIDI OCTAVE</div><div class="sfx-oct"><button type="button" data-o="-1">−</button><span>${oct > 0 ? '+' + oct : oct}</span><button type="button" data-o="1">+</button></div>
-      <div class="sfx-lab">MIDI INSTRUMENT</div><select class="sfx-inst">${keys.map(k => `<option value="${k}"${k === mi ? ' selected' : ''}>${INSTRUMENTS[k].name}</option>`).join('')}</select>
+      <div class="sfx-lab">MIDI INSTRUMENT</div><div class="sfx-qrow"><select class="sfx-inst">${keys.map(k => `<option value="${k}"${k === mi ? ' selected' : ''}>${INSTRUMENTS[k].name}</option>`).join('')}</select><button type="button" class="sfx-q" aria-label="Convert to an instrument track" title="CONVERT"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 12h15M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/></svg></button></div>
       <div class="sfx-lab">EFFECTS</div><div class="sfx-fx">${['en', 'dl', 'ds', 'bc', 'rv'].map(k => `<button type="button" data-k="${k}" class="${st[k] ? 'on' : ''}">${k.toUpperCase()}</button>`).join('')}</div>
       <div class="sfx-row2"><button type="button" class="sfx-solo${trackSolo[tr] ? ' on' : ''}">SOLO</button><button type="button" class="sfx-rerec">DELETE + RE-RECORD</button></div>`;
     w.querySelector('.sfx-x').addEventListener('click', e => { e.stopPropagation(); _closeSampFx(); });
@@ -7623,13 +7627,8 @@ function _openSampFx(tr) { const S = _sampOf(tr); if (!S) { _openTrackFx(tr); re
       fx.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); dn = true; try { fx.setPointerCapture(e.pointerId); } catch (er) {} setX(e); });
       fx.addEventListener('pointermove', e => { if (dn) setX(e); });
       const up = () => { if (!dn) return; dn = false; try { _sampDbPut(S); } catch (er) {} try { markModified(); } catch (er) {} }; fx.addEventListener('pointerup', up); fx.addEventListener('pointercancel', up); }
-    { const cv = w.querySelector('.sfx-env'); requestAnimationFrame(() => _sampEnvPaint(cv, S)); let dr = null; /* THE ENVELOPE: drag a dot left/right for the ATTACK / RELEASE point, up/down for the level */
-      const pos = e => { const r = cv.getBoundingClientRect(), kx = _sampTrimLen(S) / (S.oLen || S.len) * r.width; return { f: Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, kx))), v: Math.max(0.05, Math.min(1, 1 - (e.clientY - r.top - 8) / Math.max(1, r.height - 16))) }; };
-      cv.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const E = _sampEnvOf(S), p = pos(e); S.env = E; const da = Math.abs(p.f - E.a), dR = Math.abs(p.f - Math.max(E.a, E.r)); dr = { k: (da < dR || (da === dR && p.f <= E.a)) ? 'a' : 'r', f0: p.f, v0: p.v, a: E.a, r: E.r, s: E.s }; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
-      cv.addEventListener('pointermove', e => { if (!dr) return; const p = pos(e), E = S.env; if (dr.k === 'a') E.a = Math.min(p.f, E.r); else E.r = Math.max(E.a, p.f); E.s = Math.max(0.05, Math.min(1, dr.s + (p.v - dr.v0))); _sampEnvPaint(cv, S); });
-      const up = () => { if (!dr) return; dr = null; _sampRender(S); _sampEnvPaint(cv, S); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-      w.querySelector('.sfx-envreset').addEventListener('click', e => { e.stopPropagation(); S.env = null; _sampRender(S); _sampEnvPaint(cv, S); });
-      w.querySelector('.sfx-q').addEventListener('click', e => { e.stopPropagation(); S.q = !S.q; _sampRender(S, true); build(); }); // Q: hits onto the nearest 16ths (again: back as played)
+    { if (S.env) { S.env = null; _sampRender(S); } /* (the ENVELOPE's gone from the window, per direct request — any one set is let go) */
+      w.querySelector('.sfx-q').addEventListener('click', e => { e.stopPropagation(); _sampConvertTrack(tr); }); // CONVERT (was Q): quantize, then a normal instrument track
       const tb = w.querySelector('.sfx-trim'); if (tb) tb.addEventListener('click', e => { e.stopPropagation(); S.trim = !S.trim; _sampRender(S); build(); }); }
     w.querySelectorAll('.sfx-oct button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); S.oct = Math.max(-2, Math.min(2, (S.oct || 0) + (+b.dataset.o))); try { _sampDbPut(S); } catch (er) {} try { markModified(); } catch (er) {} build(); }));
     w.querySelector('.sfx-inst').addEventListener('change', e => { S.midiInst = e.target.value; try { _sampDbPut(S); } catch (er) {} try { markModified(); } catch (er) {} });
@@ -7654,6 +7653,23 @@ function _openTrackFx(tr) { _closeSampFx(); const k = trackInstruments[tr]; if (
     w.querySelectorAll('.sfx-fx button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const s2 = _sampFxState(tr); s2[b.dataset.k] = !s2[b.dataset.k]; _sampFxSet(tr, s2); build(); }));
     ['pointerdown', 'touchstart', 'mousedown'].forEach(x => w.addEventListener(x, e => e.stopPropagation(), { passive: true })); };
   build(); document.body.appendChild(bk); }
+// CONVERT (in place of Q), per direct request: the take's hits go onto the nearest 16ths, it's turned into notes, and the SAMPLE TRACK BECOMES
+// A NORMAL INSTRUMENT TRACK built from the window's settings — the MIDI INSTRUMENT picked there, the MIDI OCTAVE, and the effects (they're the
+// track's own, so they stay as set). A note on every hit, its pitch from the take, accents from how hard it was hit, held notes as legato.
+// A track is one bar, so a longer take gives its FIRST bar. The sample itself stays in the SAMPLES bank (quantized), ready to go on a track again.
+function _sampConvertTrack(tr) { const S = _sampOf(tr); if (!S) return; const mi = S.midiInst || 'jibul', oct = S.oct || 0, srcName = (INSTRUMENTS[trackInstruments[tr]] || {}).name || 'SAMPLE';
+  if (!INSTRUMENTS[mi]) return; _closeSampFx(); S.q = true; _sampRender(S); S.loopMidi = null;
+  _sampConvert(S.n, ok => { const M = S.loopMidi; if (!ok || !M || !M.notes.length) { try { _showNotice('NO NOTES FOUND IN THAT SAMPLE'); } catch (e) {} return; }
+    if (trackInstruments[tr] !== 'samp' + S.n) return; /* (the track changed while it was converting) */
+    const notes = M.notes.filter(nt => nt.s < NUM_STEPS);
+    try { _sampSilence(tr); } catch (e) {} try { const pv = _sampVoice[tr]; if (pv) { pv.g.gain.cancelScheduledValues(0); pv.g.gain.value = 0; pv.src.stop(); } } catch (e) {} delete _sampVoice[tr];
+    try { if (autoShiftStops[tr]) autoShiftStops[tr](); } catch (e) {}
+    selectSound(tr, mi); try { if (window._jibulFromSamp) delete window._jibulFromSamp[tr]; } catch (e) {}
+    grid[tr].fill(0); trackLegatoLen[tr] = {}; trackPitchOverride[tr] = {};
+    notes.forEach(nt => { grid[tr][nt.s] = nt.acc ? 2 : 1; trackPitchOverride[tr][nt.s] = nt.f * Math.pow(2, oct); const L = Math.min(nt.len, NUM_STEPS - nt.s); if (L > 1) trackLegatoLen[tr][nt.s] = L; });
+    try { redrawTrackCells(tr); } catch (e) {} try { updateLegatoVisuals(); } catch (e) {} try { _syncMusicBus(); } catch (e) {} try { markModified(); } catch (e) {}
+    try { _showNotice(`${srcName} → ${INSTRUMENTS[mi].name} — ${notes.length} NOTE${notes.length === 1 ? '' : 'S'}${M.steps > NUM_STEPS ? ` (THE FIRST BAR OF ${M.steps / 16})` : ''}`); } catch (e) {}
+  }, false); }
 function _closeSampFx() { const b = document.getElementById('sampFxBack'); if (b) b.remove(); }
 // A MIXER sample track ON TRIGGER POINTS (its >> picked new ones, per direct request): every hit restarts the sample from its start (cutting the
 // last one) AND its MIDI twin from its first note; the twin's notes then run on until the next hit (or the end of the sample). Crossfader, EN,
@@ -7672,9 +7688,11 @@ function _sampLoopCell(tr, step) { const st = window._sampLoopSt; if (!st || !st
 // RECORDING → JIBUL NOTES, automatically, per direct request ('CONVERTING' + a progress bar): the take is cut into 16ths along its WHOLE loop,
 // each one's pitch found (YIN), held lines kept together, a note always on the 1 — same rules as before, now the full length, not just a bar.
 function _sampConvert(n, done, quiet) { const S = window._sampBufs[n]; if (!S || !S.L) { if (done) done(false); return; } const LS = _sampLoopSteps(S);
-  if (S.loopMidi && S.loopMidi.steps === LS) { if (done) done(true); return; }
+  if (S.loopMidi && S.loopMidi.steps === LS && S.loopMidi.v === 2) { if (done) done(true); return; }
   let sd = 0.125; try { sd = stepDuration(); } catch (e) {} const rate = S.rate, len = S.len, mono = new Float32Array(len); for (let i = 0; i < len; i++) mono[i] = 0.5 * (S.L[i] + S.R[i]);
   const sN = Math.round(sd * rate), steps = LS, rms = [], f0 = []; let s2 = 0;
+  /* SPLIT AT THE TRANSIENTS, per direct report (lots of hits found, but the notes came out as long legato ones): every hit found in the take starts a NEW note on its 16th */
+  const onset = new Set(); try { for (const t of _sampTransients({ L: S.L, R: S.R, len: S.len, rate })) onset.add(Math.round(t / sN)); } catch (e) {}
   const badge = quiet ? null : window._recBadge; let bar = null; const prog = f => { if (quiet) return; try { if (!bar || !bar.isConnected) { badge && badge('CONVERTING', 'conv'); const b = document.getElementById('recBadge'); if (b) { bar = document.createElement('div'); bar.className = 'conv-bar'; bar.innerHTML = '<i></i>'; b.appendChild(bar); } } if (bar) bar.firstChild.style.width = Math.round(f * 100) + '%'; } catch (e) {} };
   prog(0);
   const chunk = () => { const end = Math.min(steps, s2 + 6);
@@ -7684,12 +7702,12 @@ function _sampConvert(n, done, quiet) { const S = window._sampBufs[n]; if (!S ||
     prog(s2 / steps); if (s2 < steps) { setTimeout(chunk, 0); return; }
     const pk = Math.max(...rms, 1e-9), thr = Math.max(pk * 0.12, 0.003), fm = f => 69 + 12 * Math.log2(f / 440), hz = m => { let f = 440 * Math.pow(2, (m - 69) / 12); while (f < 98) f *= 2; while (f > 880) f /= 2; return f; };
     const notes = []; let cur = null;
-    for (let k = 0; k < steps; k++) { const loud = rms[k] > thr; if (!loud) { cur = null; continue; } const v = f0[k] > 0 ? fm(f0[k]) : null;
-      if (v === null) { if (cur) cur.len++; continue; } const reHit = k > 0 && rms[k] > rms[k - 1] * 1.9 && rms[k - 1] < pk * 0.6;
+    for (let k = 0; k < steps; k++) { const hit = onset.has(k), loud = rms[k] > thr || (hit && rms[k] > thr * 0.5); if (!loud) { cur = null; continue; } let v = f0[k] > 0 ? fm(f0[k]) : null;
+      if (v === null) { if (hit) { const pv = cur ? cur.avg : (notes.length ? notes[notes.length - 1].avg : null); if (pv != null) { cur = { s: k, len: 1, sum: pv, k: 1, avg: pv, acc: rms[k] >= pk * 0.6 }; notes.push(cur); } continue; } if (cur) cur.len++; continue; } const reHit = hit || (k > 0 && rms[k] > rms[k - 1] * 1.9 && rms[k - 1] < pk * 0.6);
       if (cur && Math.abs(v - cur.avg) < 0.75 && !reHit) { cur.len++; cur.sum += v; cur.k++; cur.avg = cur.sum / cur.k; continue; }
       cur = { s: k, len: 1, sum: v, k: 1, avg: v, acc: rms[k] >= pk * 0.6 }; notes.push(cur); }
     if (notes.length && notes[0].s !== 0) { notes[0].len += notes[0].s; notes[0].s = 0; } if (notes.length) notes[0].acc = true;
-    S.loopMidi = { steps, notes: notes.map(nt => ({ s: nt.s, len: nt.len, acc: nt.acc, f: hz(Math.round(nt.avg)) })) };
+    S.loopMidi = { v: 2, steps, notes: notes.map(nt => ({ s: nt.s, len: nt.len, acc: nt.acc, f: hz(Math.round(nt.avg)) })) };
     try { _sampDbPut(S); } catch (e) {} for (let t = 0; t < NUM_TRACKS; t++) if (_sampOf(t) === S) { try { _sampXfVisual(t); } catch (e) {} }
     if (done) done(true, notes.length); };
   setTimeout(chunk, 30); }
@@ -7814,7 +7832,7 @@ function _openSampWin(tr) { const TRASH_SVG = '<svg width="16" height="18" viewB
     ed.addEventListener('click', e => { e.stopPropagation(); nm.readOnly = false; row.classList.add('editing'); nm.focus(); try { nm.select(); } catch (er) {} });
     const del = document.createElement('button'); del.className = 'samp-play samp-del'; del.innerHTML = TRASH_SVG; del.setAttribute('aria-label', 'Delete');
     del.addEventListener('click', e => { e.stopPropagation(); if (del.dataset.sure !== '1') { del.dataset.sure = '1'; del.textContent = 'DELETE?'; setTimeout(() => { if (del.isConnected) { del.dataset.sure = ''; del.innerHTML = TRASH_SVG; } }, 2500); return; }
-      let onAny = false; for (let t = 0; t < NUM_TRACKS; t++) if (trackInstruments[t] === key) { onAny = true; _sampDelete(t); } if (!onAny) { S.deleted = true; try { _sampGC(); } catch (er) {} } _openSampWin(tr); }); /* DELETE (moved here from the swipe — tap twice to be sure) */
+      let onAny = false; for (let t = 0; t < NUM_TRACKS; t++) if (trackInstruments[t] === key) { onAny = true; _sampDelete(t); } if (!onAny) { S.deleted = true; try { _sampDbPut(S); } catch (er) {} try { _sampGC(); } catch (er) {} } _openSampWin(tr); }); /* DELETE (moved here from the swipe — tap twice to be sure) */
     const parts = [play, nm];
     if (S.midi) { const mOn = _sampIsMidiOn(tr, S.n), ab = document.createElement('button'); ab.className = 'samp-ab'; ab.setAttribute('aria-label', 'Sample / notes');
       ab.innerHTML = `<span class="${mOn ? '' : 'ab-current'}">A</span><span class="ab-sep">/</span><span class="${mOn ? 'ab-current' : ''}">B</span>`;
@@ -7844,13 +7862,13 @@ function _sampGC() { if (window._autosaveDeclinedPending || window._autosaveRest
 // in the phone's browser database (IndexedDB — room for plenty of audio, unlike the session save), and loaded back in at startup, before a
 // RESTORE puts the tracks back. Ones no longer used by the saved session (tracks, slots, tapes) are cleared out of it.
 function _sampDB() { if (!window._sampDbP) window._sampDbP = new Promise((res, rej) => { try { const r = indexedDB.open('sifiSamples', 1); r.onupgradeneeded = () => { try { r.result.createObjectStore('s', { keyPath: 'n' }); } catch (e) {} }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); return window._sampDbP; }
-function _sampDbPut(S) { try { _sampDB().then(db => { try { db.transaction('s', 'readwrite').objectStore('s').put({ n: S.n, L: S.L, R: S.R, rate: S.rate, lvl: S.lvl, len: S.len, at: S.at, kind: S.kind, name: S.name, midi: S.midi || null, sampState: S.sampState || null, xf: S.xf || 0, loopMidi: S.loopMidi || null, oct: S.oct || 0, midiInst: S.midiInst || 'jibul', oL: S.oL || null, oR: S.oR || null, oLen: S.oLen || 0, env: S.env || null, trim: !!S.trim, q: !!S.q }); } catch (e) {} }).catch(() => {}); } catch (e) {} }
+function _sampDbPut(S) { try { _sampDB().then(db => { try { db.transaction('s', 'readwrite').objectStore('s').put({ n: S.n, L: S.L, R: S.R, rate: S.rate, lvl: S.lvl, len: S.len, at: S.at, kind: S.kind, name: S.name, midi: S.midi || null, sampState: S.sampState || null, xf: S.xf || 0, loopMidi: S.loopMidi || null, oct: S.oct || 0, midiInst: S.midiInst || 'jibul', oL: S.oL || null, oR: S.oR || null, oLen: S.oLen || 0, env: S.env || null, trim: !!S.trim, q: !!S.q, deleted: !!S.deleted }); } catch (e) {} }).catch(() => {}); } catch (e) {} }
 function _sampDbDel(n) { try { _sampDB().then(db => { try { db.transaction('s', 'readwrite').objectStore('s').delete(n); } catch (e) {} }).catch(() => {}); } catch (e) {} }
 window._sampLoadP = (() => { try { if (!window.indexedDB) return Promise.resolve(); } catch (e) { return Promise.resolve(); }
   let saved = ''; try { saved = localStorage.getItem('_sifiAutosave') || ''; } catch (e) {}
   return _sampDB().then(db => new Promise(res => { try { const q = db.transaction('s', 'readonly').objectStore('s').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); } catch (e) { res([]); } })).then(list => {
     list.forEach(o => { if (!o || !o.n) return; /* (every saved recording comes back — the SAMPLES window lists them all) */
-      const kind = o.kind === 'trk' ? 'trk' : 'mic', nm = o.name || ((kind === 'mic' ? 'MIC ' : 'SAMPLED ') + o.n); if (kind === 'mic') { try { const dm = _sampDualMono(o.L, o.R, o.len); o.L = dm[0]; o.R = dm[1]; } catch (e) {} } /* (ones saved before the fix are centred too) */ window._sampBufs[o.n] = { L: o.L, R: o.R, rate: o.rate, lvl: o.lvl || 1, len: o.len, n: o.n, at: o.at, kind, name: nm, midi: o.midi || null, sampState: o.sampState || null, xf: o.xf || 0, loopMidi: o.loopMidi || null, oct: o.oct || 0, midiInst: o.midiInst || 'jibul' }; if (o.oL && o.oLen) { const B = window._sampBufs[o.n]; B.oL = o.oL; B.oR = o.oR; B.oLen = o.oLen; B.env = o.env || null; B.trim = !!o.trim; B.q = !!o.q; }
+      const kind = o.kind === 'trk' ? 'trk' : 'mic', nm = o.name || ((kind === 'mic' ? 'MIC ' : 'SAMPLED ') + o.n); if (kind === 'mic') { try { const dm = _sampDualMono(o.L, o.R, o.len); o.L = dm[0]; o.R = dm[1]; } catch (e) {} } /* (ones saved before the fix are centred too) */ window._sampBufs[o.n] = { L: o.L, R: o.R, rate: o.rate, lvl: o.lvl || 1, len: o.len, n: o.n, at: o.at, kind, name: nm, midi: o.midi || null, sampState: o.sampState || null, xf: o.xf || 0, loopMidi: o.loopMidi || null, oct: o.oct || 0, midiInst: o.midiInst || 'jibul', deleted: !!o.deleted }; if (o.oL && o.oLen) { const B = window._sampBufs[o.n]; B.oL = o.oL; B.oR = o.oR; B.oLen = o.oLen; B.env = o.env || null; B.trim = !!o.trim; B.q = !!o.q; }
       { const C = (window._sampKindN = window._sampKindN || { mic: 0, trk: 0 }), m = /(\d+)$/.exec(nm); if (m && +m[1] > C[kind]) C[kind] = +m[1]; } // (the numbering carries on from the saved ones)
       INSTRUMENTS['samp' + o.n] = { name: nm, soft: null, accent: null, group: 'sample' }; if (o.n > _sampCount) _sampCount = o.n; });
   }).catch(() => {}); })();
@@ -24080,7 +24098,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
        question about it answered) the moment you tap, and the recorder is already running before 1 2 3 4 starts — the take is trimmed
        to beat 5 afterwards, so the beeps aren't in it. */
     let lat = 0.1; try { lat = Math.max(0.03, (ctx.outputLatency || 0) + (ctx.baseLatency || 0)) || 0.1; if (!ctx.outputLatency) lat = Math.max(lat, 0.12); } catch (e) {}
-    _recBadge('MIC…');
+    _recBadge('READY?'); // (the count-in reads READY? → 2 → 1 → RECORDING…, per direct request)
     const startCount = () => { if (_sampRec !== R0 || R0.cancelled) return;
       /* TWO BEEPS ON THE BEAT: with the music playing, on the next two beats of the pattern (the scheduler's own clock); stopped, at the tempo from now */
       let T1 = ctx.currentTime + 0.15; try { if (typeof playing !== 'undefined' && playing && typeof nextStepTime === 'number' && nextStepTime > ctx.currentTime - 0.05) { const sd = stepDuration(); let k = (4 - ((currentStep + 1) % 4)) % 4, tb = nextStepTime + k * sd; while (tb < ctx.currentTime + 0.12) tb += 4 * sd; T1 = tb; } } catch (e) {}
@@ -24093,10 +24111,10 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
         try { const o = ctx.createOscillator(), g = ctx.createGain(), pk = last ? 0.24 : 0.18; o.type = 'sine'; o.frequency.value = last ? 1320 : 880;
           g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(pk, t + 0.005); g.gain.setValueAtTime(pk, t + 0.05); g.gain.linearRampToValueAtTime(0, t + 0.065);
           o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.08); o.onended = () => { try { g.disconnect(); } catch (e) {} }; R0.oscs.push(o); } catch (e) {}
-        R0.timers.push(setTimeout(() => { if (_sampRec !== R0 || R0.cancelled) return; _recBadge(String(i + 1)); wrap.classList.remove('count-tick'); void wrap.offsetWidth; wrap.classList.add('count-tick'); }, msTo(t) + lat * 1000)); }
+        R0.timers.push(setTimeout(() => { if (_sampRec !== R0 || R0.cancelled) return; _recBadge(String(2 - i)); wrap.classList.remove('count-tick'); void wrap.offsetWidth; wrap.classList.add('count-tick'); }, msTo(t) + lat * 1000)); }
       R0.timers.push(setTimeout(() => { R0.beat5 = true; goRec(); }, msTo(T3) + lat * 1000)); };
     const goRec = () => { if (_sampRec !== R0 || R0.cancelled || !R0.pending) return; if (!R0.live) return;
-      R0.pending = false; wrap.classList.remove('counting', 'count-tick'); wrap.classList.add('sampling'); _recBadge('● REC', 'rec'); try { _recCounterStart(R0.T3 != null ? R0.T3 : ctx.currentTime, R0.q || 0.5); } catch (e) {}
+      R0.pending = false; wrap.classList.remove('counting', 'count-tick'); wrap.classList.add('sampling'); _recBadge('RECORDING…', 'rec'); try { _recCounterStart(R0.T3 != null ? R0.T3 : ctx.currentTime, R0.q || 0.5); } catch (e) {}
       R0.maxT = setTimeout(() => { if (_sampRec === R0) { R0.maxed = true; _sampStop(); } }, (q * 32 + 0.1) * 1000); }; /* (8 bars at most) */
     const goLive = () => { if (R0.live) return; const go = () => { if (R0.live || R0.cancelled || _sampRec !== R0) return; R0.live = true; armWatch(); startCount(); };
       /* (the AUDIO CLOCK running first — iOS pauses it while it switches to the mic, and the beeps / ● REC are timed on it) */ if (ctx.state === 'running') go(); else { try { ctx.resume().then(go, go); } catch (e) {} setTimeout(go, 700); } }; /* (the recorder's running — NOW the count-in starts) */
@@ -24109,7 +24127,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     const _tok = {}; R0.gumTok = _tok; R0.gumTry = (R0.gumTry || 0) + 1;
     const _allowed = !!(window._micGranted || window._micPerm === 'granted');
     const _gto = _allowed ? setTimeout(() => { if (R0.gumTok !== _tok || R0.cancelled || _sampRec !== R0) return; R0.gumTok = null; console.warn('mic slow — retry', R0.gumTry);
-      try { window._micRelease(); } catch (e) {} if (R0.gumTry < 2) { _recBadge('MIC…'); setTimeout(() => { if (_sampRec === R0 && !R0.cancelled) _openMic(); }, 250); } else _sampAbort(R0, 'THE MIC DIDN\'T OPEN — LET GO AND TRY AGAIN'); }, 2500) : 0;
+      try { window._micRelease(); } catch (e) {} if (R0.gumTry < 2) { _recBadge('READY?'); setTimeout(() => { if (_sampRec === R0 && !R0.cancelled) _openMic(); }, 250); } else _sampAbort(R0, 'THE MIC DIDN\'T OPEN — LET GO AND TRY AGAIN'); }, 2500) : 0;
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(stream => { try { window._micStreams.add(stream); } catch (e) {} window._micGranted = true;
       if (R0.gumTok !== _tok) { try { stream.getTracks().forEach(t => t.stop()); window._micStreams.delete(stream); } catch (e) {} return; } clearTimeout(_gto); /* (a late answer to a request that was already given up on) */
       if (R0.cancelled || _sampRec !== R0) { try { window._micRelease(); } catch (e) {} return; }
@@ -30451,7 +30469,7 @@ function snapshotDisplay() {
     ['#beatCount', '1-2-3-4 COUNT', 'Tap to cycle through the 3 count modes: count / count with an audible click / hidden.'],
     ['#topTempoReadout', 'TEMPO', 'The current tempo in BPM. Tap to LOCK the tempo; hold for the tempo menu: NUDGE (push/pull while held), the TEMPO slider, the lock and RE-UP to restart the pattern and count.'],
     ['#leftReelWrap', 'LEFT TAPE SPOOL', 'Hold it like a vinyl record — releasing restarts from the 1. You can also drag onto it from a held SWEEP.'],
-    ['#rightReelWrap', 'RIGHT TAPE SPOOL', 'TAP to record from the MIC: the music stops, two beeps at the tempo, then ● REC — TAP AGAIN to stop (up to 8 bars; a tap before ● REC cancels) and the music starts again. The take starts at its first hit and LOOPS on its own SAMPLE track in WHOLE BARS (a bit over one bar = a 2-bar phrase, and so on), from the next downbeat — the lane shows its waveform and its own playhead. It is turned into JIBUL notes straight away (CONVERTING), and its SAMPLE window opens. Double-tap to reset the drums if they\'ve been offset in the DRUMS menu.'],
+    ['#rightReelWrap', 'RIGHT TAPE SPOOL', 'TAP to record from the MIC: the music stops, READY? → 2 → 1 (two beeps at the tempo) → RECORDING… — TAP AGAIN to stop (up to 8 bars; a tap before RECORDING… cancels) and the music starts again. The take starts at its first hit and LOOPS on its own SAMPLE track in WHOLE BARS (a bit over one bar = a 2-bar phrase, and so on), from the next downbeat — the lane shows its waveform and its own playhead. It is turned into JIBUL notes straight away (CONVERTING), and its SAMPLE window opens. Double-tap to reset the drums if they\'ve been offset in the DRUMS menu.'],
     ['#tapeWindow', 'TAPE WINDOW · TAPE DRAWER', 'Tap for SETTINGS. Drag DOWN for the TAPE DRAWER — every pattern is kept there automatically (12 max, the oldest drops off). Tap a tape to loop it (tap again to stop), or PLAY ALL — a rewind plays between tapes with different tempos.'],
     ['#modifyAuto', 'GRAPH MODE', 'Tap to step through: SPRING (the circle — springs back to the centre when you let go), HOLD (the anchor — stays where you leave it; the default), ORBIT (circles by itself — tap or drag the graph to size it and place the cursor, pinch with two fingers for an oval; HOLD this button for the lap length, 4 bars by default) and JUMP (teleports to a new spot on the beat — pinch with two fingers to draw the box it stays inside; HOLD this button for how often, 1 bar by default). In JUMP the settings switch on the beat with a tiny fade.'],
     ['#modifyGear', 'GRAPH AXES', 'Opens the GRAPH AXES menu: tick what the X-AXIS (left / right) and Y-AXIS (down / up) control — NOTES, EFFECTS, INSTRUMENTS, SAMPLES (swaps the recording on sample tracks), REVERB SIZE, DELAY TIME, FILTER, BITCRUSH, DRUM PATTERN, KEY and SCALE. Each one can be on one axis at a time. ✕ closes it.'],
