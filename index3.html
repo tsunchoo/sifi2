@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-07 01:04:18 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-07 01:20:23 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3302,7 +3302,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-07 01:04:18 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-07 01:20:23 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7493,7 +7493,8 @@ function _sampWavePaint(cv, force) { const lane = document.getElementById(`lane-
   const pc = lane.querySelector('.step-cell.playing'), hi = pc ? +pc.dataset.step : -1; if (!force && hi === cv._hi && performance.now() - (cv._colT || 0) < 1500) return; cv._hi = hi; /* (+ a repaint now and then, so a display-mode change recolours it) */
   const g = cv.getContext('2d'), W = cv._W, H = cv._H, mid = H / 2, cw = W / NUM_STEPS; g.setTransform(cv._dpr, 0, 0, cv._dpr, 0, 0); g.clearRect(0, 0, W, H);
   const now = performance.now(); if (force || !cv._col || now - (cv._colT || 0) > 1500) { cv._colT = now; let col = ''; try { const on = lane.querySelector('.step-cell.on:not(.playing):not(.popping), .step-cell.soft:not(.playing):not(.popping)'); if (on) col = getComputedStyle(on, '::after').backgroundColor; } catch (e) {}
-    if (!col || col === 'rgba(0, 0, 0, 0)' || col === 'transparent') col = getComputedStyle(document.body).getPropertyValue('--text').trim() || '#000'; cv._col = col;
+    if (!col || col === 'rgba(0, 0, 0, 0)' || col === 'transparent') col = cv._col || lane._sampCol || getComputedStyle(document.body).getPropertyValue('--text').trim() || '#000'; else lane._sampCol = col; /* (no note to read the colour from right now — e.g. a loop's one note is the one playing — KEEP the last one, per direct report: it flicked from yellow to black) */
+    cv._col = col;
     cv._flash = getComputedStyle(document.body).getPropertyValue('--play-flash-color').trim() || '#f8ff00'; }
   const cols = cv._cols, a = hi >= 0 ? Math.floor(hi * cw) : -1, b = hi >= 0 ? Math.ceil((hi + 1) * cw) : -1;
   const NB = cv._nb || [], nh = Math.max(4, Math.min(H * 0.42, 16)), rr = (x0, x1, h, al) => { const w = Math.max(2, x1 - x0 - 1.5), r = Math.min(h / 2, w / 2, 5); g.globalAlpha = al; g.beginPath(); if (g.roundRect) g.roundRect(x0, mid - h / 2, w, h, r); else g.rect(x0, mid - h / 2, w, h); g.fill(); };
