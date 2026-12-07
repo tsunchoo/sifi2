@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-06 17:35:57 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-07 01:04:18 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -508,7 +508,7 @@ html body.four-track.four-stretch.note-markers-circle:not(#_s1):not(#_s2) #seqWr
 html body.four-track.four-stretch.note-markers-circle:not(#_s1):not(#_s2) #seqWrap .step-cell.step-cell.legato-tail.legato-end::after { border-top-right-radius: var(--sk-note-r, 8px) !important; border-bottom-right-radius: var(--sk-note-r, 8px) !important; }
 html body.four-track.four-stretch.note-markers-circle:not(#_s1):not(#_s2) #seqWrap .step-cell.step-cell.split32::after { translate: 0 -50% !important; transform: none !important; top: 50% !important; }
 /* SAMPLE TRACKS, per direct request: a 3px black border round the track name (drawn inside it, so nothing shifts) */
-html body:not(#_n1):not(#_n2):not(#_n3):not(#_n4):not(#_n5):not(#_n6):not(#_n7) .track-name-btn.samp-name { outline: 3px solid #000 !important; outline-offset: -3px !important; }
+html body:not(#_n1):not(#_n2):not(#_n3):not(#_n4):not(#_n5):not(#_n6):not(#_n7) .track-name-btn.samp-name { outline: 3px solid #000 !important; outline-offset: -3px !important; padding-left: 7px !important; padding-right: 7px !important; } /* (+3px each side so the name clears the border, per direct request) */
 #sampFxBack { position: fixed; inset: 0; z-index: 9500; background: rgba(0,0,0,0.18); }
 #sampFx { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(290px, 82vw); background: #111; color: #fff; border-radius: 10px; padding: 12px 14px 14px; box-shadow: 0 10px 34px rgba(0,0,0,0.5); font: 800 0.72rem/1 'DM Sans', sans-serif; letter-spacing: 1px; user-select: none; -webkit-user-select: none; }
 #sampFx .sfx-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; gap: 8px; } #sampFx .sfx-name { flex: 1; min-width: 0; background: #222; border: none; border-bottom: 2px solid #555; border-radius: 4px 4px 0 0; color: #fff; font: 800 0.95rem 'DM Sans', sans-serif; letter-spacing: 1px; padding: 6px 8px; text-transform: uppercase; user-select: text; -webkit-user-select: text; } #sampFx .sfx-name:focus { outline: none; border-bottom-color: #fff; }
@@ -2963,6 +2963,7 @@ body.performance-mode header { padding-bottom: 10px; }
    it follows whichever track is currently last. */
 body.performance-mode #seqWrap { position: relative; }
 body.performance-mode #seqWrap::after { content: ''; display: block; position: absolute; left: calc(50% - 50vw); width: 100vw; bottom: -4px; height: 4px; /* directly under the note (time) ruler line with NO gap — back from 6px below, per direct request; same spot whether the ruler is showing or not (it's anchored to the track area's bottom edge, where the ruler line ends) */ pointer-events: none; background: color-mix(in srgb, var(--neutral-top, #555) calc(100% - var(--track-row-bg-darken, 9%)), black); opacity: max(var(--track-row-bg-opacity, 1), 0.2); } /* shown in EVERY performance-mode display mode, 6px higher than before, per direct request — TRACK ROW BG colour, its opacity but never below 20% so it can't vanish (mode 3 sets that BG to 0%) */
+html body.performance-mode.four-track #seqWrap::after { display: none !important; } /* (not in 4-TRACK MODE, per direct request — no grey line under track 4) */
 .slot-btn {
   flex: 1; min-width: 0;
   background: transparent; border: 2px solid #555; color: #b0b0b0;
@@ -3301,7 +3302,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-06 17:35:57 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-07 01:04:18 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7398,13 +7399,14 @@ function _sampAddTrack(S) {
   // last of all — every unlocked track can end up a SAMPLE track. Only once they're ALL samples is the oldest one replaced.
   // ORDER, per direct request: PERCUSSION tracks → DRUM (kit) tracks → COMP instruments → LEAD instruments → the BASS. A new recording always
   // goes on a track that isn't a sample yet — the oldest sample is only replaced once all six are samples.
-  const tier = tr => { const k = trackInstruments[tr], g = INSTRUMENTS[k] && INSTRUMENTS[k].group; if (_BASS_KEYS_FOR_TRIM.has(k)) return 4; if (TONAL_KEYS.has(k)) return LEAD_INSTRUMENT_KEYS.has(k) ? 3 : 2; return g === 'kit' ? 1 : 0; };
+  const tier = tr => { const k = trackInstruments[tr], g = INSTRUMENTS[k] && INSTRUMENTS[k].group; if (window._sampConvTr && window._sampConvTr[tr] === k) return 5; /* (a track CONVERTED from a sample (→) is kept — only used once there's nothing else, per direct report: a new take went over one) */ if (_BASS_KEYS_FOR_TRIM.has(k)) return 4; if (TONAL_KEYS.has(k)) return LEAD_INSTRUMENT_KEYS.has(k) ? 3 : 2; return g === 'kit' ? 1 : 0; };
   const idle = tr => (grid[tr].some(v => v > 0) && !trackMuted[tr]) ? 1 : 0; // (muted / empty ones first within each group)
-  let cands = []; for (let tr = 0; tr < top; tr++) { if (!ok(tr) || _isSampKey(trackInstruments[tr])) continue; cands.push(tr); }
+  let cands = []; const conv = tr => !!(window._sampConvTr && window._sampConvTr[tr] === trackInstruments[tr]); for (let tr = 0; tr < top; tr++) { if (!ok(tr) || _isSampKey(trackInstruments[tr]) || conv(tr)) continue; cands.push(tr); }
   cands.sort((a, b) => (tier(a) - tier(b)) || (idle(a) - idle(b)) || (b - a));
   let tr = -1; { const eo = (window._sampEmptyOrder || []).filter(t => ok(t) && trackInstruments[t] === 'samp0'); if (eo.length) tr = eo[eo.length - 1]; if (tr < 0) for (let t = 0; t < top; t++) if (ok(t) && trackInstruments[t] === 'samp0') { tr = t; break; } } // an EMPTY SAMPLE slot (a swiped-away sample) first
   if (tr < 0) tr = cands.length ? cands[0] : -1;
   if (tr < 0) { let old = -1, on = Infinity; for (let t = 0; t < top; t++) { const k = trackInstruments[t]; if (ok(t) && _isSampKey(k) && k !== 'samp0' && +k.slice(4) < on) { on = +k.slice(4); old = t; } } tr = old; } // all used: the OLDEST sample track
+  if (tr < 0) for (let t = 0; t < top; t++) if (ok(t) && conv(t)) { tr = t; break; } // (a CONVERTED track only as the very last resort)
   if (tr < 0) { try { _showNotice('NO FREE TRACK FOR THE SAMPLE (THEY\'RE ALL LOCKED)'); } catch (e) {} return -1; }
   try { window._sampEmptyOrder = (window._sampEmptyOrder || []).filter(t => t !== tr); } catch (e) {}
   window._sampNewTop = true; /* (a freshly RECORDED sample's track goes to the TOP of the stack — see the end of this function) */
@@ -7543,7 +7545,7 @@ function _sampLoopStep(step, t) { // (called by the scheduler for every 16th it 
       for (const nt of M.notes) if (nt.s === rel) { try { _midiTwinPlay(S.midiInst || 'jibul', nt.f * Math.pow(2, S.oct || 0), nt.len * sd, !!nt.acc, t, tr, N && N.j); } catch (e) {} } } } } }
 // EVERY SAMPLE HAS ITS JIBUL TWIN READY, per direct request: any sample without one (recorded before this, or made at another tempo) gets it
 // worked out quietly in the background, one at a time, a few seconds after start-up — so wherever a sample is chosen, it arrives as a mixer track
-function _sampTwinAll() { const todo = Object.values(window._sampBufs || {}).filter(S => S && S.L && !S.deleted && !(S.loopMidi && S.loopMidi.steps === _sampLoopSteps(S) && S.loopMidi.v === 2));
+function _sampTwinAll() { const todo = Object.values(window._sampBufs || {}).filter(S => S && S.L && !S.deleted && !(S.loopMidi && S.loopMidi.steps === _sampLoopSteps(S) && S.loopMidi.v === 3));
   const next = () => { const S = todo.shift(); if (!S) return; _sampConvert(S.n, () => setTimeout(next, 150), true); }; next(); }
 setTimeout(() => { try { (window._sampLoadP || Promise.resolve()).then(() => setTimeout(_sampTwinAll, 2500)); } catch (e) {} }, 0);
 // THE MIDI TWIN'S OWN INSTRUMENT, per direct request (JIBUL by default — picked in the sample's FX window): any tonal instrument can play it.
@@ -7568,13 +7570,22 @@ function _sampFxSet(tr, st) { try { if (!!trackChink[tr] !== !!st.en) _setChink(
 // where its rise begins); Q then moves every hit onto the NEAREST 16TH — the take is cut into slices at its hits and each slice is placed on
 // its 16th (no stretching, so nothing changes pitch): a slice that now has less room is cut short with a tiny fade, one with more room fades
 // out and leaves a gap. Works on the ORIGINAL take, so Q off puts it all back; the envelope and the 4-bar trim apply after it.
-function _sampTransients(S) { const L = S.oL || S.L, R = S.oR || S.R, n = S.oLen || S.len; if (S._trn && S._trn.n === n) return S._trn.t;
-  const hop = Math.max(32, Math.round(0.0025 * S.rate)), F = Math.floor(n / hop), e = new Float32Array(F); let pk = 0;
-  for (let f = 0; f < F; f++) { let a = 0; for (let i = f * hop, j = i + hop; i < j; i++) { const v = 0.5 * (L[i] + R[i]); a += v * v; } e[f] = Math.sqrt(a / hop); if (e[f] > pk) pk = e[f]; }
-  const out = [], gap = Math.round(0.07 * S.rate / hop), floor = Math.max(pk * 0.08, 0.002), lb = Math.round(0.03 * S.rate / hop); let last = -1e9;
-  for (let f = 1; f < F; f++) { if (e[f] < floor || f - last < gap) continue; let mn = 1e9; for (let k = Math.max(0, f - lb); k < f; k++) if (e[k] < mn) mn = e[k];
-    if (e[f] > mn * 2.2 + floor * 0.25 && e[f] > e[f - 1] * 1.25) { let g = f; while (g > 0 && f - g < 8 && e[g - 1] < e[g] * 0.97 && e[g - 1] > mn * 1.05) g--; out.push(g * hop); last = f; } }
-  S._trn = { n, t: out }; return out; }
+function _sampTransients(S) { const L = S.oL || S.L, R = S.oR || S.R, n = S.oLen || S.len; if (S._trn && S._trn.n === n && S._trn.v === 2) return S._trn.t;
+  /* STRICTER, per direct report (it made 16ths out of anything — sung / held sounds came out chopped): the level is measured over 12ms (a
+     shorter window wobbled with the pitch itself — a low voice looked like a string of hits), and a hit has to JUMP at least ~7dB over the
+     quietest point of the 60ms before it, rise fast (within 15ms), and stay up (still half its peak 30ms on). Vibrato, tremolo, breath and
+     slides between notes don't count; a new note sung without a new attack isn't a hit (the pitch still splits notes in the MIDI). */
+  const hop = Math.max(32, Math.round(0.0025 * S.rate)), win = Math.round(0.012 * S.rate), F = Math.floor(n / hop), cs = new Float64Array(n + 1);
+  for (let i = 0; i < n; i++) { const v = 0.5 * (L[i] + R[i]); cs[i + 1] = cs[i] + v * v; }
+  const e = new Float32Array(F); let pk = 0; for (let f = 0; f < F; f++) { const a = f * hop, b = Math.min(n, a + win); e[f] = b > a ? Math.sqrt((cs[b] - cs[a]) / (b - a)) : 0; if (e[f] > pk) pk = e[f]; }
+  const out = [], gap = Math.round(0.08 * S.rate / hop), floor = Math.max(pk * 0.1, 0.002), lb = Math.round(0.06 * S.rate / hop), rise = Math.round(0.015 * S.rate / hop), hold = Math.round(0.03 * S.rate / hop); let last = -1e9;
+  for (let f = 1; f + rise < F; f++) { if (f - last < gap) continue; let mn = 1e9; for (let k = Math.max(0, f - lb); k < f; k++) if (e[k] < mn) mn = e[k]; if (e[f] > mn * 1.15 || e[f - 1] > mn * 1.15) continue; /* (start from a low point) */
+    let top = 0, tk = f; for (let k = f; k <= f + rise; k++) if (e[k] > top) { top = e[k]; tk = k; } if (top < floor || top < mn * 2.3 + floor * 0.3) continue;
+    const hk = Math.min(F - 1, tk + hold); if (e[hk] < top * 0.5 && top < pk * 0.5) continue; /* (a click / pop isn't a note — unless it's a big one) */
+    { const a0 = f * hop, b0 = Math.min(n, tk * hop + win); let m = 0; for (let i = a0; i < b0; i++) { const v = Math.abs(L[i] + R[i]); if (v > m) m = v; } /* (pinned to the sample where the attack actually starts — the 12ms window sees it coming early) */
+      let o = a0; for (let i = a0; i < b0; i++) if (Math.abs(L[i] + R[i]) >= m * 0.2) { o = i; break; } out.push(Math.max(0, o - Math.round(0.001 * S.rate))); }
+    last = f; }
+  S._trn = { n, v: 2, t: out }; return out; }
 function _sampQuantBase(S) { let sd = 0.125; try { sd = stepDuration(); } catch (e) {} const n = S.oLen || S.len, sN = sd * S.rate, key = n + '|' + sN.toFixed(1);
   if (S._qb && S._qb.key === key) return S._qb; const T = _sampTransients(S), L = S.oL || S.L, R = S.oR || S.R;
   const src = [0], dst = [0]; for (const t of T) { const q = Math.round(Math.round(t / sN) * sN); if (q <= dst[dst.length - 1] || q >= n || t <= src[src.length - 1]) continue; src.push(t); dst.push(q); }
@@ -7657,14 +7668,19 @@ function _openTrackFx(tr) { _closeSampFx(); const k = trackInstruments[tr]; if (
 // A NORMAL INSTRUMENT TRACK built from the window's settings — the MIDI INSTRUMENT picked there, the MIDI OCTAVE, and the effects (they're the
 // track's own, so they stay as set). A note on every hit, its pitch from the take, accents from how hard it was hit, held notes as legato.
 // A track is one bar, so a longer take gives its FIRST bar. The sample itself stays in the SAMPLES bank (quantized), ready to go on a track again.
+function _sampConvKeep(tr) { return !!(window._sampConvTr && window._sampConvTr[tr] === trackInstruments[tr]); }
 function _sampConvertTrack(tr) { const S = _sampOf(tr); if (!S) return; const mi = S.midiInst || 'jibul', oct = S.oct || 0, srcName = (INSTRUMENTS[trackInstruments[tr]] || {}).name || 'SAMPLE';
-  if (!INSTRUMENTS[mi]) return; _closeSampFx(); S.q = true; _sampRender(S); S.loopMidi = null;
+  if (!INSTRUMENTS[mi]) return; _closeSampFx();
+  /* MATCHED TO THE PREVIEW, per direct report (the track sounded choppier than the sample window's MIDI side): it used to cut the take up
+     (Q) and work the notes out AGAIN from the cut-up audio — the gaps and fades that leaves made notes shorter and split them. Now the track
+     gets exactly the notes the preview plays (they're already on the 16ths); the take itself isn't touched. */
   _sampConvert(S.n, ok => { const M = S.loopMidi; if (!ok || !M || !M.notes.length) { try { _showNotice('NO NOTES FOUND IN THAT SAMPLE'); } catch (e) {} return; }
     if (trackInstruments[tr] !== 'samp' + S.n) return; /* (the track changed while it was converting) */
     const notes = M.notes.filter(nt => nt.s < NUM_STEPS);
     try { _sampSilence(tr); } catch (e) {} try { const pv = _sampVoice[tr]; if (pv) { pv.g.gain.cancelScheduledValues(0); pv.g.gain.value = 0; pv.src.stop(); } } catch (e) {} delete _sampVoice[tr];
     try { if (autoShiftStops[tr]) autoShiftStops[tr](); } catch (e) {}
-    selectSound(tr, mi); try { if (window._jibulFromSamp) delete window._jibulFromSamp[tr]; } catch (e) {}
+    let fxs = null; try { fxs = _sampFxState(tr); } catch (e) {} /* (its EFFECTS carried over — choosing the instrument used to clear them) */
+    selectSound(tr, mi); try { if (fxs) _sampFxSet(tr, fxs); } catch (e) {} try { if (window._jibulFromSamp) delete window._jibulFromSamp[tr]; } catch (e) {} (window._sampConvTr = window._sampConvTr || {})[tr] = mi; /* (marked: a new recording won't go over it) */
     grid[tr].fill(0); trackLegatoLen[tr] = {}; trackPitchOverride[tr] = {};
     notes.forEach(nt => { grid[tr][nt.s] = nt.acc ? 2 : 1; trackPitchOverride[tr][nt.s] = nt.f * Math.pow(2, oct); const L = Math.min(nt.len, NUM_STEPS - nt.s); if (L > 1) trackLegatoLen[tr][nt.s] = L; });
     try { redrawTrackCells(tr); } catch (e) {} try { updateLegatoVisuals(); } catch (e) {} try { _syncMusicBus(); } catch (e) {} try { markModified(); } catch (e) {}
@@ -7688,12 +7704,12 @@ function _sampLoopCell(tr, step) { const st = window._sampLoopSt; if (!st || !st
 // RECORDING → JIBUL NOTES, automatically, per direct request ('CONVERTING' + a progress bar): the take is cut into 16ths along its WHOLE loop,
 // each one's pitch found (YIN), held lines kept together, a note always on the 1 — same rules as before, now the full length, not just a bar.
 function _sampConvert(n, done, quiet) { const S = window._sampBufs[n]; if (!S || !S.L) { if (done) done(false); return; } const LS = _sampLoopSteps(S);
-  if (S.loopMidi && S.loopMidi.steps === LS && S.loopMidi.v === 2) { if (done) done(true); return; }
+  if (S.loopMidi && S.loopMidi.steps === LS && S.loopMidi.v === 3) { if (done) done(true); return; }
   let sd = 0.125; try { sd = stepDuration(); } catch (e) {} const rate = S.rate, len = S.len, mono = new Float32Array(len); for (let i = 0; i < len; i++) mono[i] = 0.5 * (S.L[i] + S.R[i]);
   const sN = Math.round(sd * rate), steps = LS, rms = [], f0 = []; let s2 = 0;
   /* SPLIT AT THE TRANSIENTS, per direct report (lots of hits found, but the notes came out as long legato ones): every hit found in the take starts a NEW note on its 16th */
   const onset = new Set(); try { for (const t of _sampTransients({ L: S.L, R: S.R, len: S.len, rate })) onset.add(Math.round(t / sN)); } catch (e) {}
-  const badge = quiet ? null : window._recBadge; let bar = null; const prog = f => { if (quiet) return; try { if (!bar || !bar.isConnected) { badge && badge('CONVERTING', 'conv'); const b = document.getElementById('recBadge'); if (b) { bar = document.createElement('div'); bar.className = 'conv-bar'; bar.innerHTML = '<i></i>'; b.appendChild(bar); } } if (bar) bar.firstChild.style.width = Math.round(f * 100) + '%'; } catch (e) {} };
+  const badge = quiet ? null : window._recBadge; let bar = null; const prog = f => { if (quiet) return; try { if (!bar || !bar.isConnected) { badge && badge('CONVERTING', 'conv'); clearTimeout(window._convWatch); window._convWatch = setTimeout(() => { try { const b2 = document.getElementById('recBadge'); if (b2 && b2.classList.contains('conv')) window._recBadge(null); } catch (e) {} }, 12000); /* (and never left up, whatever happens) */ const b = document.getElementById('recBadge'); if (b) { bar = document.createElement('div'); bar.className = 'conv-bar'; bar.innerHTML = '<i></i>'; b.appendChild(bar); } } if (bar) bar.firstChild.style.width = Math.round(f * 100) + '%'; } catch (e) {} };
   prog(0);
   const chunk = () => { const end = Math.min(steps, s2 + 6);
     for (; s2 < end; s2++) { const a = s2 * sN, b = Math.min(len, a + sN); let e = 0; for (let i = a; i < b; i++) e += mono[i] * mono[i]; rms.push(b > a ? Math.sqrt(e / (b - a)) : 0);
@@ -7707,8 +7723,9 @@ function _sampConvert(n, done, quiet) { const S = window._sampBufs[n]; if (!S ||
       if (cur && Math.abs(v - cur.avg) < 0.75 && !reHit) { cur.len++; cur.sum += v; cur.k++; cur.avg = cur.sum / cur.k; continue; }
       cur = { s: k, len: 1, sum: v, k: 1, avg: v, acc: rms[k] >= pk * 0.6 }; notes.push(cur); }
     if (notes.length && notes[0].s !== 0) { notes[0].len += notes[0].s; notes[0].s = 0; } if (notes.length) notes[0].acc = true;
-    S.loopMidi = { v: 2, steps, notes: notes.map(nt => ({ s: nt.s, len: nt.len, acc: nt.acc, f: hz(Math.round(nt.avg)) })) };
+    S.loopMidi = { v: 3, steps, notes: notes.map(nt => ({ s: nt.s, len: nt.len, acc: nt.acc, f: hz(Math.round(nt.avg)) })) };
     try { _sampDbPut(S); } catch (e) {} for (let t = 0; t < NUM_TRACKS; t++) if (_sampOf(t) === S) { try { _sampXfVisual(t); } catch (e) {} }
+    if (!quiet) { try { const b = document.getElementById('recBadge'); if (b && b.classList.contains('conv')) window._recBadge(null); } catch (e) {} } /* (CONVERTING cleared once it's done, per direct report — it got stuck on screen) */
     if (done) done(true, notes.length); };
   setTimeout(chunk, 30); }
 function _sampPitchYin(x, rate, fMin, fMax) {
@@ -8688,13 +8705,13 @@ function fireStepAudio(step, t) {
             // _legatoCapForKey) so their longer RAND-generated phrases
             // actually sustain for their full written length instead of
             // getting cut back down to 6 steps at playback time.
-            const _legatoCap = _legatoCapForKey(key);
+            const _legatoCap = _sampConvKeep(tr) ? NUM_STEPS : _legatoCapForKey(key); // (a track CONVERTED from a sample keeps its notes' full length — as the preview played them)
             dur = stepDuration() * Math.min(trackLegatoLen[tr][gs], _legatoCap);
           }
           // else: a plain manually-placed note — stays a single short step,
           // rather than inferring sustain from the gap to the next note.
           // Sidechain duck on accent
-          if (val === 2 && window._duckGain) {
+          if (val === 2 && window._duckGain && !_sampConvKeep(tr)) { // (not on a CONVERTED track — the preview never pumped the mix on its accents)
             const dg = window._duckGain;
             const duckDur = stepDuration() * 0.9;
             _duckHold(dg.gain, t, { floor: 0.63, rs: duckDur * 0.5, le: duckDur }); // (from where it is, not snapped back to 1 — see _duckHold)
@@ -8705,7 +8722,7 @@ function fireStepAudio(step, t) {
           const sfxOn = !!(trackFx[tr] && (trackFx[tr].x > 0 || trackFx[tr].y > 0));
           const sfxMode = trackFxMode[tr] || 0;
           // X axis: choke (mode 0) or crunch (mode 1, doesn't affect duration)
-          if (sfxOn && sfxMode === 0 && trackFx[tr].x > 0) {
+          if (sfxOn && sfxMode === 0 && trackFx[tr].x > 0 && !_sampConvKeep(tr)) { // (not on a CONVERTED track — DL never shortened the preview's notes)
             dur = Math.max(0.01, dur * (1 - trackFx[tr].x) + 0.01 * trackFx[tr].x);
           }
           if (sfxOn) triggerFxEnvelope(tr, t);
@@ -12749,7 +12766,7 @@ function _jibulDL(tr) {
 function playJibul(freq, durSec, isAccent, time, tr, mul, dst) { // (mul / dst: a LOOPING SAMPLE track's JIBUL side — its own level and crossfade point)
   if (!ctx || !freq) return;
   const dest = dst || getSynthConnectNode(tr);
-  const dur = Math.max(0.05, durSec), vel = (isAccent ? 0.078 : 0.055) * 1.0593 * ((window._jibulFromSamp && window._jibulFromSamp[tr]) ? 1.3 : 1) * (mul == null ? 1 : mul); // (level-matched to YAMASK — a soft voice) +0.5dB, per direct request — and +30% at source on a track turned into notes FROM A SAMPLE, per direct request
+  const dur = Math.max(0.05, durSec), vel = (isAccent ? 0.078 : 0.055) * 1.0593 * ((window._jibulFromSamp && window._jibulFromSamp[tr]) || (mul == null && _sampConvKeep(tr)) ? 1.3 : 1) * (mul == null ? 1 : mul); /* (+30% too on a track CONVERTED (→) to JIBUL — as loud as its preview, which plays at 1.3) */ // (level-matched to YAMASK — a soft voice) +0.5dB, per direct request — and +30% at source on a track turned into notes FROM A SAMPLE, per direct request
   const atk = Math.min(0.04, Math.max(0.022, dur * 0.18)), rel = Math.min(0.12, Math.max(0.06, dur * 0.35));
   const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.4;
   lp.frequency.setValueAtTime(Math.min(9000, freq * 8), time); lp.frequency.linearRampToValueAtTime(Math.min(5000, freq * 5), time + dur); // softens a touch as it goes — BRIGHTER now (filter ~60% higher), per direct request
@@ -16667,6 +16684,7 @@ const BASS_LEGATO_CAP_STEPS = 8;
 // BUCK, DREAM PIANO), per direct request — "just like we did to BASS
 // instruments".
 const PAD_LEGATO_KEYS = new Set(['sstring', 'sleg', 'drone', 'damask', 'yamask', 'jibul', 'amlgm', 'denial', 'boog']);
+function _legCapTr(tr) { try { if (_sampConvKeep(tr)) return NUM_STEPS; } catch (e) {} return _legatoCapForKey(trackInstruments[tr]); } // (a CONVERTED track's notes run their full length)
 function _legatoCapForKey(key) {
   if (_isSampKey(key)) return NUM_STEPS; // (a SAMPLE note can be as long as the bar)
   return (key === 'dronePlus' || key === 'denial' /* KATHEDRA: a drone — notes can hold across the whole bar */) ? NUM_STEPS : (BASS_LEGATO_KEYS.has(key) || PAD_LEGATO_KEYS.has(key) || key === 'tralaarp' || key === 'ballsac') /* TRALAARP: longer legato, per direct request */ ? BASS_LEGATO_CAP_STEPS : LEGATO_CAP_STEPS; // sflute (CLUNG) added alongside dronePlus, per direct request to match STRINGS+'s criteria
@@ -16675,7 +16693,7 @@ function _legatoCapForKey(key) {
 // How long a note at ownerGs would sustain if it just ran until the next
 // note (or the end of the bar) — the ceiling a trim/extend drag can't pass.
 function _legatoMaxLen(tr, ownerGs) {
-  const CAP = _legatoCapForKey(trackInstruments[tr]); // STRINGS+ (NUM_STEPS) and BASS (8) both get a higher ceiling than the general LEGATO_CAP_STEPS here — was flat at LEGATO_CAP_STEPS for everything but STRINGS+, so a manual drag on a BASS track couldn't reach the longer length RAND can now generate for it
+  const CAP = _legCapTr(tr); // STRINGS+ (NUM_STEPS) and BASS (8) both get a higher ceiling than the general LEGATO_CAP_STEPS here — was flat at LEGATO_CAP_STEPS for everything but STRINGS+, so a manual drag on a BASS track couldn't reach the longer length RAND can now generate for it
   for (let ld = 1; ld < NUM_STEPS; ld++) {
     if (grid[tr][(ownerGs + ld) % NUM_STEPS] > 0) return Math.min(ld, CAP);
   }
@@ -16723,7 +16741,7 @@ function _applyDragStep(tr, s, cellEl, erase, isFirst) {
     grid[tr][gs] = isFirst ? 1 : 0;
     const startGs = (dragStartStep - trackOffset[tr] + NUM_STEPS) % NUM_STEPS;
     if (!trackLegatoLen[tr]) trackLegatoLen[tr] = {};
-    const newLegatoLen = Math.min(dragWrittenSteps.size, _legatoCapForKey(trackInstruments[tr])); // STRINGS+/BASS exceptions, same reasoning as _legatoMaxLen() and updateLegatoVisuals()
+    const newLegatoLen = Math.min(dragWrittenSteps.size, _legCapTr(tr)); // STRINGS+/BASS exceptions, same reasoning as _legatoMaxLen() and updateLegatoVisuals()
     trackLegatoLen[tr][startGs] = newLegatoLen;
     // Once the drag actually becomes a legato phrase (more than one step),
     // the note is accented by default — a plain single-step tap stays
@@ -21587,10 +21605,12 @@ function _applySnapExtras(snap) {
     try { if (typeof S.swing === 'number') setSwingVal(S.swing); } catch (e) {}
   }
   if (snap.graph && window._graphApply) { try { window._graphApply(snap.graph); } catch (e) {} }
+  if (snap.sampConvTr && typeof snap.sampConvTr === 'object') window._sampConvTr = Object.assign({}, snap.sampConvTr);
   if (typeof snap.fourTrack === 'boolean') { try { window._fourTrack = snap.fourTrack; window._ftHidden = Array.isArray(snap.ftHidden) && snap.ftHidden.length === 2 ? snap.ftHidden.slice() : [4, 5]; localStorage.setItem('sifi4Track', snap.fourTrack ? '1' : '0'); _applyFourTrack(); } catch (e) {} }
 }
 function snapshotState() {
   return {
+    sampConvTr: Object.assign({}, window._sampConvTr || {}), // (tracks CONVERTED from samples — kept out of a new recording's way, through a restart too)
     grid: grid.map(r=>[...r]),
     trackOffset: [...trackOffset],
     trackInstruments: [...trackInstruments],
@@ -21928,7 +21948,7 @@ function updateLegatoVisuals() {
       if (trackLegatoLen[tr] && trackLegatoLen[tr][gs]) {
         span = trackLegatoLen[tr][gs];
       }
-      span = Math.min(span, _legatoCapForKey(trackInstruments[tr])); // never draw longer than playback allows — STRINGS+ (dronePlus) and BASS both get a higher ceiling than the general LEGATO_CAP_STEPS here, same as the playback scheduler (see _legatoCapForKey)
+      span = Math.min(span, _legCapTr(tr)); // never draw longer than playback allows — STRINGS+ (dronePlus) and BASS both get a higher ceiling than the general LEGATO_CAP_STEPS here, same as the playback scheduler (see _legatoCapForKey)
       if (span > 1) {
         // Whether this note itself actually gets reshaped into the
         // full-width joined "start" box is decided later, alongside every
