@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-10 00:40:55 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-10 00:51:08 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3333,7 +3333,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-10 00:40:55 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-10 00:51:08 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -6772,8 +6772,8 @@ function swapTrackInstrumentInGroup(tr, anyGroup, avoidKey) { // anyGroup (doubl
   if (cur !== 'samp0' && (_isSampKey(cur) || (anyGroup && _isSampKey(avoidKey)))) {
     { const h = (window._instHist = window._instHist || {}); (h[tr] = h[tr] || []).push(cur); if (h[tr].length > 20) h[tr].shift(); }
     const wasMuted = trackMuted[tr];
-    if (!anyGroup) { const bank = _sampBankKeys().filter(k => k !== cur), free = bank.filter(k => !trackInstruments.includes(k)), pool = free.length ? free : bank; if (!pool.length) { try { _showNotice('NO OTHER SAMPLES TO SHUFFLE TO'); } catch (e) {} return false; }
-      _sampUse(tr, +pool[Math.floor(Math.random() * pool.length)].slice(4)); }
+    if (!anyGroup) { const pick = _sampPickOther(tr); if (!pick) { try { _showNotice('NO OTHER SAMPLES TO SHUFFLE TO'); } catch (e) {} return false; } /* (same tempo first) */
+      _sampUse(tr, +pick.slice(4)); }
     else { const isB = k => _BASS_KEYS_FOR_TRIM.has(k), otherBass = trackInstruments.some((o, t) => t !== tr && o && isB(o));
       const opts = INSTRUMENT_KEYS.filter(k => INSTRUMENTS[k] && ['kit', 'perc', 'tonal'].includes(INSTRUMENTS[k].group) && !_isSampKey(k) && !['skick', 'ride', 'sidestick', 'ssnare', 'toms'].includes(k) && !trackInstruments.includes(k) && !(otherBass && isB(k)));
       if (!opts.length) return false; try { _sampSilence(tr); } catch (e) {} if (window._sampTopTr === tr) window._sampTopTr = null;
@@ -7432,9 +7432,19 @@ function _sampBassCheck(tr) { const S = _sampOf(tr); if (!S || !_BASS_KEYS_FOR_T
   const ft = t => { try { return !!(window._fourTrack && window._ftOff && window._ftOff(t)); } catch (e) { return false; } };
   for (let t = 0; t < NUM_TRACKS; t++) { if (t === tr || ft(t)) continue; const O = _isSampKey(trackInstruments[t]) && trackInstruments[t] !== 'samp0' ? _sampOf(t) : null;
     if (O && _BASS_KEYS_FOR_TRIM.has(O.midiInst || 'jibul')) { try { _showNotice(`BASS ALREADY BEING USED ON TRACK ${_trNum(t)} (${O.name || 'SAMPLE'})`); } catch (e) {} break; } }
-  const live = []; for (let t = 0; t < NUM_TRACKS; t++) if (t !== tr && !ft(t) && !trackMuted[t] && _BASS_KEYS_FOR_TRIM.has(trackInstruments[t]) && grid[t].some(v => v > 0)) live.push(t);
-  if (!live.length) return; const t0 = live[0], nm = (INSTRUMENTS[trackInstruments[t0]] || {}).name || 'BASS';
-  _askYesNo(`THERE'S ALREADY A BASS PLAYING — ${nm} ON TRACK ${_trNum(t0)}. MUTE IT?`, 'MUTE IT', 'KEEP IT', yes => { if (!yes) return; for (const t of live) { trackMuted[t] = true; try { updateTrackMute(t); } catch (e) {} } try { _syncMusicBus(); } catch (e) {} try { markModified(); } catch (e) {} }); }
+  try { _bassGuard(); } catch (e) {} }
+/* ONE BASS AT A TIME, per direct report (a PULSE BASS track and a sample track whose MIDI was a bass both played — the ask only came when a take
+   was recorded, so a bass arriving any other way (a shuffle, a new pattern, a sample put on a track…) slipped through, and nothing got muted).
+   Now it's watched all the time: whenever a sample track's MIDI twin is a bass (and can be heard) while an ordinary bass track is playing,
+   the ORDINARY one is muted, with a notice. Unmute it yourself and it's left alone (until either track changes). */
+function _bassGuard() { const ft = t => { try { return !!(window._fourTrack && window._ftOff && window._ftOff(t)); } catch (e) { return false; } }, seen = (window._bassSeen = window._bassSeen || {});
+  const sb = []; for (let t = 0; t < NUM_TRACKS; t++) { const k = trackInstruments[t]; if (!_isSampKey(k) || k === 'samp0' || trackMuted[t] || ft(t)) continue; const S = _sampOf(t); if (S && _BASS_KEYS_FOR_TRIM.has(S.midiInst || 'jibul') && (S.xf == null ? 0.5 : S.xf) > 0.02) sb.push(t); }
+  for (const key of Object.keys(seen)) { const [a, b] = key.split('|'), [na, ka] = a.split(':'), [nb, kb] = b.split(':'); if (trackInstruments[+na] !== ka || trackInstruments[+nb] !== kb) delete seen[key]; } /* (a pair forgets once either track changes) */
+  if (!sb.length) return; const T = sb[0], S = _sampOf(T);
+  for (let t = 0; t < NUM_TRACKS; t++) { if (t === T || trackMuted[t] || ft(t) || !_BASS_KEYS_FOR_TRIM.has(trackInstruments[t]) || !grid[t].some(v => v > 0)) continue; const key = `${t}:${trackInstruments[t]}|${T}:${trackInstruments[T]}`; if (seen[key]) continue; seen[key] = 1;
+    trackMuted[t] = true; try { updateTrackMute(t); } catch (e) {} try { _syncMusicBus(); } catch (e) {} try { markModified(); } catch (e) {}
+    try { _showNotice(`${(INSTRUMENTS[trackInstruments[t]] || {}).name || 'BASS'} (TRACK ${_trNum(t)}) MUTED — ${S.name || 'THE SAMPLE'} IS THE BASS`); } catch (e) {} } }
+setInterval(() => { try { _bassGuard(); } catch (e) {} }, 400);
 function _askYesNo(msg, yes, no, cb) { try { document.getElementById('askYN')?.remove(); } catch (e) {} const b = document.createElement('div'); b.id = 'askYN';
   b.innerHTML = `<div class="ayn-box"><div class="ayn-msg"></div><div class="ayn-btns"><button type="button" class="ayn-no"></button><button type="button" class="ayn-yes"></button></div></div>`;
   b.querySelector('.ayn-msg').textContent = msg; b.querySelector('.ayn-yes').textContent = yes; b.querySelector('.ayn-no').textContent = no;
@@ -7750,6 +7760,13 @@ function _openTrackFx(tr) { _closeSampFx(); const k = trackInstruments[tr]; if (
 // picker, swipes back and new recordings all leave it alone.
 function _trProt(tr) { const k = trackInstruments[tr]; return (_isSampKey(k) && k !== 'samp0') || _sampConvKeep(tr); }
 function _protNotice(tr) { try { _showNotice((_isSampKey(trackInstruments[tr]) ? 'SAMPLE' : 'CONVERTED') + ' TRACK — DOUBLE-TAP >> TO CHANGE IT'); } catch (e) {} }
+// SHUFFLING A SAMPLE TRACK — to ANOTHER sample, per direct request: recorded at the CURRENT TEMPO first, and one not on another track first:
+// same tempo & free → same tempo → free → any. (The top >>, the track's >> and the asterisk all use this.)
+function _sampPickOther(tr, taken) { const cur = trackInstruments[tr], live = _sampBankKeys().filter(k => k !== cur && !(taken && taken.has(k))); if (!live.length) return null;
+  const S = k => window._sampBufs[+k.slice(4)], dist = k => { const b = S(k) && S(k).bpm; return b ? Math.round(Math.abs(b - bpm)) : 1e6; }, free = k => !trackInstruments.some((o, t) => t !== tr && o === k);
+  /* the CLOSEST tempo first (the same tempo if there is one — the top >> usually picks a new tempo, so an exact match is rare), then one that's free */
+  const sc = k => dist(k) * 2 + (free(k) ? 0 : 1), best = Math.min(...live.map(sc)), pool = live.filter(k => sc(k) === best); return pool[Math.floor(Math.random() * pool.length)]; }
+function _sampShuffleTracks(list) { const taken = new Set(); for (const t of list) { const k = trackInstruments[t]; if (!_isSampKey(k) || k === 'samp0') continue; const nk = _sampPickOther(t, taken); if (!nk) continue; taken.add(nk); try { _sampUse(t, +nk.slice(4)); } catch (e) {} } }
 function _protLockOn() { const L = []; for (let t = 0; t < NUM_TRACKS; t++) if (!trackSweep[t] && _trProt(t)) { trackSweep[t] = true; L.push(t); } return L; }
 function _protLockOff(L) { for (const t of L) { trackSweep[t] = false; const sb = document.getElementById(`swpbtn-${t}`); if (sb) sb.classList.toggle('sweep-on', false); } }
 // DOUBLE-TAP >> on a protected track: it becomes an ordinary instrument track (any group), with new notes
@@ -19920,7 +19937,7 @@ function _snapCascadeGhosts() {
   });
   window._cascadeGhostSnap = out;
 }
-function randAll(mode, opts) { const _pl = _protLockOn(); setTimeout(() => _protLockOff(_pl), 1500); /* (SAMPLE / CONVERTED tracks sit this out, as if locked) */
+function randAll(mode, opts) { const _pl = _protLockOn(); setTimeout(() => _protLockOff(_pl), 1500); setTimeout(() => { try { _sampShuffleTracks(_pl); } catch (e) {} }, 0); /* (…but its SAMPLE tracks each SHUFFLE to another sample — same tempo first — per direct request) */ /* (SAMPLE / CONVERTED tracks sit this out, as if locked) */
   setTimeout(() => { try { _sampRandomizeTracks(); } catch (e) {} }, 0); // INCL SAMPLED TRACKS: a sample can land on a track like any random instrument
   setTimeout(() => { try { _sampGC(); } catch (e) {} }, 4000); // (a NEW PATTERN: samples no longer on any track are let go)
   try { window._padNewPattern && window._padNewPattern(); } catch (e) {} // the MODULATE graph off + back to its defaults, per direct request
