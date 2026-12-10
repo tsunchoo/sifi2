@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-10 00:51:08 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-10 01:17:50 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -543,7 +543,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 #sampBank .sb-slot { position: relative; height: 64px; border: 2px solid #fff; border-radius: 7px; background: #2a2a2a; color: #fff; padding: 16px 6px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-family: inherit; -webkit-tap-highlight-color: transparent; }
 #sampBank .sb-slot i { position: absolute; left: 6px; top: 4px; font-style: normal; font-weight: 800; font-size: 0.58rem; opacity: 0.6; } #sampBank .sb-slot b { font-weight: 800; font-size: 0.74rem; letter-spacing: 0.5px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #sampBank .sb-slot em { font-style: normal; font-weight: 800; font-size: 0.52rem; letter-spacing: 1px; opacity: 0.65; padding: 1px 5px; border-radius: 4px; }
-#sampBank .sb-slot.bpm-now em { opacity: 1; background: #f8ff00; color: #111; } #sampBank .sb-slot.off { opacity: 0.5; } #sampBank .sb-slot.empty { border-style: dashed; border-color: rgba(255,255,255,0.3); background: transparent; color: rgba(255,255,255,0.35); } #sampBank .sb-slot.empty b { font-size: 0.6rem; letter-spacing: 2px; }
+#sampBank .sb-slot.bpm-now em { opacity: 1; background: #f8ff00; color: #111; } #sampBank .sb-slot.inuse.bpm-now em { background: #111; color: #f8ff00; } /* (on a track's own colours the lit tag goes dark, so it still shows) */ #sampBank .sb-slot.off { opacity: 0.5; } #sampBank .sb-slot.empty { border-style: dashed; border-color: rgba(255,255,255,0.3); background: transparent; color: rgba(255,255,255,0.35); } #sampBank .sb-slot.empty b { font-size: 0.6rem; letter-spacing: 2px; }
 #sampBank .sb-slot.tap { animation: sb-tap 0.35s ease-out; } @keyframes sb-tap { 0% { scale: 0.92; } 100% { scale: 1; } }
 #sampBank .sb-key { display: flex; gap: 10px; justify-content: center; margin-top: 11px; font-weight: 800; font-size: 0.5rem; letter-spacing: 1px; opacity: 0.75; flex-wrap: wrap; } #sampBank .sb-key span::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
 #sampBank .sb-k-use::before { background: #fff; } #sampBank .sb-k-bpm::before { background: #f8ff00; } #sampBank .sb-k-off::before { background: #fff; opacity: 0.4; }
@@ -551,6 +551,10 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampBank .sb-slot.empty, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampBank .sb-slot.empty { border-color: rgba(0,0,0,0.3) !important; border-style: dashed !important; border-width: 2px !important; color: rgba(0,0,0,0.35) !important; } html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampBank .sb-slot.bpm-now em, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampBank .sb-slot.bpm-now em { background: #000 !important; color: #fff !important; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampBank .sb-k-use::before, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampBank .sb-k-use::before, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampBank .sb-k-off::before, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampBank .sb-k-off::before, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampBank .sb-k-bpm::before, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampBank .sb-k-bpm::before { background: #000; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampBank .sb-slot.sb-slot, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampBank .sb-slot.sb-slot { box-shadow: none !important; } html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampBank .sb-slot.off, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampBank .sb-slot.off { opacity: 0.5 !important; }
+html body.seq-playing #sampBank .sb-slot.inuse:not(.tap) { animation: sb-pulse var(--sb-beat, 0.5s) ease-out infinite; } @keyframes sb-pulse { 0% { filter: brightness(1.45); box-shadow: 0 0 0 3px rgba(255,255,255,0.75), 0 0 14px rgba(255,255,255,0.45); } 70%, 100% { filter: brightness(1); box-shadow: 0 0 0 0 rgba(255,255,255,0); } } /* IN-USE samples PULSE on the beat while playing, per direct request */
+html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampBank .sb-slot.inuse, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampBank .sb-slot.inuse { } html body.seq-playing.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampBank .sb-slot.inuse:not(.tap), html body.seq-playing.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampBank .sb-slot.inuse:not(.tap) { animation-name: sb-pulse-m !important; } @keyframes sb-pulse-m { 0% { box-shadow: 0 0 0 4px #000; } 70%, 100% { box-shadow: 0 0 0 0 #000; } }
+#sampBank .sb-foot { display: flex; align-items: center; gap: 8px; margin-top: 11px; } #sampBank .sb-foot .sb-key { flex: 1; margin-top: 0; justify-content: flex-start; } #sampBank .sb-delall { flex: 0 0 auto; height: 30px; padding: 0 10px; border: 2px solid #e0201c; border-radius: 6px; background: transparent; color: #ff5a55; font: 800 0.6rem/1 'DM Sans', sans-serif; letter-spacing: 1px; } #sampBank .sb-delall:active { background: #e0201c; color: #fff; }
+html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampBank .sb-delall, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampBank .sb-delall { border-color: #000 !important; color: #000 !important; background: transparent !important; }
 #sampFx .sfx-lab { opacity: 0.55; font-size: 0.6rem; margin: 12px 0 6px; }
 #sampFx .sfx-oct { display: flex; align-items: center; gap: 10px; } #sampFx .sfx-oct button { width: 38px; height: 34px; border: none; border-radius: 6px; background: #333; color: #fff; font: 800 1.1rem/1 'DM Sans', sans-serif; } #sampFx .sfx-oct span { min-width: 30px; text-align: center; font-size: 1rem; }
 #sampFx .sfx-inst { width: 100%; height: 36px; border-radius: 6px; border: none; background: #333; color: #fff; font: 800 0.8rem 'DM Sans', sans-serif; padding: 0 8px; }
@@ -3333,7 +3337,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-10 00:51:08 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-10 01:17:50 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7916,14 +7920,22 @@ function _sampWinClose() { const w = document.getElementById('sampWin'); if (w) 
 // THE SAMPLE BANK WINDOW — the LEFT SPOOL opens it, per direct request: all 12 slots (EMPTY ones say so); a sample ON A TRACK takes that
 // track's name-button colours; one NOT on a track is at 50%; one recorded at the CURRENT tempo has its BPM lit. TAP a sample to hear it.
 function _openSampBank() { _closeSampBank(); try { _sampSlotsEnsure(); } catch (e) {} const back = document.createElement('div'); back.id = 'sampBankBack';
-  back.innerHTML = '<div id="sampBank"><div class="sb-head"><span class="sb-title">SAMPLE BANK</span><span class="sb-count"></span><button type="button" class="sb-x" aria-label="Close">✕</button></div><div class="sb-grid"></div><div class="sb-key"><span class="sb-k-use">ON A TRACK</span><span class="sb-k-bpm"></span><span class="sb-k-off">NOT IN USE</span></div></div>';
+  back.innerHTML = '<div id="sampBank"><div class="sb-head"><span class="sb-title">SAMPLE BANK</span><span class="sb-count"></span><button type="button" class="sb-x" aria-label="Close">✕</button></div><div class="sb-grid"></div><div class="sb-foot"><div class="sb-key"><span class="sb-k-use">ON A TRACK</span><span class="sb-k-bpm"></span><span class="sb-k-off">NOT IN USE</span></div><button type="button" class="sb-delall">DELETE ALL</button></div></div>';
   back.addEventListener('pointerdown', e => { if (e.target === back) { e.preventDefault(); _closeSampBank(); } }); back.querySelector('.sb-x').addEventListener('click', e => { e.stopPropagation(); _closeSampBank(); });
+  back.querySelector('.sb-delall').addEventListener('click', e => { e.stopPropagation(); const n = _sampBankKeys().length; if (!n) { try { _showNotice('THE BANK IS EMPTY'); } catch (er) {} return; } /* DELETE ALL, per direct request — asks first */
+    _askYesNo(`DELETE ALL ${n} SAMPLE${n === 1 ? '' : 'S'}? THEIR TRACKS GO EMPTY. THIS CAN'T BE UNDONE.`, 'DELETE ALL', 'CANCEL', yes => { if (yes) _sampDeleteAll(); }); });
   document.body.appendChild(back); _sampBankFill(); window._sampBankIv = setInterval(() => { if (!document.getElementById('sampBank')) { clearInterval(window._sampBankIv); return; } _sampBankFill(); }, 700); }
+function _sampDeleteAll() { try { if (window._sampPrevSrc) { window._sampPrevSrc.stop(); } } catch (e) {}
+  for (const S of Object.values(window._sampBufs || {})) { if (!S || !S.n || S.deleted) continue; const key = 'samp' + S.n; let on = false;
+    for (let t = 0; t < NUM_TRACKS; t++) if (trackInstruments[t] === key) { on = true; try { _sampDelete(t, true); } catch (e) {} }
+    if (!on || !S.deleted) { S.deleted = true; try { _sampDbPut(S); } catch (e) {} } }
+  try { _sampGC(); } catch (e) {} try { markModified(); } catch (e) {} try { _showNotice('ALL SAMPLES DELETED'); } catch (e) {} try { const g = document.querySelector('#sampBank .sb-grid'); if (g) g._sig = null; _sampBankFill(); } catch (e) {} }
 function _closeSampBank() { clearInterval(window._sampBankIv); const b = document.getElementById('sampBankBack'); if (b) b.remove(); }
 function _sampBankFill() { const g = document.querySelector('#sampBank .sb-grid'); if (!g) return; const bySlot = {}; let n = 0;
   for (const S of Object.values(window._sampBufs || {})) if (S && S.n && !S.deleted && S.L && S.slot) { bySlot[S.slot] = S; n++; }
   document.querySelector('#sampBank .sb-count').textContent = n + ' / ' + SAMP_COUNT_MAX; document.querySelector('#sampBank .sb-k-bpm').textContent = Math.round(bpm) + ' BPM = NOW';
   const sig = JSON.stringify([bpm, Object.values(bySlot).map(S => [S.n, S.slot, S.name, S.bpm]), trackInstruments, [...document.querySelectorAll('[id^="tbtn-"]')].map(b => { const c = getComputedStyle(b); return c.backgroundColor + c.color; })]);
+  try { document.getElementById('sampBank').style.setProperty('--sb-beat', (60 / bpm).toFixed(3) + 's'); } catch (e) {}
   if (g._sig === sig) return; g._sig = sig; g.innerHTML = '';
   for (let i = 1; i <= SAMP_COUNT_MAX; i++) { const S = bySlot[i], el = document.createElement('button'); el.type = 'button'; el.className = 'sb-slot';
     if (!S) { el.classList.add('empty'); el.innerHTML = `<i>${i}</i><b>EMPTY</b>`; el.disabled = true; g.appendChild(el); continue; }
@@ -7931,13 +7943,13 @@ function _sampBankFill() { const g = document.querySelector('#sampBank .sb-grid'
     const now = S.bpm && Math.abs(S.bpm - bpm) < 0.5; el.classList.toggle('inuse', onTr >= 0); el.classList.toggle('off', onTr < 0); el.classList.toggle('bpm-now', !!now);
     el.innerHTML = `<i>${i}</i><b></b><em>${S.bpm ? Math.round(S.bpm) + ' BPM' : '— BPM'}</em>`; el.querySelector('b').textContent = S.name || 'SAMPLE';
     if (onTr >= 0) { const tb = document.getElementById(`tbtn-${onTr}`); if (tb) { const c = getComputedStyle(tb); el.style.background = c.backgroundColor; el.style.color = c.color; el.style.borderColor = c.color; } el.title = 'On track ' + _trNum(onTr); }
-    el.addEventListener('click', e => { e.stopPropagation(); try { _sampPreview(S); } catch (er) {} el.classList.remove('tap'); void el.offsetWidth; el.classList.add('tap'); }); g.appendChild(el); } }
-function _sampPreview(S) { try { if (!ctx || ctx instanceof OfflineAudioContext || !S) return; if (ctx.state !== 'running') ctx.resume();
+    el.addEventListener('click', e => { e.stopPropagation(); try { _sampPreview(S, 8); } catch (er) {} /* (the music ducks 8dB while it plays, per direct request) */ el.classList.remove('tap'); void el.offsetWidth; el.classList.add('tap'); }); g.appendChild(el); } }
+function _sampPreview(S, duckDb) { try { if (!ctx || ctx instanceof OfflineAudioContext || !S) return; if (ctx.state !== 'running') ctx.resume();
   const b = ctx.createBuffer(2, S.len, S.rate); b.copyToChannel(S.L.subarray ? S.L.subarray(0, S.len) : S.L, 0); b.copyToChannel(S.R.subarray ? S.R.subarray(0, S.len) : S.R, 1);
   if (window._sampPrevSrc) { try { window._sampPrevSrc.stop(); } catch (e) {} }
-  const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = b; g.gain.value = Math.min(1, (S.lvl || 1) * (S.kind === 'trk' ? 1 : 0.316)); src.connect(g); g.connect(ctx.destination); src.start(); window._sampPrevSrc = src; _sampPrevDuck(true); src.onended = () => { try { g.disconnect(); } catch (e) {} if (window._sampPrevSrc === src) { window._sampPrevSrc = null; _sampPrevDuck(false); } }; } catch (e) {} }
+  const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = b; g.gain.value = Math.min(1, (S.lvl || 1) * (S.kind === 'trk' ? 1 : 0.316)); src.connect(g); g.connect(ctx.destination); src.start(); window._sampPrevSrc = src; _sampPrevDuck(true, duckDb); src.onended = () => { try { g.disconnect(); } catch (e) {} if (window._sampPrevSrc === src) { window._sampPrevSrc = null; _sampPrevDuck(false); } }; } catch (e) {} }
 // the SAMPLES window's PLAY ducks the MAIN OUTPUT by 4dB while the sample sounds, per direct request (short ramps — no clicks); the preview itself goes straight out, so it isn't ducked
-function _sampPrevDuck(on) { try { const pg = window._postLimiterGain; if (!pg || !ctx) return; const t = ctx.currentTime, a = pg.gain; a.cancelScheduledValues(t); a.setValueAtTime(a.value, t); a.linearRampToValueAtTime(on ? 0.631 : 1, t + (on ? 0.03 : 0.12)); } catch (e) {} }
+function _sampPrevDuck(on, db) { try { const pg = window._postLimiterGain; if (!pg || !ctx) return; const t = ctx.currentTime, a = pg.gain; a.cancelScheduledValues(t); a.setValueAtTime(a.value, t); a.linearRampToValueAtTime(on ? Math.pow(10, -(db || 4) / 20) : 1, t + (on ? 0.03 : 0.12)); } catch (e) {} }
 function _sampRename(n, nm) { const S = window._sampBufs[n]; if (!S) return; nm = String(nm || '').toUpperCase().replace(/\s+/g, ' ').trim().slice(0, 18); if (!nm) return;
   S.name = nm; const key = 'samp' + n; if (INSTRUMENTS[key]) INSTRUMENTS[key].name = nm;
   for (let t = 0; t < NUM_TRACKS; t++) if (trackInstruments[t] === key) { const tb = document.getElementById(`tbtn-${t}`); if (tb) tb.textContent = nm; }
@@ -15802,7 +15814,7 @@ window._graphCtl = (k, tr) => { try { if (!document.body.classList.contains('mod
 function _graphCtlBlock(k, tr) { if (!window._graphCtl(k, tr)) return false; try { _showNotice('CONTROLLED BY THE GRAPH'); } catch (e) {} return true; }
 setInterval(() => { try { const B = document.body.classList; ['effects', 'inst', 'rsize', 'dtime', 'crush', 'beat', 'key', 'scale'].forEach(k => { const on = window._graphCtl(k); if (B.contains('gc-' + k) !== on) B.toggle('gc-' + k, on); }); } catch (e) {} }, 250);
 function openSoundPicker(tr) {
-  if (_isSampKey(trackInstruments[tr])) { _openSampWin(tr); return; } // a SAMPLE track: HOLD opens the SAMPLES window instead, per direct request
+  if (_isSampKey(trackInstruments[tr])) { _openSampBank(); return; } // a SAMPLE track: HOLD opens the SAMPLE BANK now (was the SAMPLES window), per direct request
   if (_graphCtlBlock('inst', tr)) return; // (INSTRUMENTS is on a graph axis — the graph has this track's instrument)
   soundPickerTrack = tr;
   document.getElementById('soundPickerTitle').textContent = `TRK ${tr+1} — SOUND`;
@@ -16099,6 +16111,7 @@ function buildUI() {
           clearTimeout(sweepBtnL._longT); sweepBtnL._longT = setTimeout(() => sweepBtnL.classList.remove('glyph-pop-long'), 1100);
           document.body.classList.add('tname-slide-long'); clearTimeout(window._tnLongT); window._tnLongT = setTimeout(() => document.body.classList.remove('tname-slide-long'), 1100);
         }
+        if (dbl && _isSampKey(trackInstruments[tr]) && trackInstruments[tr] !== 'samp0') { try { _protRelease(tr); } catch (e) {} return; } // DOUBLE-TAP on a SAMPLE track: it becomes an INSTRUMENT track with new notes, as usual — per direct request
         swapTrackInstrumentInGroup(tr, dbl, dbl ? sweepBtnL._preSwapInst : undefined);
         try { playFlipSound(); } catch (e) {} // FLIP sound, once per asterisk press
         try { _instChangedNotice(tr); } catch (e) {}
