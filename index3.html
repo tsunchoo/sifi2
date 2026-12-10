@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-10 01:24:55 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-10 01:42:15 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3337,7 +3337,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-10 01:24:55 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-10 01:42:15 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -6695,7 +6695,7 @@ function randomizeCurrentInstruments(opts) {
     if (!cur || !INSTRUMENTS[cur]) continue;
     if (!grid[tr].some(v => v > 0) && !_trackInstrumentTouched[tr]) continue;
     const grp = _isSampKey(cur) ? 'sample' : groupOf(cur), _sBank = (window._inclSamp || grp === 'sample') ? _sampBankKeys().filter(k => k !== cur && !deck.includes(k)) : [];
-    if (cur === 'samp0' || _trProt(tr) || (cur === 'jibul' && window._jibulFromSamp && typeof window._jibulFromSamp[tr] === 'number')) continue; // (an empty sample slot / a JIBUL made from a sample stay put)
+    if (cur === 'samp0' || _trProtS(tr) || (cur === 'jibul' && window._jibulFromSamp && typeof window._jibulFromSamp[tr] === 'number')) continue; // (an empty sample slot / a JIBUL made from a sample stay put)
     // SAMPLES, per direct request: with INCL SAMPLED TRACKS each recording is ONE MORE OPTION here, like any instrument (never for a bass); a SAMPLE
     // track swaps to another recording — or, with INCL SAMPLED TRACKS, to any lead / comp / pad as well
     const options = grp === 'sample' ? _sBank.concat(window._inclSamp ? INSTRUMENT_KEYS.filter(k => ['lead', 'comp', 'pad'].includes(groupOf(k)) && !_isSampKey(k) && !clashes(k, tr)) : [])
@@ -6748,7 +6748,7 @@ function setLockSwap(on) { document.body.classList.toggle('lock-swap', !!on); co
 // TRACK-NAME RIGHT SWIPE = BACK, per direct request: the instrument this track had before its last new-instrument swap (each swipe
 // goes one further back). Notes, fader, FX and mute stay as they are, like the swap itself.
 function trackInstrumentBack(tr) {
-  if (_trProt(tr)) { _protNotice(tr); return true; }
+  if (_trProtS(tr)) { _protNotice(tr); return true; }
   if (_graphCtlBlock('inst', tr)) return true; // (under the graph — no change, and no 'no earlier instrument' notice)
   const h = window._instHist && window._instHist[tr]; if (!h || !h.length) return false;
   const prev = h.pop(); if (!prev || !INSTRUMENTS[prev]) return false;
@@ -6771,7 +6771,7 @@ function _btnSwipeFx(el, dir) {
   a.onfinish = () => wrap.remove(); setTimeout(() => wrap.remove(), 1200);
 }
 function swapTrackInstrumentInGroup(tr, anyGroup, avoidKey) { // anyGroup (double-tap): pick from EVERY instrument, whatever its group — drums <-> percussion <-> tonal
-  const cur = trackInstruments[tr]; if (!cur || !INSTRUMENTS[cur]) return false; if (!window._protOK && _trProt(tr) && !(!anyGroup && _isSampKey(cur))) { _protNotice(tr); return false; } /* (a SINGLE tap on a SAMPLE track is let through — it SHUFFLES to another sample, per direct request) */
+  const cur = trackInstruments[tr]; if (!cur || !INSTRUMENTS[cur]) return false; if (!window._protOK && _trProtS(tr) && anyGroup) { _protNotice(tr); return false; } /* (a SINGLE tap on a SAMPLE track is let through — it SHUFFLES to another sample, per direct request) */
   // A SAMPLE TRACK, per direct request: the asterisk SHUFFLES it to ANOTHER SAMPLE; DOUBLE-tapped, it becomes an INSTRUMENT (any group — never a
   // second bass), its hits kept but no longer held for the sample's length
   if (cur !== 'samp0' && (_isSampKey(cur) || (anyGroup && _isSampKey(avoidKey)))) {
@@ -7763,6 +7763,8 @@ function _openTrackFx(tr) { _closeSampFx(); const k = trackInstruments[tr]; if (
 // PROTECTED TRACKS, per direct request ('too easy to destroy a sampled track or a converted one'): a SAMPLE track or one CONVERTED (→) from a
 // sample is only ever changed by DELETE + RE-RECORD (in its window) or a DOUBLE-TAP on its >> — new patterns, instrument shuffles, the sound
 // picker, swipes back and new recordings all leave it alone.
+/* A CONVERTED (→) track's INSTRUMENT can be changed like any track's, per direct report — only its NOTES stay protected (and new recordings still go round it); the mark moves with the instrument */
+function _trProtS(tr) { const k = trackInstruments[tr]; return _isSampKey(k) && k !== 'samp0'; }
 function _trProt(tr) { const k = trackInstruments[tr]; return (_isSampKey(k) && k !== 'samp0') || _sampConvKeep(tr); }
 function _protNotice(tr) { try { _showNotice((_isSampKey(trackInstruments[tr]) ? 'SAMPLE' : 'CONVERTED') + ' TRACK — DOUBLE-TAP >> TO CHANGE IT'); } catch (e) {} }
 // SHUFFLING A SAMPLE TRACK — to ANOTHER sample, per direct request: recorded at the CURRENT TEMPO first, and one not on another track first:
@@ -7891,7 +7893,7 @@ window._inclSamp = false; try { window._inclSamp = localStorage.getItem('sifiInc
 function setInclSamp(on) { window._inclSamp = !!on; try { localStorage.setItem('sifiInclSamp', on ? '1' : '0'); } catch (e) {} }
 function _sampBankKeys() { return Object.values(window._sampBufs || {}).filter(S => S && S.n && !S.deleted && INSTRUMENTS['samp' + S.n]).sort((a, b) => a.n - b.n).map(S => 'samp' + S.n); }
 function _inclSampKeys(forKey) { if (!window._inclSamp) return []; if (forKey && (_BASS_KEYS_FOR_TRIM.has(forKey) || _isSampKey(forKey))) return []; return _sampBankKeys(); }
-function _pickSoundKey(tr, k) { if (_trProt(tr) && k !== trackInstruments[tr]) { _protNotice(tr); try { closeSoundPicker(); } catch (e) {} return false; } if (_isSampKey(k)) { const was = trackInstruments[tr]; _sampUse(tr, +k.slice(4)); try { closeSoundPicker(); } catch (e) {} try { document.getElementById('soundPicker').classList.remove('visible'); } catch (e) {} return was !== k; } const was = trackInstruments[tr]; selectSound(tr, k); return was !== k; }
+function _pickSoundKey(tr, k) { if (_trProtS(tr) && k !== trackInstruments[tr]) { _protNotice(tr); try { closeSoundPicker(); } catch (e) {} return false; } if (_isSampKey(k)) { const was = trackInstruments[tr]; _sampUse(tr, +k.slice(4)); try { closeSoundPicker(); } catch (e) {} try { document.getElementById('soundPicker').classList.remove('visible'); } catch (e) {} return was !== k; } const was = trackInstruments[tr]; selectSound(tr, k); return was !== k; }
 function _sampRandomizeTracks() { /* a NEW PATTERN with INCL SAMPLED TRACKS: EVERY SAMPLE counts as ONE MORE INSTRUMENT in the random choice, per direct
   request — a track lands on a sample with the chance (samples not yet used) / (samples not yet used + the instruments it could have had), so the more
   recordings there are, the more often they come up; no cap of its own (was at most 2 a pattern), never the same sample twice, never a bass */
@@ -9488,7 +9490,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     // SAMPLES, per direct request: its OWN axis now — it swaps the recording on SAMPLE tracks (between the other recordings); INSTRUMENTS
     // moves every other track and never touches a sample track
     const ai = axOf('inst', X0, Y0), asmp = axOf('samp', X0, Y0);
-    if (B.inst && !padLight) for (let tr = 0; tr < NUM_TRACKS; tr++) { if (trackSweep[tr] || !B.inst[tr] || _sampConvKeep(tr)) continue;
+    if (B.inst && !padLight) for (let tr = 0; tr < NUM_TRACKS; tr++) { if (trackSweep[tr] || !B.inst[tr]) continue;
       let want = B.inst[tr]; const isS = _isSampKey(want), av = isS ? asmp : ai; const z = av === null ? 0 : Math.max(-3, Math.min(3, Math.round(av * 3)));
       if (z) { const L = pad.instPick && pad.instPick[tr]; if (L && L.length) want = L[(z < 0 ? -z - 1 : z + 2) % L.length]; }
       if (want && trackInstruments[tr] !== want && INSTRUMENTS[want]) { selectSound(tr, want); try { redrawTrackCells(tr, true); } catch (e) {} } }
@@ -15926,6 +15928,7 @@ function setTrackNameColor(tr, key) {
 }
 
 function selectSound(tr, k) {
+  try { const C = window._sampConvTr; if (C && C[tr] != null && C[tr] === trackInstruments[tr] && k !== trackInstruments[tr] && !_isSampKey(k)) C[tr] = k; } catch (e) {} // (a CONVERTED track keeps its mark through an instrument change)
   try { if (window._jibulFromSamp && k !== 'jibul') delete window._jibulFromSamp[tr]; } catch (e) {} // (the sample-made JIBUL's +30% goes when the track changes instrument)
   try { if (window._clapCycle && trackInstruments[tr] !== k) delete window._clapCycle[tr]; } catch (e) {} // a fresh HANDCLAP starts its + cycle on 2 & 4 again
   setTimeout(() => { try { _sampNameMark(tr); } catch (e) {} }, 0); // (sample tracks: the black border on the name)
