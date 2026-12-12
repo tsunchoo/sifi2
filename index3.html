@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-10 05:56:49 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-12 02:04:26 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -558,6 +558,8 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 #sampBank .sb-slot.cur { border: 3px solid #f8ff00 !important; box-shadow: 0 0 0 2px #f8ff00, 0 0 12px rgba(248,255,0,0.5) !important; } /* the track's CURRENT sample — yellow border, per direct request */
 #sampBank .sb-slot u { text-decoration: none; font-weight: 800; font-size: 0.5rem; letter-spacing: 0.5px; opacity: 0.75; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: -2px; } #sampBank .sb-slot { height: 72px; gap: 3px; }
 html body #sampFx .sfx-qrow .sfx-q { background: #f8ff00 !important; color: #111 !important; border-color: #f8ff00 !important; } /* the → (MAKE A MIDI TRACK) button — yellow, per direct request */ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampFx .sfx-qrow .sfx-q, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampFx .sfx-qrow .sfx-q { background: #000 !important; color: #fff !important; border-color: #000 !important; }
+.step-lane-cells > canvas.conv-long { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; opacity: var(--note-marker-opacity, 1); }
+#seqWrap .conv-long-lane .step-cell::after, #seqWrap .conv-long-lane .step-cell::before { visibility: hidden !important; } /* (a MULTI-BAR converted track draws all its bars itself) */
 #sampFx .sfx-lab { opacity: 0.55; font-size: 0.6rem; margin: 12px 0 6px; }
 #sampFx .sfx-oct { display: flex; align-items: center; gap: 10px; } #sampFx .sfx-oct button { width: 38px; height: 34px; border: none; border-radius: 6px; background: #333; color: #fff; font: 800 1.1rem/1 'DM Sans', sans-serif; } #sampFx .sfx-oct span { min-width: 30px; text-align: center; font-size: 1rem; }
 #sampFx .sfx-inst { width: 100%; height: 36px; border-radius: 6px; border: none; background: #333; color: #fff; font: 800 0.8rem 'DM Sans', sans-serif; padding: 0 8px; }
@@ -3340,7 +3342,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-10 05:56:49 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-12 02:04:26 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7550,7 +7552,7 @@ function _sampWaveDraw(tr) { try { _sampNameMark(tr); } catch (e) {} const lane 
   if (cv && cv._sig === sig) return;
   if (!cv) { cv = document.createElement('canvas'); cv.className = 'samp-wave'; if (getComputedStyle(cellsEl).position === 'static') cellsEl.style.position = 'relative'; cellsEl.appendChild(cv); }
   const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(r.width), H = Math.round(r.height); cv.width = W * dpr; cv.height = H * dpr; cv._sig = sig; cv._W = W; cv._H = H; cv._dpr = dpr; cv._tr = tr;
-  const P = _sampPeaks(S).pk, B = P.length, secs = S.len / S.rate, cw = W / NUM_STEPS, amp = H * 0.46, cols = new Float32Array(W);
+  const P = _sampPeaks(S).pk, B = P.length, secs = S.len / S.rate / _sampVs(S), cw = W / NUM_STEPS, amp = H * 0.46, cols = new Float32Array(W);
   const seg = (x0, x1, t1) => { /* the sample's first t1 seconds laid out from x0 to x1 */ for (let x = Math.max(0, Math.floor(x0)); x < Math.min(W, x1); x++) { const f0 = (x - x0) / (x1 - x0), f1 = (x + 1 - x0) / (x1 - x0), b0 = Math.floor(f0 * t1 / secs * B), b1 = Math.max(b0 + 1, Math.floor(f1 * t1 / secs * B));
       if (b0 >= B) break; let m = 0; for (let b = b0; b < Math.min(B, b1); b++) if (P[b] > m) m = P[b]; cols[x] = Math.max(0.75, m * amp); } };
   /* HOLD + DRAG slides it like any track's notes, per direct request — it's drawn from where the track's OFFSET puts it, wrapping round the lane */
@@ -7585,7 +7587,11 @@ function _recCounterStart(T0, q) { _recCounterStop(); const el = document.create
     if (k >= 0 && k !== last) { last = k; el.querySelector('.rc-beat').textContent = String(k % 4 + 1); el.querySelector('.rc-bar').textContent = 'RECORDING… · BAR ' + (Math.floor(k / 4) + 1); el.classList.toggle('down', k % 4 === 0); el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
     window._recCounterRaf = requestAnimationFrame(tick); }; tick(); }
 function _recCounterStop() { cancelAnimationFrame(window._recCounterRaf || 0); document.body.classList.remove('rec-counting'); const el = document.getElementById('recCounter'); if (el) el.remove(); }
-function _sampLoopSteps(S) { if (S && S.bars >= 1) return Math.min(128, S.bars * 16); /* (the LOOP length picked in the sample window — 1 / 2 / 3 / 4 bars) */ let sd = 0.125; try { sd = stepDuration(); } catch (e) {} const sec = S.len / S.rate; return Math.max(16, Math.min(128, Math.ceil(sec / (16 * sd) - 0.02) * 16)); } // LOOPS IN WHOLE BARS, per direct request: 1 bar, or 2 if it runs past the bar, 3 past two… (was rounded to the beat)
+// VARISPEED, per direct request: a take recorded at another tempo plays FASTER or SLOWER — like tape — so its whole bars line up exactly with
+// the tempo now (the pitch moves with it: +10% tempo ≈ +1.6 semitones). Takes with no recorded tempo play as they are.
+function _sampVs(S) { try { if (!S || !S.bpm || !bpm) return 1; return Math.max(0.5, Math.min(2, bpm / S.bpm)); } catch (e) { return 1; } }
+function _sampRecSd(S) { if (S && S.bpm) return 15 / S.bpm; let sd = 0.125; try { sd = stepDuration(); } catch (e) {} return sd; } // (a 16th AT THE TEMPO IT WAS RECORDED AT)
+function _sampLoopSteps(S) { if (S && S.bars >= 1) return Math.min(128, S.bars * 16); /* (the LOOP length picked in the sample window — 1 / 2 / 3 / 4 bars) */ const sd = _sampRecSd(S), sec = S.len / S.rate; return Math.max(16, Math.min(128, Math.ceil(sec / (16 * sd) - 0.02) * 16)); } // LOOPS IN WHOLE BARS, per direct request: 1 bar, or 2 if it runs past the bar, 3 past two… (was rounded to the beat)
 function _sampLoopOn(tr) { const k = trackInstruments[tr]; if (!_isSampKey(k) || k === 'samp0') return false; const S = window._sampBufs[+k.slice(4)]; if (!S || !S.L) return false;
   const g = grid[tr]; if (!g || !(g[0] > 0)) return false; for (let i = 1; i < g.length; i++) if (g[i] > 0) return false; return true; }
 function _sampXfNodes(tr) { const dest = getSynthConnectNode(tr); if (!dest) return null; const ac = dest.context; const X = (window._sampXf = window._sampXf || {});
@@ -7600,14 +7606,14 @@ function _sampXfVisual(tr) { const b = document.getElementById(`tbtn-${tr}`); if
 function _playSampLoop(tr, S, time, lv) { const N = _sampXfNodes(tr); if (!N) return; const ac = N.ac;
   if (!S.bufs) S.bufs = new Map(); let buf = S.bufs.get(ac); if (!buf) { buf = ac.createBuffer(2, S.len, S.rate); buf.copyToChannel(S.L, 0); buf.copyToChannel(S.R, 1); S.bufs.set(ac, buf); }
   const pv = (window._sampLoopV = window._sampLoopV || {})[tr]; if (pv && pv.ac === ac) { try { pv.g.gain.cancelScheduledValues(time); pv.g.gain.setValueAtTime(pv.g.gain.value, time); pv.g.gain.linearRampToValueAtTime(0, time + 0.006); pv.src.stop(time + 0.012); } catch (e) {} }
-  const src = ac.createBufferSource(); src.buffer = buf; const g = ac.createGain(), dur = buf.duration;
+  const src = ac.createBufferSource(); src.buffer = buf; const vs = _sampVs(S); src.playbackRate.value = vs; const g = ac.createGain(), dur = buf.duration / vs; /* (VARISPEED) */
   g.gain.setValueAtTime(0, time); g.gain.linearRampToValueAtTime(lv, time + 0.004); g.gain.setValueAtTime(lv, Math.max(time + 0.005, time + dur - 0.008)); g.gain.linearRampToValueAtTime(0, time + dur);
   src.connect(g); g.connect(N.s); src.start(time); src.stop(time + dur + 0.02); const me = { src, g, ac }; window._sampLoopV[tr] = me; (_sampVoices[tr] = _sampVoices[tr] || new Set()).add(me);
   src.onended = () => { try { g.disconnect(); } catch (e) {} if (window._sampLoopV[tr] === me) delete window._sampLoopV[tr]; try { _sampVoices[tr].delete(me); } catch (e) {} }; }
 function _sampLoopStep(step, t) { // (called by the scheduler for every 16th it plans)
   const st = (window._sampLoopSt = window._sampLoopSt || { abs: 0, anch: {}, lastT: 0, absAt: [] }); let sd = 0.125; try { sd = stepDuration(); } catch (e) {}
-  if (!st.lastT || t < st.lastT - 0.002 || t - st.lastT > sd * 3) { st.anch = {}; st.hit = {}; } // (a fresh PLAY — every loop starts again on its first downbeat)
-  st.lastT = t; st.abs++; st.absAt[step] = st.abs;
+  if (!st.lastT || t < st.lastT - 0.002 || t - st.lastT > sd * 3) { st.anch = {}; st.hit = {}; st.anchL = {}; } // (a fresh PLAY — every loop starts again on its first downbeat)
+  st.lastT = t; st.abs++; st.absAt[step] = st.abs; try { _convLongStep(step, st); } catch (e) {}
   for (let tr = 0; tr < NUM_TRACKS; tr++) {
     if (!_sampLoopOn(tr)) { delete st.anch[tr]; if (_sampMixerOn(tr)) { try { _sampHitStep(tr, step, t, st, sd); } catch (e) {} } else if (st.hit) delete st.hit[tr]; continue; } const S = _sampOf(tr), LS = _sampLoopSteps(S);
     if (st.anch[tr] == null || st.anch[tr].n !== S.n) { if (step !== 0) { delete st.anch[tr]; continue; } st.anch[tr] = { a: st.abs, n: S.n }; }
@@ -7670,8 +7676,8 @@ function _sampQuantBase(S) { let sd = 0.125; try { sd = stepDuration(); } catch 
     for (let i = 0; i < m; i++) { let g = 1; if (k > 0 && i < fi) g = i / fi; if (i > m - fo && (m < d1 - d0 || m < s1 - s0)) g *= Math.max(0, (m - i) / fo); oL[d0 + i] = L[s0 + i] * g; oR[d0 + i] = R[s0 + i] * g; } }
   S._qb = { key, L: oL, R: oR, src, dst }; return S._qb; }
 function _sampEnvOf(S) { const e = S.env || {}; return { a: Math.max(0, Math.min(1, e.a || 0)), r: Math.max(0, Math.min(1, e.r == null ? 1 : e.r)), s: Math.max(0.05, Math.min(1, e.s == null ? 1 : e.s)) }; }
-function _sampOrigSteps(S) { const n = S.oLen || S.len; let sd = 0.125; try { sd = stepDuration(); } catch (e) {} return Math.ceil(n / S.rate / (16 * sd) - 0.02) * 16; }
-function _sampTrimLen(S) { const n = S.oLen || S.len; if (!S.trim) return n; let sd = 0.125; try { sd = stepDuration(); } catch (e) {} return Math.min(n, Math.round(64 * sd * S.rate)); }
+function _sampOrigSteps(S) { const n = S.oLen || S.len, sd = _sampRecSd(S); return Math.ceil(n / S.rate / (16 * sd) - 0.02) * 16; }
+function _sampTrimLen(S) { const n = S.oLen || S.len; if (!S.trim) return n; const sd = _sampRecSd(S); return Math.min(n, Math.round(64 * sd * S.rate)); }
 function _sampRender(S, remidi) { if (!S || !S.L) return; if (!S.oL) { S.oL = S.L; S.oR = S.R; S.oLen = S.len; } const QB = S.q ? _sampQuantBase(S) : null, bL = QB ? QB.L : S.oL, bR = QB ? QB.R : S.oR;
   const oldSteps = _sampLoopSteps(S), n = _sampTrimLen(S), E = _sampEnvOf(S), A = Math.round(E.a * n), Rs = Math.round(Math.max(E.a, E.r) * n), L = new Float32Array(n), R = new Float32Array(n);
   const cut = n < S.oLen ? Math.min(n, Math.round(0.008 * S.rate)) : 0;
@@ -7696,9 +7702,9 @@ function _sampEnvPaint(cv, S) { const W = cv.clientWidth, H = cv.clientHeight; i
 // INSTRUMENT BUTTONS in the sample window, per direct request: BASS / VOX / MID / LEAD — each remembers the last instrument picked under it
 // (JAMES BASS / JIBUL / DENIECE / FIST to start with); TAP one to use it, HOLD one for the full instrument list (the pick is kept under that button).
 // A new recording starts on whichever button was used last.
-const _SFX_CATS = [['BASS', 'sbass3'], ['VOX', 'jibul'], ['MID', 'sparkle'], ['LEAD', 'jcmgtr']];
-const _SFX_CAT_OCT = { BASS: 0, VOX: 1, MID: 1, LEAD: 2 }; // each button sets the MIDI OCTAVE too, per direct request (VOX / MID +1, LEAD +2) — still adjustable after
-function _sfxCatMem() { if (!window._sfxCatM) { let m = {}; try { m = JSON.parse(localStorage.getItem('sfxCatMem') || '{}') || {}; } catch (e) {} window._sfxCatM = m; } const m = window._sfxCatM; for (const [c, k] of _SFX_CATS) if (!m[c] || !INSTRUMENTS[m[c]] || !_MIDI_PLAY[m[c]]) m[c] = k; if (!m._last) m._last = 'VOX'; return m; }
+const _SFX_CATS = [['BASS', 'sbass3'], ['VOX', 'damask'], ['MID', 'sparkle'], ['LEAD', 'jcmgtr']];
+const _SFX_CAT_OCT = { BASS: 0, VOX: 0, MID: 1, LEAD: 2 }; // each button sets the MIDI OCTAVE too, per direct request (MID +1, LEAD +2; VOX — now DAMASK — none) — still adjustable after
+function _sfxCatMem() { if (!window._sfxCatM) { let m = {}; try { m = JSON.parse(localStorage.getItem('sfxCatMem') || '{}') || {}; } catch (e) {} window._sfxCatM = m; } const m = window._sfxCatM; if (!m._v2) { if (m.VOX === 'jibul') m.VOX = 'damask'; m._v2 = 1; try { localStorage.setItem('sfxCatMem', JSON.stringify(m)); } catch (e) {} } /* (VOX's default became DAMASK — moved over once) */ for (const [c, k] of _SFX_CATS) if (!m[c] || !INSTRUMENTS[m[c]] || !_MIDI_PLAY[m[c]]) m[c] = k; if (!m._last) m._last = 'VOX'; return m; }
 function _sfxCatSave() { try { localStorage.setItem('sfxCatMem', JSON.stringify(window._sfxCatM || {})); } catch (e) {} }
 function _sfxCatDefault() { const m = _sfxCatMem(); return { c: m._last, k: m[m._last] }; }
 // LOOP LENGTH in the sample window, per direct request: 1 / 2 / 3 / 4 bars — starts at the take's own length in whole bars (shorter: the
@@ -7791,6 +7797,31 @@ function _sampConvBack(tr) { const n = window._sampConvSrc && window._sampConvSr
   if (!S || S.deleted || !S.L) { try { _showNotice('THE SAMPLE IT CAME FROM HAS BEEN DELETED'); } catch (e) {} return true; }
   let fxs = null; try { fxs = _sampFxState(tr); } catch (e) {} try { delete window._sampConvTr[tr]; delete window._sampConvSrc[tr]; } catch (e) {}
   try { _sampUse(tr, n); } catch (e) {} try { if (fxs) _sampFxSet(tr, fxs); } catch (e) {} try { playFlipSound(); } catch (e) {} try { _showNotice('BACK TO ' + (S.name || 'THE SAMPLE')); } catch (e) {} try { markModified(); } catch (e) {} return true; }
+// MULTI-BAR CONVERTED TRACKS: the track's ordinary 16 steps are filled with ONE bar at a time — swapped in on each downbeat, so every
+// instrument and effect plays it as usual — and the row draws ALL the bars' notes across its width (the cells' own markers are hidden).
+function _convLongOn(tr) { const L = window._convLong && window._convLong[tr]; if (!L) return null; if (!_sampConvKeep(tr)) { delete window._convLong[tr]; try { _convLongClear(tr); } catch (e) {} return null; } return L; }
+function _convLongLoadBar(tr, b, force) { const L = window._convLong && window._convLong[tr]; if (!L) return; const nb = L.steps / NUM_STEPS; b = ((b % nb) + nb) % nb; window._convLongBar = window._convLongBar || {}; if (!force && window._convLongBar[tr] === b) return; window._convLongBar[tr] = b;
+  grid[tr].fill(0); trackLegatoLen[tr] = {}; trackPitchOverride[tr] = {}; const a = b * NUM_STEPS;
+  for (const nt of L.notes) { if (nt.s < a || nt.s >= a + NUM_STEPS) continue; const gs = nt.s - a; grid[tr][gs] = nt.acc ? 2 : 1; trackPitchOverride[tr][gs] = nt.f; if (nt.len > 1) trackLegatoLen[tr][gs] = nt.len; } }
+function _convLongStep(step, st) { if (!window._convLong) return; st.anchL = st.anchL || {};
+  for (const k of Object.keys(window._convLong)) { const tr = +k; if (!_convLongOn(tr)) continue; const L = window._convLong[tr], nb = L.steps / NUM_STEPS;
+    if (st.anchL[tr] == null) { if (step !== 0) continue; st.anchL[tr] = st.abs; } if (step !== 0) continue; _convLongLoadBar(tr, Math.round((st.abs - st.anchL[tr]) / NUM_STEPS) % nb); } }
+function _convLongClear(tr) { const lane = document.getElementById(`lane-${tr}`); if (!lane) return; lane.classList.remove('conv-long-lane'); const cv = lane.querySelector('canvas.conv-long'); if (cv) cv.remove(); }
+function _convLongDraw(tr) { const L = _convLongOn(tr), lane = document.getElementById(`lane-${tr}`); if (!lane) return; if (!L) { _convLongClear(tr); return; } const cells = lane.querySelector('.step-lane-cells') || lane;
+  let cv = cells.querySelector('canvas.conv-long'); if (!cv) { cv = document.createElement('canvas'); cv.className = 'conv-long'; cells.appendChild(cv); } lane.classList.add('conv-long-lane');
+  const r = cells.getBoundingClientRect(), W = Math.max(1, Math.round(r.width)), H = Math.max(1, Math.round(r.height)), dpr = window.devicePixelRatio || 1; if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv._force = true; }
+  const pc = lane.querySelector('.step-cell.playing'), hi = pc ? +pc.dataset.step : -1, bar = (window._convLongBar && window._convLongBar[tr]) || 0, key = [W, H, hi, bar, L.steps, L.notes.length, trackInstruments[tr]].join('|');
+  const now = performance.now(); if (cv._key === key && !cv._force && now - (cv._t || 0) < 1500) return; cv._key = key; cv._force = false;
+  if (now - (cv._t || 0) >= 1500 || !cv._col) { cv._t = now; let col = ''; try { const on = lane.querySelector('.step-cell.on:not(.playing):not(.popping), .step-cell.soft:not(.playing):not(.popping)'); if (on) col = getComputedStyle(on, '::after').backgroundColor; } catch (e) {}
+    if (!col || col === 'rgba(0, 0, 0, 0)' || col === 'transparent') col = cv._col || lane._sampCol || getComputedStyle(document.body).getPropertyValue('--text').trim() || '#000'; else lane._sampCol = col; cv._col = col;
+    cv._flash = getComputedStyle(document.body).getPropertyValue('--play-flash-color').trim() || '#f8ff00'; }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); const px = W / L.steps, mid = H / 2, nh = Math.max(4, Math.min(H * 0.42, 16)), nb = L.steps / NUM_STEPS;
+  g.fillStyle = cv._col; g.globalAlpha = 0.28; for (let k = 1; k < nb; k++) g.fillRect(Math.round(k * NUM_STEPS * px) - 0.5, 3, 1, H - 6); /* (faint lines between the bars) */
+  const ps = hi >= 0 ? bar * NUM_STEPS + hi : -1;
+  for (const nt of L.notes) { const x0 = nt.s * px, w = Math.max(2, Math.min(nt.len, L.steps - nt.s) * px - 1.5), h = nt.acc ? nh : nh * 0.72, on = ps >= nt.s && ps < nt.s + nt.len;
+    g.globalAlpha = nt.acc ? 1 : 0.7; g.fillStyle = on ? cv._flash : cv._col; g.beginPath(); const rr = Math.min(h / 2, w / 2, 4); if (g.roundRect) g.roundRect(x0, mid - h / 2, w, h, rr); else g.rect(x0, mid - h / 2, w, h); g.fill(); }
+  if (ps >= 0) { g.globalAlpha = 0.9; g.fillStyle = cv._flash; g.fillRect(Math.round(ps * px), H - 3, Math.max(2, Math.round(px)), 3); } g.globalAlpha = 1; }
+(function _convLongTick() { try { if (window._convLong) for (const k of Object.keys(window._convLong)) _convLongDraw(+k); } catch (e) {} requestAnimationFrame(_convLongTick); })();
 function _sampConvKeep(tr) { return !!(window._sampConvTr && window._sampConvTr[tr] === trackInstruments[tr]); }
 function _sampConvertTrack(tr) { const S = _sampOf(tr); if (!S) return; const mi = S.midiInst || 'jibul', oct = S.oct || 0, srcName = (INSTRUMENTS[trackInstruments[tr]] || {}).name || 'SAMPLE';
   if (!INSTRUMENTS[mi]) return; _closeSampFx();
@@ -7804,10 +7835,14 @@ function _sampConvertTrack(tr) { const S = _sampOf(tr); if (!S) return; const mi
     try { if (autoShiftStops[tr]) autoShiftStops[tr](); } catch (e) {}
     let fxs = null; try { fxs = _sampFxState(tr); } catch (e) {} /* (its EFFECTS carried over — choosing the instrument used to clear them) */
     selectSound(tr, mi); try { if (fxs) _sampFxSet(tr, fxs); } catch (e) {} try { if (window._jibulFromSamp) delete window._jibulFromSamp[tr]; } catch (e) {} (window._sampConvTr = window._sampConvTr || {})[tr] = mi; (window._sampConvSrc = window._sampConvSrc || {})[tr] = S.n; /* (marked: a new recording won't go over it — and which SAMPLE it came from, so a LEFT SWIPE can take it back) */
+    /* ALL ITS BARS, per direct report (a 4-bar take only kept its first bar): a longer take keeps every bar — they play one after another
+       and the row shows them all, squeezed into the space (see _convLongStep / _convLongDraw) */
+    if (M.steps > NUM_STEPS) (window._convLong = window._convLong || {})[tr] = { steps: M.steps, notes: M.notes.map(nt => ({ s: nt.s, len: nt.len, acc: !!nt.acc, f: nt.f * Math.pow(2, oct) })) }; else if (window._convLong) delete window._convLong[tr];
+    _convLongLoadBar(tr, 0, true); if (!(window._convLong && window._convLong[tr])) {
     grid[tr].fill(0); trackLegatoLen[tr] = {}; trackPitchOverride[tr] = {};
-    notes.forEach(nt => { grid[tr][nt.s] = nt.acc ? 2 : 1; trackPitchOverride[tr][nt.s] = nt.f * Math.pow(2, oct); const L = Math.min(nt.len, NUM_STEPS - nt.s); if (L > 1) trackLegatoLen[tr][nt.s] = L; });
+    notes.forEach(nt => { grid[tr][nt.s] = nt.acc ? 2 : 1; trackPitchOverride[tr][nt.s] = nt.f * Math.pow(2, oct); const L = Math.min(nt.len, NUM_STEPS - nt.s); if (L > 1) trackLegatoLen[tr][nt.s] = L; }); }
     try { redrawTrackCells(tr); } catch (e) {} try { updateLegatoVisuals(); } catch (e) {} try { _syncMusicBus(); } catch (e) {} try { markModified(); } catch (e) {}
-    try { _showNotice(`${srcName} → ${INSTRUMENTS[mi].name} — ${notes.length} NOTE${notes.length === 1 ? '' : 'S'}${M.steps > NUM_STEPS ? ` (THE FIRST BAR OF ${M.steps / 16})` : ''}`); } catch (e) {}
+    try { _showNotice(`${srcName} → ${INSTRUMENTS[mi].name} — ${M.notes.length} NOTE${M.notes.length === 1 ? '' : 'S'}${M.steps > NUM_STEPS ? ` · ${M.steps / 16} BARS` : ''}`); } catch (e) {}
   }, false); }
 function _closeSampFx() { const b = document.getElementById('sampFxBack'); if (b) b.remove(); try { document.getElementById('sfxList')?.remove(); } catch (e) {} }
 // A MIXER sample track ON TRIGGER POINTS (its >> picked new ones, per direct request): every hit restarts the sample from its start (cutting the
@@ -7828,7 +7863,7 @@ function _sampLoopCell(tr, step) { const st = window._sampLoopSt; if (!st || !st
 // each one's pitch found (YIN), held lines kept together, a note always on the 1 — same rules as before, now the full length, not just a bar.
 function _sampConvert(n, done, quiet) { const S = window._sampBufs[n]; if (!S || !S.L) { if (done) done(false); return; } const LS = _sampLoopSteps(S);
   if (S.loopMidi && S.loopMidi.steps === LS && S.loopMidi.v === 3) { if (done) done(true); return; }
-  let sd = 0.125; try { sd = stepDuration(); } catch (e) {} const rate = S.rate, len = S.len, mono = new Float32Array(len); for (let i = 0; i < len; i++) mono[i] = 0.5 * (S.L[i] + S.R[i]);
+  const sd = _sampRecSd(S); /* (cut into 16ths AT THE TEMPO IT WAS RECORDED AT — its notes stay on the beat whatever the tempo now) */ const rate = S.rate, len = S.len, mono = new Float32Array(len); for (let i = 0; i < len; i++) mono[i] = 0.5 * (S.L[i] + S.R[i]);
   const sN = Math.round(sd * rate), steps = LS, rms = [], f0 = []; let s2 = 0;
   /* SPLIT AT THE TRANSIENTS, per direct report (lots of hits found, but the notes came out as long legato ones): every hit found in the take starts a NEW note on its 16th */
   const onset = new Set(); try { for (const t of _sampTransients({ L: S.L, R: S.R, len: S.len, rate })) onset.add(Math.round(t / sN)); } catch (e) {}
@@ -7961,7 +7996,7 @@ function _sampBankFill() { const g = document.querySelector('#sampBank .sb-grid'
 function _sampPreview(S, duckDb) { try { if (!ctx || ctx instanceof OfflineAudioContext || !S) return; if (ctx.state !== 'running') ctx.resume();
   const b = ctx.createBuffer(2, S.len, S.rate); b.copyToChannel(S.L.subarray ? S.L.subarray(0, S.len) : S.L, 0); b.copyToChannel(S.R.subarray ? S.R.subarray(0, S.len) : S.R, 1);
   if (window._sampPrevSrc) { try { window._sampPrevSrc.stop(); } catch (e) {} }
-  const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = b; g.gain.value = Math.min(1, (S.lvl || 1) * (S.kind === 'trk' ? 1 : 0.316)); src.connect(g); g.connect(ctx.destination); src.start(); window._sampPrevSrc = src; _sampPrevDuck(true, duckDb); src.onended = () => { try { g.disconnect(); } catch (e) {} if (window._sampPrevSrc === src) { window._sampPrevSrc = null; _sampPrevDuck(false); } }; } catch (e) {} }
+  const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = b; try { src.playbackRate.value = _sampVs(S); } catch (e) {} g.gain.value = Math.min(1, (S.lvl || 1) * (S.kind === 'trk' ? 1 : 0.316)); src.connect(g); g.connect(ctx.destination); src.start(); window._sampPrevSrc = src; _sampPrevDuck(true, duckDb); src.onended = () => { try { g.disconnect(); } catch (e) {} if (window._sampPrevSrc === src) { window._sampPrevSrc = null; _sampPrevDuck(false); } }; } catch (e) {} }
 // the SAMPLES window's PLAY ducks the MAIN OUTPUT by 4dB while the sample sounds, per direct request (short ramps — no clicks); the preview itself goes straight out, so it isn't ducked
 function _sampPrevDuck(on, db) { try { const pg = window._postLimiterGain; if (!pg || !ctx) return; const t = ctx.currentTime, a = pg.gain; a.cancelScheduledValues(t); a.setValueAtTime(a.value, t); a.linearRampToValueAtTime(on ? Math.pow(10, -(db || 4) / 20) : 1, t + (on ? 0.03 : 0.12)); } catch (e) {} }
 function _sampRename(n, nm) { const S = window._sampBufs[n]; if (!S) return; nm = String(nm || '').toUpperCase().replace(/\s+/g, ' ').trim().slice(0, 18); if (!nm) return;
@@ -21757,12 +21792,12 @@ function _applySnapExtras(snap) {
     try { if (typeof S.swing === 'number') setSwingVal(S.swing); } catch (e) {}
   }
   if (snap.graph && window._graphApply) { try { window._graphApply(snap.graph); } catch (e) {} }
-  if (snap.sampConvTr && typeof snap.sampConvTr === 'object') window._sampConvTr = Object.assign({}, snap.sampConvTr); if (snap.sampConvSrc && typeof snap.sampConvSrc === 'object') window._sampConvSrc = Object.assign({}, snap.sampConvSrc);
+  if (snap.sampConvTr && typeof snap.sampConvTr === 'object') window._sampConvTr = Object.assign({}, snap.sampConvTr); if (snap.sampConvSrc && typeof snap.sampConvSrc === 'object') window._sampConvSrc = Object.assign({}, snap.sampConvSrc); window._convLong = (snap.convLong && typeof snap.convLong === 'object') ? JSON.parse(JSON.stringify(snap.convLong)) : {}; window._convLongBar = {}; for (const k of Object.keys(window._convLong)) { try { _convLongLoadBar(+k, 0, true); } catch (e) {} }
   if (typeof snap.fourTrack === 'boolean') { try { window._fourTrack = snap.fourTrack; window._ftHidden = Array.isArray(snap.ftHidden) && snap.ftHidden.length === 2 ? snap.ftHidden.slice() : [4, 5]; localStorage.setItem('sifi4Track', snap.fourTrack ? '1' : '0'); _applyFourTrack(); } catch (e) {} }
 }
 function snapshotState() {
   return {
-    sampConvTr: Object.assign({}, window._sampConvTr || {}), sampConvSrc: Object.assign({}, window._sampConvSrc || {}), // (tracks CONVERTED from samples — kept out of a new recording's way, through a restart too)
+    sampConvTr: Object.assign({}, window._sampConvTr || {}), sampConvSrc: Object.assign({}, window._sampConvSrc || {}), convLong: JSON.parse(JSON.stringify(window._convLong || {})), // (tracks CONVERTED from samples — kept out of a new recording's way, through a restart too)
     grid: grid.map(r=>[...r]),
     trackOffset: [...trackOffset],
     trackInstruments: [...trackInstruments],
@@ -29531,6 +29566,10 @@ function _releaseBeatOwnedTracks(newType) {
   markModified();
 }
 function setBeatType(type, fromUser, _takeoverOk) {
+  /* 4-TRACK MODE and a beat that needs EXTRA TRACKS, per direct request: it gets every track it needs — the app goes to 6 TRACKS, and the two that
+     were set aside are freed up for it (muted, so the beat takes them first — its own tracks are unmuted as it fills them) */
+  if (fromUser && !_takeoverOk && type !== _beatType && window._fourTrack) { try { const r = _beatTakeoverRoles(type); if (r) { let t; const pv = window._beatForceTakeover; window._beatForceTakeover = false; try { window._beatPickDryRun = true; t = _beatPickTargets(r[0], new Set(), r[1]); } finally { window._beatPickDryRun = false; window._beatForceTakeover = pv; }
+    if (Object.values(t).some(v => v === undefined)) { const H = (window._ftHidden || []).slice(); toggleFourTrack(); H.forEach(tr => { if (!trackSweep[tr] && !trackMuted[tr]) { trackMuted[tr] = true; try { updateTrackMute(tr); } catch (e) {} } }); try { _showNotice('6 TRACKS — THE BEAT NEEDS MORE'); } catch (e) {} } } } catch (e) {} }
   // EXTRA-TRACKS WARNING, per direct request: if this beat's extra tracks can't all fit on muted tracks, ask first.
   if (fromUser && !_takeoverOk && type !== _beatType) {
     _sambaSnareVariant = Math.random() < 0.5 ? 'ssnare' : 'sidestick'; // rolled here so the check sees the same roll the switch will use
