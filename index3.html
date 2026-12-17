@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-17 18:38:55 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-17 19:51:44 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -561,6 +561,7 @@ html body #sampFx .sfx-qrow .sfx-q { background: #f8ff00 !important; color: #111
 .step-lane-cells > canvas.conv-long { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; opacity: var(--note-marker-opacity, 1); }
 #seqWrap .conv-long-lane .step-cell::after, #seqWrap .conv-long-lane .step-cell::before { visibility: hidden !important; } /* (a MULTI-BAR converted track draws all its bars itself) */
 #sampFx .sfx-bankbtn { flex: 0 0 auto; width: 36px; height: 34px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; border-radius: 6px; background: transparent; color: #fff; padding: 0; } #sampFx .sfx-bankbtn:active { background: #fff; color: #111; } html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampFx .sfx-bankbtn, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampFx .sfx-bankbtn { border-color: #000 !important; color: #000 !important; background: transparent !important; }
+#sampFx .sfx-smlab { margin-top: 8px; } #sampFx .sfx-smoff { display: block; width: 100%; margin: 2px 0 8px; accent-color: #f8ff00; height: 24px; touch-action: none; }
 #sampFx .sfx-lab { opacity: 0.55; font-size: 0.6rem; margin: 12px 0 6px; }
 #sampFx .sfx-oct { display: flex; align-items: center; gap: 10px; } #sampFx .sfx-oct button { width: 38px; height: 34px; border: none; border-radius: 6px; background: #333; color: #fff; font: 800 1.1rem/1 'DM Sans', sans-serif; } #sampFx .sfx-oct span { min-width: 30px; text-align: center; font-size: 1rem; }
 #sampFx .sfx-inst { width: 100%; height: 36px; border-radius: 6px; border: none; background: #333; color: #fff; font: 800 0.8rem 'DM Sans', sans-serif; padding: 0 8px; }
@@ -3343,7 +3344,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-17 18:38:55 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-17 19:51:44 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7676,6 +7677,18 @@ function _sampQuantBase(S) { let sd = 0.125; try { sd = stepDuration(); } catch 
   for (let k = 0; k < src.length; k++) { const s0 = src[k], s1 = k + 1 < src.length ? src[k + 1] : n, d0 = dst[k], d1 = k + 1 < dst.length ? dst[k + 1] : n, m = Math.min(s1 - s0, d1 - d0);
     for (let i = 0; i < m; i++) { let g = 1; if (k > 0 && i < fi) g = i / fi; if (i > m - fo && (m < d1 - d0 || m < s1 - s0)) g *= Math.max(0, (m - i) / fo); oL[d0 + i] = L[s0 + i] * g; oR[d0 + i] = R[s0 + i] * g; } }
   S._qb = { key, L: oL, R: oR, src, dst }; return S._qb; }
+// SMSH, per direct request: on a SAMPLE track the EN button is SMSH — its gentle EN as before, PLUS a hard sidechain duck driven by the
+// BASSLINE: every bass note pushes the whole track (audio and MIDI shadow) right down and it swells back in between. No bass playing →
+// the kick drives it instead. Its TIMING slider (in the sample window, −50…+50ms) moves the duck earlier or later to line it up.
+function _smshOn(tr) { const k = trackInstruments[tr]; if (!_isSampKey(k) || k === 'samp0') return false; try { return !!_sampFxState(tr).en; } catch (e) { return false; } }
+function _bassAudible() { const ft = t => { try { return !!(window._fourTrack && window._ftOff && window._ftOff(t)); } catch (e) { return false; } };
+  for (let t = 0; t < NUM_TRACKS; t++) if (!trackMuted[t] && !ft(t) && _BASS_KEYS_FOR_TRIM.has(trackInstruments[t]) && grid[t].some(v => v > 0)) return true; return false; }
+function _smshDuck(t, fromBass) { const G = window._smshGains; if (!G || !ctx) return; if (!fromBass && _bassAudible()) return; /* (the KICK only drives it when no bass is playing) */
+  let sd = 0.136; try { sd = stepDuration(); } catch (e) {}
+  for (let tr = 0; tr < NUM_TRACKS; tr++) { const n = G[tr]; if (!n || n.context !== ctx || !_smshOn(tr)) continue; const S = _sampOf(tr), off = (S && S.smOff || 0) / 1000;
+    const t0 = Math.max(ctx.currentTime + 0.002, t + off), p = n.gain; try { p.cancelScheduledValues(t0); p.setValueAtTime(p.value > 0.02 ? Math.min(1, p.value) : 1, t0); } catch (e) {}
+    p.linearRampToValueAtTime(0.03, t0 + 0.006); p.setValueAtTime(0.03, t0 + sd * 0.45); p.setTargetAtTime(1, t0 + sd * 0.45, sd * 0.55); } }
+function _smshClear(tr) { const n = window._smshGains && window._smshGains[tr]; if (!n || !ctx) return; try { const p = n.gain, t = ctx.currentTime; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(1, t + 0.03); } catch (e) {} }
 function _sampEnvOf(S) { const e = S.env || {}; return { a: Math.max(0, Math.min(1, e.a || 0)), r: Math.max(0, Math.min(1, e.r == null ? 1 : e.r)), s: Math.max(0.05, Math.min(1, e.s == null ? 1 : e.s)) }; }
 function _sampOrigSteps(S) { const n = S.oLen || S.len, sd = _sampRecSd(S); return Math.ceil(n / S.rate / (16 * sd) - 0.02) * 16; }
 function _sampTrimLen(S) { const n = S.oLen || S.len; if (!S.trim) return n; const sd = _sampRecSd(S); return Math.min(n, Math.round(64 * sd * S.rate)); }
@@ -7720,15 +7733,16 @@ function _openSampFx(tr) { const S = _sampOf(tr); if (!S) { _openTrackFx(tr); re
     const keys = Object.keys(_MIDI_PLAY).filter(k => INSTRUMENTS[k]).sort((a, b) => a === 'jibul' ? -1 : b === 'jibul' ? 1 : INSTRUMENTS[a].name.localeCompare(INSTRUMENTS[b].name));
     const xf = Math.max(0, Math.min(1, S.xf || 0));
     w.innerHTML = `<div class="sfx-head"><input class="sfx-ttl" type="text" maxlength="18" value="${(S.name || 'SAMPLE').replace(/"/g, '')}" aria-label="Sample title" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" name="sfx-ttl-field" data-lpignore="true" data-1p-ignore="true" enterkeyhint="done"><button type="button" class="sfx-bankbtn" aria-label="Sample bank" title="SAMPLE BANK"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="currentColor"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/></g></svg></button><button class="sfx-x" type="button">✕</button></div>${S.bpm ? `<div class="sfx-bpm${Math.abs(S.bpm - bpm) > 0.5 ? ' off' : ''}">RECORDED AT ${Math.round(S.bpm)} BPM${Math.abs(S.bpm - bpm) > 0.5 ? ` · NOW ${Math.round(bpm)}` : ''}</div>` : ''}
-      <div class="sfx-lab sfx-xlab"><span>SAMPLE</span><span>MIDI</span></div><div class="sfx-xf" style="--xf:${xf}"><i></i><b></b></div>
+      <div class="sfx-lab sfx-xlab"><span>SAMPLE</span><span>MIDI</span></div><div class="sfx-xf" style="--xf:${xf}"><i></i><b></b></div><div class="sfx-lab sfx-xlab sfx-smlab"><span>SMSH TIMING</span><span class="sfx-smv">${(S.smOff || 0) > 0 ? '+' : ''}${S.smOff || 0}ms</span></div><input class="sfx-smoff" type="range" min="-50" max="50" step="1" value="${S.smOff || 0}" aria-label="SMSH timing offset">
       <div class="sfx-lab">LOOP <small>(BARS)</small></div><div class="sfx-bars">${(() => { const nat = _sampNatBars(S), cur = S.bars || (S.trim ? 4 : nat), opts = [1, 2, 3, 4].concat(nat > 4 ? [nat] : []); return opts.map(b => `<button type="button" data-b="${b}" class="${b === cur ? 'on' : ''}${b === nat ? ' nat' : ''}">${b}</button>`).join(''); })()}</div>
       <div class="sfx-lab">MIDI OCTAVE</div><div class="sfx-oct"><button type="button" data-o="-1">−</button><span>${oct > 0 ? '+' + oct : oct}</span><button type="button" data-o="1">+</button></div>
       <div class="sfx-lab">MIDI INSTRUMENT</div><div class="sfx-qrow"><div class="sfx-cats">${(() => { const m = _sfxCatMem(), cc = S.midiCat || (_SFX_CATS.find(([c]) => m[c] === mi) || [null])[0]; return _SFX_CATS.map(([c]) => `<button type="button" data-c="${c}" class="${c === cc && m[c] === mi ? 'on' : ''}">${c}<small>${(INSTRUMENTS[m[c]] || {}).name || ''}</small></button>`).join(''); })()}</div><button type="button" class="sfx-q" aria-label="Convert to an instrument track" title="CONVERT"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 12h15M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/></svg></button></div>
-      <div class="sfx-lab">EFFECTS</div><div class="sfx-fx">${['en', 'dl', 'ds', 'bc', 'rv'].map(k => `<button type="button" data-k="${k}" class="${st[k] ? 'on' : ''}">${k.toUpperCase()}</button>`).join('')}</div>
+      <div class="sfx-lab">EFFECTS</div><div class="sfx-fx">${['en', 'dl', 'ds', 'bc', 'rv'].map(k => `<button type="button" data-k="${k}" class="${st[k] ? 'on' : ''}">${k === 'en' ? 'SMSH' : k.toUpperCase()}</button>`).join('')}</div>
       <div class="sfx-row2"><button type="button" class="sfx-solo${trackSolo[tr] ? ' on' : ''}">SOLO</button><button type="button" class="sfx-rerec">DELETE + RE-RECORD</button></div>`;
     w.querySelector('.sfx-x').addEventListener('click', e => { e.stopPropagation(); _closeSampFx(); });
     { const nmI = w.querySelector('.sfx-ttl'); const commit = () => { const v = nmI.value; if (v && v.trim()) _sampRename(S.n, v); nmI.value = S.name || ''; }; /* RENAME right here, per direct request */
       nmI.addEventListener('change', commit); nmI.addEventListener('blur', commit); nmI.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); nmI.blur(); } }); nmI.addEventListener('keyup', e => e.stopPropagation()); nmI.addEventListener('keypress', e => e.stopPropagation()); /* (typing never reaches the app's own keys) */ }
+    { const so = w.querySelector('.sfx-smoff'), sv = w.querySelector('.sfx-smv'); if (so) { so.addEventListener('pointerdown', e => e.stopPropagation()); so.addEventListener('input', e => { e.stopPropagation(); S.smOff = +so.value; sv.textContent = (S.smOff > 0 ? '+' : '') + S.smOff + 'ms'; }); so.addEventListener('change', () => { try { _sampDbPut(S); } catch (er) {} try { markModified(); } catch (er) {} }); so.addEventListener('dblclick', () => { so.value = 0; S.smOff = 0; sv.textContent = '0ms'; try { _sampDbPut(S); } catch (er) {} }); } } /* SMSH TIMING: moves the duck earlier (−) or later (+), per direct request */
     { const fx = w.querySelector('.sfx-xf'); let dn = false; /* THE CROSSFADER, at the top, per direct request — the same as dragging the track name: left = the sample, right = its MIDI twin */
       const setX = e => { const r = fx.getBoundingClientRect(); const v = Math.max(0, Math.min(1, (e.clientX - r.left - 4) / Math.max(1, r.width - 8))); S.xf = v; fx.style.setProperty('--xf', v); try { _sampXfNodes(tr); _sampXfApply(tr); _sampXfVisual(tr); } catch (er) {} };
       fx.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); dn = true; try { fx.setPointerCapture(e.pointerId); } catch (er) {} setX(e); });
@@ -7757,7 +7771,7 @@ function _openSampFx(tr) { const S = _sampOf(tr); if (!S) { _openTrackFx(tr); re
     { const rr = w.querySelector('.sfx-rerec'); /* DELETE + RE-RECORD, per direct request: HOLD it like the spool — two beeps, ● REC while held; the new take REPLACES this
          sample on this same track (this one is deleted only once the new take is safely in — let go before ● REC and nothing's lost) */
       rr.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); _closeSampFx(); try { window._sampHoldStart && window._sampHoldStart(tr); } catch (er) {} }); } /* TAP: the window closes and the take starts (as a tap on the spool does) — TAP THE SPOOL to end it, per direct request */
-    w.querySelectorAll('.sfx-fx button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const s2 = _sampFxState(tr); s2[b.dataset.k] = !s2[b.dataset.k]; _sampFxSet(tr, s2); build(); }));
+    w.querySelectorAll('.sfx-fx button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const s2 = _sampFxState(tr); s2[b.dataset.k] = !s2[b.dataset.k]; _sampFxSet(tr, s2); if (b.dataset.k === 'en' && !s2.en) _smshClear(tr); build(); }));
     ['pointerdown', 'touchstart', 'mousedown'].forEach(k => w.addEventListener(k, e => e.stopPropagation(), { passive: true })); };
   build(); document.body.appendChild(bk); }
 // THE EFFECTS WINDOW for every other track, per direct request — built from the sample window: the track's name, its effects as separate
@@ -8070,13 +8084,13 @@ function _sampGC() { if (window._autosaveDeclinedPending || window._autosaveRest
 // in the phone's browser database (IndexedDB — room for plenty of audio, unlike the session save), and loaded back in at startup, before a
 // RESTORE puts the tracks back. Ones no longer used by the saved session (tracks, slots, tapes) are cleared out of it.
 function _sampDB() { if (!window._sampDbP) window._sampDbP = new Promise((res, rej) => { try { const r = indexedDB.open('sifiSamples', 1); r.onupgradeneeded = () => { try { r.result.createObjectStore('s', { keyPath: 'n' }); } catch (e) {} }; r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }); return window._sampDbP; }
-function _sampDbPut(S) { try { _sampDB().then(db => { try { db.transaction('s', 'readwrite').objectStore('s').put({ n: S.n, L: S.L, R: S.R, rate: S.rate, lvl: S.lvl, len: S.len, at: S.at, kind: S.kind, name: S.name, midi: S.midi || null, sampState: S.sampState || null, xf: S.xf || 0, loopMidi: S.loopMidi || null, oct: S.oct || 0, midiInst: S.midiInst || 'jibul', oL: S.oL || null, oR: S.oR || null, oLen: S.oLen || 0, env: S.env || null, trim: !!S.trim, q: !!S.q, deleted: !!S.deleted, bars: S.bars || 0, midiCat: S.midiCat || null, bpm: S.bpm || 0, slot: S.slot || 0 }); } catch (e) {} }).catch(() => {}); } catch (e) {} }
+function _sampDbPut(S) { try { _sampDB().then(db => { try { db.transaction('s', 'readwrite').objectStore('s').put({ n: S.n, L: S.L, R: S.R, rate: S.rate, lvl: S.lvl, len: S.len, at: S.at, kind: S.kind, name: S.name, midi: S.midi || null, sampState: S.sampState || null, xf: S.xf || 0, loopMidi: S.loopMidi || null, oct: S.oct || 0, midiInst: S.midiInst || 'jibul', oL: S.oL || null, oR: S.oR || null, oLen: S.oLen || 0, env: S.env || null, trim: !!S.trim, q: !!S.q, deleted: !!S.deleted, bars: S.bars || 0, midiCat: S.midiCat || null, bpm: S.bpm || 0, slot: S.slot || 0, smOff: S.smOff || 0 }); } catch (e) {} }).catch(() => {}); } catch (e) {} }
 function _sampDbDel(n) { try { _sampDB().then(db => { try { db.transaction('s', 'readwrite').objectStore('s').delete(n); } catch (e) {} }).catch(() => {}); } catch (e) {} }
 window._sampLoadP = (() => { try { if (!window.indexedDB) return Promise.resolve(); } catch (e) { return Promise.resolve(); }
   let saved = ''; try { saved = localStorage.getItem('_sifiAutosave') || ''; } catch (e) {}
   return _sampDB().then(db => new Promise(res => { try { const q = db.transaction('s', 'readonly').objectStore('s').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => res([]); } catch (e) { res([]); } })).then(list => {
     list.forEach(o => { if (!o || !o.n) return; /* (every saved recording comes back — the SAMPLES window lists them all) */
-      const kind = o.kind === 'trk' ? 'trk' : 'mic', nm = o.name || ((kind === 'mic' ? 'MIC ' : 'SAMPLED ') + o.n); if (kind === 'mic') { try { const dm = _sampDualMono(o.L, o.R, o.len); o.L = dm[0]; o.R = dm[1]; } catch (e) {} } /* (ones saved before the fix are centred too) */ window._sampBufs[o.n] = { L: o.L, R: o.R, rate: o.rate, lvl: o.lvl || 1, len: o.len, n: o.n, at: o.at, kind, name: nm, midi: o.midi || null, sampState: o.sampState || null, xf: o.xf || 0, loopMidi: o.loopMidi || null, oct: o.oct || 0, midiInst: o.midiInst || 'jibul', deleted: !!o.deleted, bars: o.bars || 0, midiCat: o.midiCat || null, bpm: o.bpm || 0, slot: o.slot || 0 }; if (o.oL && o.oLen) { const B = window._sampBufs[o.n]; B.oL = o.oL; B.oR = o.oR; B.oLen = o.oLen; B.env = o.env || null; B.trim = !!o.trim; B.q = !!o.q; }
+      const kind = o.kind === 'trk' ? 'trk' : 'mic', nm = o.name || ((kind === 'mic' ? 'MIC ' : 'SAMPLED ') + o.n); if (kind === 'mic') { try { const dm = _sampDualMono(o.L, o.R, o.len); o.L = dm[0]; o.R = dm[1]; } catch (e) {} } /* (ones saved before the fix are centred too) */ window._sampBufs[o.n] = { L: o.L, R: o.R, rate: o.rate, lvl: o.lvl || 1, len: o.len, n: o.n, at: o.at, kind, name: nm, midi: o.midi || null, sampState: o.sampState || null, xf: o.xf || 0, loopMidi: o.loopMidi || null, oct: o.oct || 0, midiInst: o.midiInst || 'jibul', deleted: !!o.deleted, bars: o.bars || 0, midiCat: o.midiCat || null, bpm: o.bpm || 0, slot: o.slot || 0, smOff: o.smOff || 0 }; if (o.oL && o.oLen) { const B = window._sampBufs[o.n]; B.oL = o.oL; B.oR = o.oR; B.oLen = o.oLen; B.env = o.env || null; B.trim = !!o.trim; B.q = !!o.q; }
       { const C = (window._sampKindN = window._sampKindN || { mic: 0, trk: 0 }), m = /(\d+)$/.exec(nm); if (m && +m[1] > C[kind]) C[kind] = +m[1]; } // (the numbering carries on from the saved ones)
       INSTRUMENTS['samp' + o.n] = { name: nm, soft: null, accent: null, group: 'sample' }; if (o.n > _sampCount) _sampCount = o.n; }); try { _sampSlotsEnsure(); } catch (e) {}
   }).catch(() => {}); })();
@@ -14780,6 +14794,7 @@ function _duckHold(param, t, shape) {
   param._dk = Object.assign({ t0: t }, shape || { floor: 0.1, rs: 0.03, tau: 0.16 });
 }
 function duckSidechainTracks(t, fromBass) {
+  try { _smshDuck(t, !!fromBass); } catch (e) {}
   for (let tr = 0; tr < NUM_TRACKS; tr++) {
     if (fromBass && _isDrumTrack(tr)) continue; // a BASS note no longer ducks the drum / percussion tracks, per direct report (it was gutting a SNARE track's body every time the bass played) — the kick's duck still does
     if (_duckEligible(tr) && _sidechainDuckGains[tr]) {
@@ -28010,7 +28025,7 @@ window.masterLimiter = ctx.createDynamicsCompressor(); const masterLimiter = win
       const cg = ctx.createGain(); cg.gain.value = trackChink[i] ? 0 : 1; window._chinkGates[i] = cg; // CHOKE gate (open = normal)
       const mb = ctx.createGain(); mb.gain.value = _musicBusFor(i); (window._musicBusGains = window._musicBusGains || [])[i] = mb; // MUSIC BUS (see _syncMusicBus)
       const dk = ctx.createGain(); dk.gain.value = 1; (window._scDuckGains = window._scDuckGains || [])[i] = dk; // SIDECHAIN duck (see _scDuck)
-      g.connect(mb); mb.connect(dk); dk.connect(cg); cg.connect(ef); ef.connect(pan); pan.connect(_gfEnsure() || masterGain); /* (via the GRAPH FX BUS — see _gfEnsure) */ pan.connect(revTap); revTap.connect(window._masterReverbSend); pan.connect(revTapD); revTapD.connect(window._drumMasterRevSend); trackEnvFilters[i] = ef;
+      const sm = ctx.createGain(); sm.gain.value = 1; (window._smshGains = window._smshGains || [])[i] = sm; /* SMSH gate (sample tracks — see _smshDuck) */ g.connect(mb); mb.connect(dk); dk.connect(cg); cg.connect(ef); ef.connect(sm); sm.connect(pan); pan.connect(_gfEnsure() || masterGain); /* (via the GRAPH FX BUS — see _gfEnsure) */ pan.connect(revTap); revTap.connect(window._masterReverbSend); pan.connect(revTapD); revTapD.connect(window._drumMasterRevSend); trackEnvFilters[i] = ef;
       trackFxNodes[i] = buildFxChain(g);
       if (trackInstruments[i] === 'ngate') initNoiseGate(i);
       // Reflect any FX state already set in the data model (e.g. Track 1's
