@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-17 19:51:44 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-17 19:53:38 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3344,7 +3344,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-17 19:51:44 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-17 19:53:38 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -3982,7 +3982,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
           <input autocomplete="off" type="checkbox" id="leftSpoolRandToggle" onchange="setLeftSpoolRand(this.checked)" style="width:14px;height:14px;cursor:pointer;">LEFT SPOOL GENERATES NEW PATTERN
         </label>
         <label style="display:flex;align-items:center;gap:8px;font-size:0.66rem;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:#111;cursor:pointer;">
-          <input autocomplete="off" type="checkbox" id="soloIncludesBeatToggle" onchange="setSoloIncludesBeat(this.checked)" style="width:14px;height:14px;cursor:pointer;">SOLO INCLUDES DRUMS
+          <input autocomplete="off" type="checkbox" id="soloIncludesBeatToggle" checked onchange="setSoloIncludesBeat(this.checked)" style="width:14px;height:14px;cursor:pointer;">SOLO INCLUDES DRUMS
         </label>
         <label style="display:flex;align-items:center;gap:8px;font-size:0.66rem;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:#111;cursor:pointer;">
           <input autocomplete="off" type="checkbox" id="beatIsAllDrumsToggle" checked onchange="setBeatIsAllDrums(this.checked)" style="width:14px;height:14px;cursor:pointer;">BEAT IS ALL DRUMS
@@ -4580,7 +4580,7 @@ function _playdoePlus() {
 }
 window._wildColorsEnabled = true; // WILD toggle in settings — randomizes app colors alongside every new whole-pattern RAND, on by default
 window._soloFlashMode = true; // SOLO FLASH toggle in settings — track SOLO buttons work as press-and-hold (solo only while held) rather than click-to-toggle, on by default
-window._soloIncludesBeat = false; // SOLO INCLUDES DRUMS toggle in settings — off by default, per direct request (was on by default); off means BEAT/DRUMS is silenced by any SOLO like every other track, unless this is explicitly checked to keep it in the mix regardless
+window._soloIncludesBeat = true; // SOLO INCLUDES DRUMS toggle in settings — ON by default again, per direct request (it was off by default), per direct request (was on by default); off means BEAT/DRUMS is silenced by any SOLO like every other track, unless this is explicitly checked to keep it in the mix regardless
 window._wildColorsSkipNext = true; // don't apply WILD to the initial startup pattern — the first + press or auto-rand cycle after that is where it actually starts
 const INSTRUMENTS = {
   skick:  { name: 'KICK',        soft: null, accent: null, group: 'kit' },
@@ -27244,8 +27244,8 @@ function fullReset() {
   window._playdoeOn = true; const pdCb = document.getElementById('playdoeToggle'); if (pdCb) pdCb.checked = true; // ON by default
   window._soloFlashMode = true;
   const soloFlashCb = document.getElementById('soloFlashToggle'); if (soloFlashCb) soloFlashCb.checked = true;
-  setSoloIncludesBeat(false); // matches the new off-by-default (was true)
-  const soloBeatCb = document.getElementById('soloIncludesBeatToggle'); if (soloBeatCb) soloBeatCb.checked = false;
+  setSoloIncludesBeat(true); // matches the ON-by-default
+  const soloBeatCb = document.getElementById('soloIncludesBeatToggle'); if (soloBeatCb) soloBeatCb.checked = true;
   _resetAppColorsToDefault();
   const speedWrap = document.getElementById('bgPulseSpeedWrap'); if (speedWrap) speedWrap.style.display = 'none';
   // Note marker color is tinted against whatever background is currently
