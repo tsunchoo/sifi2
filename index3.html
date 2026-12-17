@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-12 02:04:26 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-17 18:38:55 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -512,7 +512,7 @@ html body.four-track.four-stretch.note-markers-circle:not(#_s1):not(#_s2) #seqWr
 html body:not(#_n1):not(#_n2):not(#_n3):not(#_n4):not(#_n5):not(#_n6):not(#_n7) .track-name-btn.samp-name { outline: 3px solid #000 !important; outline-offset: -3px !important; padding-left: 7px !important; padding-right: 7px !important; } /* (+3px each side so the name clears the border, per direct request) */
 #sampFxBack { position: fixed; inset: 0; z-index: 9500; background: rgba(0,0,0,0.18); }
 #sampFx { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(290px, 82vw); background: #111; color: #fff; border-radius: 10px; padding: 12px 14px 14px; box-shadow: 0 10px 34px rgba(0,0,0,0.5); font: 800 0.72rem/1 'DM Sans', sans-serif; letter-spacing: 1px; user-select: none; -webkit-user-select: none; }
-#sampFx .sfx-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; gap: 8px; } #sampFx .sfx-name { flex: 1; min-width: 0; background: #222; border: none; border-bottom: 2px solid #555; border-radius: 4px 4px 0 0; color: #fff; font: 800 0.95rem 'DM Sans', sans-serif; letter-spacing: 1px; padding: 6px 8px; text-transform: uppercase; user-select: text; -webkit-user-select: text; } #sampFx .sfx-name:focus { outline: none; border-bottom-color: #fff; }
+#sampFx .sfx-head { display: flex; align-items: center; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; gap: 8px; } #sampFx .sfx-ttl { flex: 1; min-width: 0; background: #222; border: none; border-bottom: 2px solid #555; border-radius: 4px 4px 0 0; color: #fff; font: 800 0.95rem 'DM Sans', sans-serif; letter-spacing: 1px; padding: 6px 8px; text-transform: uppercase; user-select: text; -webkit-user-select: text; } #sampFx .sfx-ttl:focus { outline: none; border-bottom-color: #fff; }
 #sampFx .sfx-xlab { display: flex; justify-content: space-between; } #sampFx .sfx-xf { position: relative; height: 38px; border-radius: 6px; background: #333; overflow: hidden; touch-action: none; cursor: pointer; } #sampFx .sfx-xf > i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--xf, 0) * 100%); background: #fff; opacity: 0.28; } #sampFx .sfx-xf > b { position: absolute; top: 0; bottom: 0; width: 8px; left: calc(var(--xf, 0) * (100% - 8px)); background: #fff; border-radius: 2px; } /* (drawn like the track-name fader) */ #sampFx .sfx-x { background: none; border: none; color: #fff; font-size: 1.1rem; padding: 4px 2px 4px 10px; }
 #sampFx .sfx-env { display: block; width: 100%; height: 76px; border-radius: 6px; background: #222; touch-action: none; cursor: pointer; } #sampFx .sfx-envreset { opacity: 1; cursor: pointer; padding: 0 2px; text-decoration: underline; }
 #sampFx .sfx-trim { width: 100%; height: 36px; margin-top: 6px; border: 2px solid #fff; border-radius: 6px; background: transparent; color: #fff; font: 800 0.66rem/1 'DM Sans', sans-serif; letter-spacing: 1px; } #sampFx .sfx-trim small { opacity: 0.6; font-size: 0.55rem; } #sampFx .sfx-trim.on { background: #fff; color: #111; } html body #sampFx .sfx-trim > small { color: inherit !important; }
@@ -560,6 +560,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 html body #sampFx .sfx-qrow .sfx-q { background: #f8ff00 !important; color: #111 !important; border-color: #f8ff00 !important; } /* the → (MAKE A MIDI TRACK) button — yellow, per direct request */ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampFx .sfx-qrow .sfx-q, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampFx .sfx-qrow .sfx-q { background: #000 !important; color: #fff !important; border-color: #000 !important; }
 .step-lane-cells > canvas.conv-long { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; opacity: var(--note-marker-opacity, 1); }
 #seqWrap .conv-long-lane .step-cell::after, #seqWrap .conv-long-lane .step-cell::before { visibility: hidden !important; } /* (a MULTI-BAR converted track draws all its bars itself) */
+#sampFx .sfx-bankbtn { flex: 0 0 auto; width: 36px; height: 34px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; border-radius: 6px; background: transparent; color: #fff; padding: 0; } #sampFx .sfx-bankbtn:active { background: #fff; color: #111; } html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampFx .sfx-bankbtn, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampFx .sfx-bankbtn { border-color: #000 !important; color: #000 !important; background: transparent !important; }
 #sampFx .sfx-lab { opacity: 0.55; font-size: 0.6rem; margin: 12px 0 6px; }
 #sampFx .sfx-oct { display: flex; align-items: center; gap: 10px; } #sampFx .sfx-oct button { width: 38px; height: 34px; border: none; border-radius: 6px; background: #333; color: #fff; font: 800 1.1rem/1 'DM Sans', sans-serif; } #sampFx .sfx-oct span { min-width: 30px; text-align: center; font-size: 1rem; }
 #sampFx .sfx-inst { width: 100%; height: 36px; border-radius: 6px; border: none; background: #333; color: #fff; font: 800 0.8rem 'DM Sans', sans-serif; padding: 0 8px; }
@@ -3042,7 +3043,7 @@ html body #loadingOverlay h2, html body #loadingOverlay p:not(#buildTimestamp) {
    text and outlines, ON buttons black with white text, the crossfader in black on light grey */
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampFx, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampFx { background: #fff !important; color: #000 !important; border: 2px solid #000 !important; box-shadow: 0 8px 28px rgba(0,0,0,0.35) !important; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampFx *:not(input):not(select):not(option), html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampFx *:not(input):not(select):not(option) { color: #000 !important; }
-html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampFx .sfx-name, #sampFx .sfx-inst, #sampFx .sfx-inst option, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampFx .sfx-name, #sampFx .sfx-inst, #sampFx .sfx-inst option { background: #e9e9e9 !important; color: #000 !important; border-color: #000 !important; }
+html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampFx .sfx-ttl, #sampFx .sfx-inst, #sampFx .sfx-inst option, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampFx .sfx-ttl, #sampFx .sfx-inst, #sampFx .sfx-inst option { background: #e9e9e9 !important; color: #000 !important; border-color: #000 !important; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampFx .sfx-oct button, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampFx .sfx-oct button { background: #e9e9e9 !important; color: #000 !important; border: none !important; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampFx .sfx-x, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampFx .sfx-x { background: none !important; color: #000 !important; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #sampFx .sfx-xf, html body.gray-mode:not(#_g1):not(#_g2):not(#_g3):not(#_g4):not(#_g5):not(#_g6) #sampFx .sfx-xf { background: #e9e9e9 !important; }
@@ -3342,7 +3343,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-12 02:04:26 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-17 18:38:55 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -6782,7 +6783,7 @@ function swapTrackInstrumentInGroup(tr, anyGroup, avoidKey) { // anyGroup (doubl
   if (cur !== 'samp0' && (_isSampKey(cur) || (anyGroup && _isSampKey(avoidKey)))) {
     { const h = (window._instHist = window._instHist || {}); (h[tr] = h[tr] || []).push(cur); if (h[tr].length > 20) h[tr].shift(); }
     const wasMuted = trackMuted[tr];
-    if (!anyGroup) { const pick = _sampPickOther(tr); if (!pick) { try { _showNotice('NO OTHER SAMPLES TO SHUFFLE TO'); } catch (e) {} return false; } /* (same tempo first) */
+    if (!anyGroup) { const pick = _sampPickOther(tr); if (!pick) { try { _showNotice('NO FREE SAMPLES TO SHUFFLE TO'); } catch (e) {} return false; } /* (same tempo first) */
       _sampUse(tr, +pick.slice(4)); }
     else { const isB = k => _BASS_KEYS_FOR_TRIM.has(k), otherBass = trackInstruments.some((o, t) => t !== tr && o && isB(o));
       const opts = INSTRUMENT_KEYS.filter(k => INSTRUMENTS[k] && ['kit', 'perc', 'tonal'].includes(INSTRUMENTS[k].group) && !_isSampKey(k) && !['skick', 'ride', 'sidestick', 'ssnare', 'toms'].includes(k) && !trackInstruments.includes(k) && !(otherBass && isB(k)));
@@ -7718,7 +7719,7 @@ function _openSampFx(tr) { const S = _sampOf(tr); if (!S) { _openTrackFx(tr); re
   const build = () => { const st = _sampFxState(tr), oct = S.oct || 0, mi = S.midiInst || 'jibul';
     const keys = Object.keys(_MIDI_PLAY).filter(k => INSTRUMENTS[k]).sort((a, b) => a === 'jibul' ? -1 : b === 'jibul' ? 1 : INSTRUMENTS[a].name.localeCompare(INSTRUMENTS[b].name));
     const xf = Math.max(0, Math.min(1, S.xf || 0));
-    w.innerHTML = `<div class="sfx-head"><input class="sfx-name" type="text" maxlength="18" value="${(S.name || 'SAMPLE').replace(/"/g, '')}" aria-label="sample name"><button class="sfx-x" type="button">✕</button></div>${S.bpm ? `<div class="sfx-bpm${Math.abs(S.bpm - bpm) > 0.5 ? ' off' : ''}">RECORDED AT ${Math.round(S.bpm)} BPM${Math.abs(S.bpm - bpm) > 0.5 ? ` · NOW ${Math.round(bpm)}` : ''}</div>` : ''}
+    w.innerHTML = `<div class="sfx-head"><input class="sfx-ttl" type="text" maxlength="18" value="${(S.name || 'SAMPLE').replace(/"/g, '')}" aria-label="Sample title" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" name="sfx-ttl-field" data-lpignore="true" data-1p-ignore="true" enterkeyhint="done"><button type="button" class="sfx-bankbtn" aria-label="Sample bank" title="SAMPLE BANK"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="currentColor"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/></g></svg></button><button class="sfx-x" type="button">✕</button></div>${S.bpm ? `<div class="sfx-bpm${Math.abs(S.bpm - bpm) > 0.5 ? ' off' : ''}">RECORDED AT ${Math.round(S.bpm)} BPM${Math.abs(S.bpm - bpm) > 0.5 ? ` · NOW ${Math.round(bpm)}` : ''}</div>` : ''}
       <div class="sfx-lab sfx-xlab"><span>SAMPLE</span><span>MIDI</span></div><div class="sfx-xf" style="--xf:${xf}"><i></i><b></b></div>
       <div class="sfx-lab">LOOP <small>(BARS)</small></div><div class="sfx-bars">${(() => { const nat = _sampNatBars(S), cur = S.bars || (S.trim ? 4 : nat), opts = [1, 2, 3, 4].concat(nat > 4 ? [nat] : []); return opts.map(b => `<button type="button" data-b="${b}" class="${b === cur ? 'on' : ''}${b === nat ? ' nat' : ''}">${b}</button>`).join(''); })()}</div>
       <div class="sfx-lab">MIDI OCTAVE</div><div class="sfx-oct"><button type="button" data-o="-1">−</button><span>${oct > 0 ? '+' + oct : oct}</span><button type="button" data-o="1">+</button></div>
@@ -7726,7 +7727,7 @@ function _openSampFx(tr) { const S = _sampOf(tr); if (!S) { _openTrackFx(tr); re
       <div class="sfx-lab">EFFECTS</div><div class="sfx-fx">${['en', 'dl', 'ds', 'bc', 'rv'].map(k => `<button type="button" data-k="${k}" class="${st[k] ? 'on' : ''}">${k.toUpperCase()}</button>`).join('')}</div>
       <div class="sfx-row2"><button type="button" class="sfx-solo${trackSolo[tr] ? ' on' : ''}">SOLO</button><button type="button" class="sfx-rerec">DELETE + RE-RECORD</button></div>`;
     w.querySelector('.sfx-x').addEventListener('click', e => { e.stopPropagation(); _closeSampFx(); });
-    { const nmI = w.querySelector('.sfx-name'); const commit = () => { const v = nmI.value; if (v && v.trim()) _sampRename(S.n, v); nmI.value = S.name || ''; }; /* RENAME right here, per direct request */
+    { const nmI = w.querySelector('.sfx-ttl'); const commit = () => { const v = nmI.value; if (v && v.trim()) _sampRename(S.n, v); nmI.value = S.name || ''; }; /* RENAME right here, per direct request */
       nmI.addEventListener('change', commit); nmI.addEventListener('blur', commit); nmI.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); nmI.blur(); } }); nmI.addEventListener('keyup', e => e.stopPropagation()); nmI.addEventListener('keypress', e => e.stopPropagation()); /* (typing never reaches the app's own keys) */ }
     { const fx = w.querySelector('.sfx-xf'); let dn = false; /* THE CROSSFADER, at the top, per direct request — the same as dragging the track name: left = the sample, right = its MIDI twin */
       const setX = e => { const r = fx.getBoundingClientRect(); const v = Math.max(0, Math.min(1, (e.clientX - r.left - 4) / Math.max(1, r.width - 8))); S.xf = v; fx.style.setProperty('--xf', v); try { _sampXfNodes(tr); _sampXfApply(tr); _sampXfVisual(tr); } catch (er) {} };
@@ -7736,6 +7737,7 @@ function _openSampFx(tr) { const S = _sampOf(tr); if (!S) { _openTrackFx(tr); re
     { if (S.env) { S.env = null; _sampRender(S); } /* (the ENVELOPE's gone from the window, per direct request — any one set is let go) */
       w.querySelector('.sfx-q').addEventListener('click', e => { e.stopPropagation(); _sampConvertTrack(tr); }); // CONVERT (was Q): quantize, then a normal instrument track
     }
+    { const bb = w.querySelector('.sfx-bankbtn'); if (bb) bb.addEventListener('click', e => { e.stopPropagation(); _closeSampFx(); _openSampBank(tr); }); } // THE SAMPLE BANK, for this track (double-tap a sample there to swap), per direct request
     w.querySelectorAll('.sfx-oct button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); S.oct = Math.max(-2, Math.min(2, (S.oct || 0) + (+b.dataset.o))); try { _sampDbPut(S); } catch (er) {} try { markModified(); } catch (er) {} build(); }));
     const setInst = (c, k) => { const m = _sfxCatMem(); const was = S.midiInst; m[c] = k; m._last = c; _sfxCatSave(); S.midiInst = k; S.midiCat = c; if (_SFX_CAT_OCT[c] != null) S.oct = _SFX_CAT_OCT[c]; try { _sampDbPut(S); } catch (er) {} try { markModified(); } catch (er) {} build(); if (k !== was && _BASS_KEYS_FOR_TRIM.has(k)) setTimeout(() => { try { _sampBassCheck(tr); } catch (er) {} }, 50); };
     w.querySelectorAll('.sfx-cats button').forEach(b => { let ht = null, held = false; const c = b.dataset.c;
@@ -7747,7 +7749,11 @@ function _openSampFx(tr) { const S = _sampOf(tr); if (!S) { _openTrackFx(tr); re
       ov.addEventListener('pointerdown', e => e.stopPropagation()); ov.querySelector('.sfx-list-x').addEventListener('click', e => { e.stopPropagation(); ov.remove(); });
       ov.querySelectorAll('.sfx-list-b button').forEach(x => x.addEventListener('click', e => { e.stopPropagation(); ov.remove(); setInst(c, x.dataset.k); })); document.body.appendChild(ov); /* (its own full-height panel over the window, per direct report — inside the window it was too small and cut off the bottom of the list) */ const on = ov.querySelector('.on'); if (on) on.scrollIntoView({ block: 'center' }); };
     w.querySelectorAll('.sfx-bars button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); _sampSetBars(S, +b.dataset.b); build(); }));
-    w.querySelector('.sfx-solo').addEventListener('click', e => { e.stopPropagation(); try { toggleSolo(tr); } catch (er) {} build(); }); // SOLO this track, per direct request
+    { const sb = w.querySelector('.sfx-solo'); let held = false; /* SOLO is MOMENTARY now, per direct request — the sample's soloed only WHILE the button's held */
+      const down = e => { e.preventDefault(); e.stopPropagation(); if (held || trackSolo[tr]) return; held = true; try { sb.setPointerCapture(e.pointerId); } catch (er) {} try { toggleSolo(tr); } catch (er) {} sb.classList.add('on'); };
+      const up = e => { e.stopPropagation(); if (!held) return; held = false; try { if (trackSolo[tr]) toggleSolo(tr); } catch (er) {} sb.classList.remove('on'); };
+      sb.addEventListener('pointerdown', down); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => sb.addEventListener(t, up)); sb.addEventListener('click', e => e.stopPropagation()); sb.addEventListener('contextmenu', e => e.preventDefault());
+      sb.style.touchAction = 'none'; sb.style.webkitUserSelect = 'none'; sb.style.userSelect = 'none'; sb.textContent = 'HOLD TO SOLO'; }
     { const rr = w.querySelector('.sfx-rerec'); /* DELETE + RE-RECORD, per direct request: HOLD it like the spool — two beeps, ● REC while held; the new take REPLACES this
          sample on this same track (this one is deleted only once the new take is safely in — let go before ● REC and nothing's lost) */
       rr.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); _closeSampFx(); try { window._sampHoldStart && window._sampHoldStart(tr); } catch (er) {} }); } /* TAP: the window closes and the take starts (as a tap on the spool does) — TAP THE SPOOL to end it, per direct request */
@@ -7784,7 +7790,7 @@ function _protNotice(tr) { try { _showNotice((_isSampKey(trackInstruments[tr]) ?
 function _sampPickOther(tr, taken) { const cur = trackInstruments[tr], live = _sampBankKeys().filter(k => k !== cur && !(taken && taken.has(k))); if (!live.length) return null;
   const S = k => window._sampBufs[+k.slice(4)], dist = k => { const b = S(k) && S(k).bpm; return b ? Math.round(Math.abs(b - bpm)) : 1e6; }, free = k => !trackInstruments.some((o, t) => t !== tr && o === k);
   /* the CLOSEST tempo first (the same tempo if there is one — the top >> usually picks a new tempo, so an exact match is rare), then one that's free */
-  const sc = k => dist(k) * 2 + (free(k) ? 0 : 1), best = Math.min(...live.map(sc)), pool = live.filter(k => sc(k) === best); return pool[Math.floor(Math.random() * pool.length)]; }
+  const ok = live.filter(free); if (!ok.length) return null; /* (only samples on NO other track — never two tracks on one sample) */ const sc = k => dist(k), best = Math.min(...ok.map(sc)), pool = ok.filter(k => sc(k) === best); return pool[Math.floor(Math.random() * pool.length)]; }
 function _sampShuffleTracks(list) { const taken = new Set(); for (const t of list) { const k = trackInstruments[t]; if (!_isSampKey(k) || k === 'samp0') continue; const nk = _sampPickOther(t, taken); if (!nk) continue; taken.add(nk); try { _sampUse(t, +nk.slice(4)); } catch (e) {} } }
 function _protLockOn() { const L = []; for (let t = 0; t < NUM_TRACKS; t++) if (!trackSweep[t] && _trProt(t)) { trackSweep[t] = true; L.push(t); } return L; }
 function _protLockOff(L) { for (const t of L) { trackSweep[t] = false; const sb = document.getElementById(`swpbtn-${t}`); if (sb) sb.classList.toggle('sweep-on', false); } }
@@ -7982,7 +7988,7 @@ function _sampDeleteAll() { try { if (window._sampPrevSrc) { window._sampPrevSrc
 function _closeSampBank() { clearInterval(window._sampBankIv); window._sampBankFrom = null; const b = document.getElementById('sampBankBack'); if (b) b.remove(); }
 function _sampBankFill() { const g = document.querySelector('#sampBank .sb-grid'); if (!g) return; const bySlot = {}; let n = 0;
   for (const S of Object.values(window._sampBufs || {})) if (S && S.n && !S.deleted && S.L && S.slot) { bySlot[S.slot] = S; n++; }
-  const FT = window._sampBankFrom; document.querySelector('#sampBank .sb-count').textContent = n + ' / ' + SAMP_COUNT_MAX + (FT != null ? ' · TRACK ' + _trNum(FT) : ''); document.querySelector('#sampBank .sb-k-bpm').textContent = Math.round(bpm) + ' BPM = NOW';
+  const FT = window._sampBankFrom; document.querySelector('#sampBank .sb-count').textContent = n + ' / ' + SAMP_COUNT_MAX + (FT != null ? ' · TRACK ' + _trNum(FT) + ' · DOUBLE-TAP TO SWAP' : ''); document.querySelector('#sampBank .sb-k-bpm').textContent = Math.round(bpm) + ' BPM = NOW';
   const sig = JSON.stringify([bpm, Object.values(bySlot).map(S => [S.n, S.slot, S.name, S.bpm, S.midiInst]), trackInstruments, [...document.querySelectorAll('[id^="tbtn-"]')].map(b => { const c = getComputedStyle(b); return c.backgroundColor + c.color; })]);
   try { document.getElementById('sampBank').style.setProperty('--sb-beat', (60 / bpm).toFixed(3) + 's'); } catch (e) {}
   if (g._sig === sig) return; g._sig = sig; g.innerHTML = '';
@@ -7992,7 +7998,7 @@ function _sampBankFill() { const g = document.querySelector('#sampBank .sb-grid'
     const now = S.bpm && Math.abs(S.bpm - bpm) < 0.5; if (FT != null && trackInstruments[FT] === key) { onTr = FT; el.classList.add('cur'); } el.classList.toggle('inuse', onTr >= 0); el.classList.toggle('off', onTr < 0); el.classList.toggle('bpm-now', !!now);
     el.innerHTML = `<i>${i}</i><b></b><u></u><em>${S.bpm ? Math.round(S.bpm) + ' BPM' : '— BPM'}</em>`; el.querySelector('b').textContent = S.name || 'SAMPLE'; el.querySelector('u').textContent = '+ ' + ((INSTRUMENTS[S.midiInst || 'jibul'] || {}).name || 'JIBUL'); /* (its MIDI shadow's instrument, per direct request) */
     if (onTr >= 0) { const tb = document.getElementById(`tbtn-${onTr}`); if (tb) { const c = getComputedStyle(tb); el.style.background = c.backgroundColor; el.style.color = c.color; el.style.borderColor = c.color; } el.title = 'On track ' + _trNum(onTr); }
-    el.addEventListener('click', e => { e.stopPropagation(); const F = window._sampBankFrom; if (F != null && trackInstruments[F] !== key && _isSampKey(trackInstruments[F])) { try { _sampUse(F, S.n); } catch (er) {} try { playFlipSound(); } catch (er) {} try { _instChangedNotice(F); } catch (er) {} try { markModified(); } catch (er) {} g._sig = null; _sampBankFill(); return; } /* (from a track: SWAP that track to this sample) */ try { _sampPreview(S, 8); } catch (er) {} /* (the music ducks 8dB while it plays, per direct request) */ el.classList.remove('tap'); void el.offsetWidth; el.classList.add('tap'); }); g.appendChild(el); } }
+    el.addEventListener('click', e => { e.stopPropagation(); const F = window._sampBankFrom, nowT = performance.now(), LT = window._sbLastTap || {}, dbl = LT.n === S.n && nowT - (LT.t || 0) < 420; window._sbLastTap = { n: S.n, t: dbl ? 0 : nowT }; /* (kept outside the tile — the grid can redraw between the two taps) */ if (F != null && dbl && trackInstruments[F] !== key && _isSampKey(trackInstruments[F])) { /* from a track: a DOUBLE-tap swaps it (a single tap just plays it), per direct request */ try { if (window._sampPrevSrc) window._sampPrevSrc.stop(); } catch (er) {} try { _sampUse(F, S.n); } catch (er) {} try { playFlipSound(); } catch (er) {} try { _instChangedNotice(F); } catch (er) {} try { markModified(); } catch (er) {} g._sig = null; _sampBankFill(); return; } /* (from a track: SWAP that track to this sample) */ try { _sampPreview(S, 8); } catch (er) {} /* (the music ducks 8dB while it plays, per direct request) */ el.classList.remove('tap'); void el.offsetWidth; el.classList.add('tap'); }); g.appendChild(el); } }
 function _sampPreview(S, duckDb) { try { if (!ctx || ctx instanceof OfflineAudioContext || !S) return; if (ctx.state !== 'running') ctx.resume();
   const b = ctx.createBuffer(2, S.len, S.rate); b.copyToChannel(S.L.subarray ? S.L.subarray(0, S.len) : S.L, 0); b.copyToChannel(S.R.subarray ? S.R.subarray(0, S.len) : S.R, 1);
   if (window._sampPrevSrc) { try { window._sampPrevSrc.stop(); } catch (e) {} }
@@ -8003,7 +8009,7 @@ function _sampRename(n, nm) { const S = window._sampBufs[n]; if (!S) return; nm 
   S.name = nm; const key = 'samp' + n; if (INSTRUMENTS[key]) INSTRUMENTS[key].name = nm;
   for (let t = 0; t < NUM_TRACKS; t++) if (trackInstruments[t] === key) { const tb = document.getElementById(`tbtn-${t}`); if (tb) tb.textContent = nm; }
   try { _sampDbPut(S); } catch (e) {} try { markModified(); } catch (e) {} }
-function _sampUse(tr, n) { const key = 'samp' + n; if (!window._sampBufs[n] || trackInstruments[tr] === key) return; const wasEmpty = trackInstruments[tr] === 'samp0';
+function _sampUse(tr, n) { const key = 'samp' + n; if (!window._sampBufs[n] || trackInstruments[tr] === key) return; { const o = trackInstruments.findIndex((k, t) => t !== tr && k === key); if (o >= 0) { const now = performance.now(); if (now - (window._dupNoteT || 0) > 1200) { window._dupNoteT = now; try { _showNotice(`${window._sampBufs[n].name || 'THAT SAMPLE'} IS ALREADY ON TRACK ${_trNum(o)}`); } catch (e) {} } return false; } } /* ONE TRACK PER SAMPLE, per direct request — never two tracks playing the same sample */ const wasEmpty = trackInstruments[tr] === 'samp0';
   try { const pv = _sampVoice[tr]; if (pv) { pv.g.gain.cancelScheduledValues(0); pv.g.gain.value = 0; pv.src.stop(); } } catch (e) {} delete _sampVoice[tr];
   selectSound(tr, key); try { window._sampEmptyOrder = (window._sampEmptyOrder || []).filter(t => t !== tr); } catch (e) {}
   grid[tr].fill(0); grid[tr][0] = 2; /* A SAMPLE PUT ON A TRACK ALWAYS COMES AS ITS MIXER TRACK, per direct request: one note on the 1 → it loops at its own length, with its JIBUL twin on the name's crossfader */
@@ -8026,7 +8032,7 @@ function _openSampWin(tr) { const TRASH_SVG = '<svg width="16" height="18" viewB
     const row = document.createElement('div'); row.className = 'samp-row' + (cur ? ' current' : '') + (inUse ? ' inuse' : '');
     const play = document.createElement('button'); play.className = 'samp-play'; play.setAttribute('aria-label', 'Play'); play.innerHTML = '<svg width="14" height="16" viewBox="0 0 14 16" style="display:block;margin:auto;pointer-events:none;"><path d="M0 0 L14 8 L0 16 Z" fill="currentColor"/></svg>'; /* a PLAIN solid triangle like the top row's PLAY, per direct request (the ▶ character turned into an emoji on the phone) */ play.addEventListener('click', e => { e.stopPropagation(); _sampPreview(S); });
     /* TAP A NAME = that sample goes on the track (and plays), per direct request; ✎ renames it. The one on the track pulses like the playhead. */
-    const nm = document.createElement('input'); nm.className = 'samp-name'; nm.value = S.name || INSTRUMENTS[key]?.name || key; nm.maxLength = 18; nm.spellcheck = false; nm.autocapitalize = 'characters'; nm.readOnly = true;
+    const nm = document.createElement('input'); nm.className = 'samp-name'; nm.setAttribute('autocomplete', 'off'); nm.setAttribute('autocorrect', 'off'); nm.setAttribute('name', 'samp-ttl-' + S.n); nm.setAttribute('aria-label', 'Sample title'); nm.setAttribute('data-lpignore', 'true'); nm.setAttribute('enterkeyhint', 'done'); /* (no iOS 'AutoFill Contact' on the rename, per direct request) */ nm.value = S.name || INSTRUMENTS[key]?.name || key; nm.maxLength = 18; nm.spellcheck = false; nm.autocapitalize = 'characters'; nm.readOnly = true;
     nm.addEventListener('click', e => { if (!nm.readOnly) return; e.preventDefault(); nm.blur(); _sampPreview(S); if (trackInstruments[tr] !== key) { _sampUse(tr, S.n); _openSampWin(tr); } });
     const commit = () => { if (nm.readOnly) return; nm.readOnly = true; _sampRename(S.n, nm.value); nm.value = S.name; row.classList.remove('editing'); };
     nm.addEventListener('change', commit); nm.addEventListener('blur', commit); nm.addEventListener('keydown', e => { if (e.key === 'Enter') nm.blur(); });
@@ -23170,9 +23176,7 @@ function wireRandomizeButton(btn, tr) {
     // specific to deliberately pressing this button repeatedly.
     if (!window._nButtonClickCount) window._nButtonClickCount = {};
     window._nButtonClickCount[tr] = (window._nButtonClickCount[tr] || 0) + 1;
-    { const k = trackInstruments[tr]; if (_isSampKey(k) && k !== 'samp0') { /* A SAMPLE TRACK: >> SHUFFLES it to ANOTHER SAMPLE, per direct request (it used to pick new trigger points) — a double-tap still makes it an instrument */
-      if (swapTrackInstrumentInGroup(tr, false)) { try { playFlipSound(); } catch (e) {} try { _instChangedNotice(tr); } catch (e) {} }
-      btn.style.background = document.body.classList.contains('track-btn-lights') ? 'var(--top-row-pressed-bg)' : 'var(--track-btn-on-color, #0081FE)'; setTimeout(() => { btn.style.background = ''; btn.style.color = ''; }, 300); return; } }
+    /* (a SAMPLE track: >> keeps its sample and gets NEW NOTES — new trigger points — per direct request; it no longer swaps the sample) */
     window._plusTapTr = tr; try { doRand(); } finally { window._plusTapTr = null; }
     btn.style.background = document.body.classList.contains('track-btn-lights') ? 'var(--top-row-pressed-bg)' : 'var(--track-btn-on-color, #0081FE)'; // same as the FX button's engaged background, per direct request (was _highlight2Color())
     // (glyph colour flash now handled by the white .glyph-pop fade, per direct request)
@@ -27072,6 +27076,17 @@ setInterval(() => { try { if (!document.hidden) _fxGlyphFix(); } catch (e) {} },
 // moment loading finished, without ever touching the network or reloading
 // the page. This matters: a real reload/fetch can fail with no connection
 // and leave the page blank, so the reset gesture must never depend on one.
+// FULL APP RESET, per direct request (double-tap STOP): every sample deleted, every saved thing and setting wiped, the app restarted in
+// its default state. It asks first — a double-tap on STOP is easy to do by accident and none of this comes back.
+function _appResetAsk() { try { if (playing) togglePlay(); } catch (e) {}
+  _askYesNo('RESET THE WHOLE APP? ALL SAMPLES, SAVED SLOTS, TAPES AND SETTINGS ARE DELETED — THIS CAN\'T BE UNDONE.', 'RESET', 'CANCEL', yes => { if (yes) _appFactoryReset(); }); }
+async function _appFactoryReset() { try { if (playing) togglePlay(); } catch (e) {} try { _showNotice('RESETTING…'); } catch (e) {}
+  window._appResetting = true; try { const noop = function () {}; Storage.prototype.setItem = noop; } catch (e) {} /* (nothing may save itself back on the way out) */
+  try { localStorage.clear(); } catch (e) {} try { sessionStorage.clear(); } catch (e) {}
+  let names = ['sifiSamples', 'sifiRecSafe']; try { if (indexedDB.databases) { const L = await indexedDB.databases(); for (const d of L || []) if (d && d.name && !names.includes(d.name)) names.push(d.name); } } catch (e) {}
+  try { if (window._sampDbP) { const db = await Promise.race([window._sampDbP, new Promise(r => setTimeout(r, 800))]); if (db && db.close) db.close(); } } catch (e) {}
+  await Promise.all(names.map(n => new Promise(r => { try { const q = indexedDB.deleteDatabase(n); q.onsuccess = q.onerror = q.onblocked = () => r(); setTimeout(r, 1500); } catch (e) { r(); } })));
+  try { if (ctx && ctx.close) await ctx.close(); } catch (e) {} location.reload(); }
 function fullReset() {
   if (playing) togglePlay();
   // VISUAL CLEAN-UP, per direct report (a one-off screenshot after a double-click reset: giant blurred markers stuck at the end of
@@ -27288,7 +27303,7 @@ function fullReset() {
     }, { passive: false });
     btn.addEventListener('dblclick', e => { e.preventDefault(); fullReset(); }); // desktop mouse fallback
   }
-  wireDoubleTap(document.getElementById('playBtn'));
+  /* (the PLAY / STOP button's double-tap is the FULL APP RESET now — see _appResetAsk) */
   wireDoubleTap(document.getElementById('saveBtn'));
 })();
 // RECORD button hold-menu — holding it (rather than a quick tap, which
@@ -28176,8 +28191,8 @@ async function hardResetAudioEngine() {
   const onTap = () => {
     const now = Date.now();
     if (now - lastTap < 400) {
-      // Double tap — clear
-      fullClear();
+      // Double tap — RESET THE WHOLE APP (asks first), per direct request — was a pattern clear
+      _appResetAsk();
     } else {
       togglePlay();
     }
