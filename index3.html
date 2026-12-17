@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-17 21:45:11 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-17 22:34:31 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3352,7 +3352,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-17 21:45:11 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-17 22:34:31 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7450,6 +7450,17 @@ function _sampOf(tr) { const k = trackInstruments[tr]; return _isSampKey(k) ? wi
 function _sampSteps(tr) { const S = _sampOf(tr); if (!S) return 4; let sd = 0.125; try { sd = stepDuration(); } catch (e) {} return Math.max(1, Math.min(NUM_STEPS, Math.round(S.len / S.rate / sd))); }
 // NEW NOTES FOR A SAMPLE TRACK (its + tapped once, or AUTO NOTES every bar), per direct request: always a hit ON THE 1, then a few more
 // on 8ths / 16ths in a simple rhythmic shape; each hit lasts as long as the sample, cut short where the next hit comes in.
+// HIT POINTS, per direct request: >> on a sample track picks new notes AND, when the take has more than one transient, starts each hit at one of
+// them — the most obvious (biggest jump) first: the 1 always gets the strongest, the others mostly the next strongest, now and then a lesser one.
+function _sampHitPoints(S) { const key = (S._ver || 0) + '|' + S.len; if (S._hp && S._hp.key === key) return S._hp.p;
+  const L = S.L, R = S.R, n = S.len, hop = Math.max(32, Math.round(0.0025 * S.rate)), win = Math.round(0.012 * S.rate), F = Math.floor(n / hop), cs = new Float64Array(n + 1);
+  for (let i = 0; i < n; i++) { const v = 0.5 * (L[i] + R[i]); cs[i + 1] = cs[i] + v * v; } const e = new Float32Array(F); let pk = 0;
+  for (let f = 0; f < F; f++) { const a = f * hop, b = Math.min(n, a + win); e[f] = b > a ? Math.sqrt((cs[b] - cs[a]) / (b - a)) : 0; if (e[f] > pk) pk = e[f]; }
+  const pts = [{ pos: 0, str: 0 }]; let T = []; try { T = _sampTransients({ L, R, len: n, rate: S.rate }); } catch (er) {}
+  for (const t of T) { const f = Math.floor(t / hop); let mn = 1e9, top = 0; for (let k = Math.max(0, f - 24); k < f; k++) if (e[k] < mn) mn = e[k]; for (let k = f; k < Math.min(F, f + 8); k++) if (e[k] > top) top = e[k];
+    const str = (top - Math.min(mn, top)) / (pk || 1); if (t < 0.03 * S.rate) { pts[0].str = Math.max(pts[0].str, str); continue; } pts.push({ pos: t, str }); }
+  if (!pts[0].str) { let top = 0; for (let k = 0; k < Math.min(F, 8); k++) if (e[k] > top) top = e[k]; pts[0].str = top / (pk || 1); }
+  const p = pts.sort((a, b) => b.str - a.str).slice(0, 8); /* (the 8 most obvious at most) */ S._hp = { key, p }; return p; }
 function _sampRandNotes(tr) { /* (>> on a MIXER sample track: NEW TRIGGER POINTS, per direct request — it stays a mixer track: each hit restarts the sample AND its MIDI twin, see _sampHitStep) */ const L = _sampSteps(tr), N = NUM_STEPS, R = Math.random;
   const shapes = L >= 12 ? [[0], [0, 8], [0, 12], [0, 10], [0, 6, 12]] : L >= 6 ? [[0, 8], [0, 6, 12], [0, 10], [0, 4, 8, 12], [0, 6, 10], [0, 3, 8, 11]] : [[0, 4, 8, 12], [0, 6, 8, 14], [0, 3, 6, 10, 12], [0, 2, 8, 10], [0, 4, 6, 10, 12, 14], [0, 3, 8, 11, 14]];
   let hits = shapes[Math.floor(R() * shapes.length)].slice();
@@ -7457,6 +7468,8 @@ function _sampRandNotes(tr) { /* (>> on a MIXER sample track: NEW TRIGGER POINTS
   hits = [...new Set(hits)].filter(h => h >= 0 && h < N).sort((a, b) => a - b);
   grid[tr].fill(0); trackLegatoLen[tr] = {};
   hits.forEach((h, i) => { const nx = i + 1 < hits.length ? hits[i + 1] : N; grid[tr][h] = (h === 0 || h % 4 === 0) ? 2 : 1; trackLegatoLen[tr][h] = Math.max(1, Math.min(L, nx - h)); });
+  { const HO = (window._sampHitOff = window._sampHitOff || {}); HO[tr] = {}; const S = _sampOf(tr), P = S ? _sampHitPoints(S) : []; /* (each hit's START in the take — see _sampHitPoints) */
+    if (P.length > 1) hits.forEach((h, i) => { let k = 0; if (i > 0) { const K = Math.min(P.length, 4), r = R(); k = r < 0.5 ? (R() < 0.5 ? 0 : 1) : r < 0.85 ? Math.min(K - 1, 1 + Math.floor(R() * (K - 1))) : Math.floor(R() * P.length); } HO[tr][h] = P[k].pos; }); }
   try { redrawTrackCells(tr); } catch (e) {} try { updateLegatoVisuals(); } catch (e) {} try { markModified(); } catch (e) {} }
 // their own COLOUR: a hue in the widest gap between the other instrument colours, 20% more saturated than them
 function _sampColor() {
@@ -7634,12 +7647,12 @@ function _sampXfApply(tr, now) { const N = window._sampXf && window._sampXf[tr];
 function _sampMixerOn(tr) { const k = trackInstruments[tr]; if (!_isSampKey(k) || k === 'samp0') return false; const S = window._sampBufs[+k.slice(4)]; return !!(S && S.L); }
 function _sampXfVisual(tr) { const b = document.getElementById(`tbtn-${tr}`); if (!b) return; const S = _sampOf(tr), on = false; /* (the crossfader is NOT drawn on the track name any more — it lives in the sample window only, per direct request) */
   b.classList.remove('samp-xf'); b.style.removeProperty('--xf'); }
-function _playSampLoop(tr, S, time, lv) { const N = _sampXfNodes(tr); if (!N) return; const ac = N.ac;
+function _playSampLoop(tr, S, time, lv, off) { const N = _sampXfNodes(tr); if (!N) return; const ac = N.ac;
   if (!S.bufs) S.bufs = new Map(); let buf = S.bufs.get(ac); if (!buf) { buf = ac.createBuffer(2, S.len, S.rate); buf.copyToChannel(S.L, 0); buf.copyToChannel(S.R, 1); S.bufs.set(ac, buf); }
   const pv = (window._sampLoopV = window._sampLoopV || {})[tr]; if (pv && pv.ac === ac) { try { pv.g.gain.cancelScheduledValues(time); pv.g.gain.setValueAtTime(pv.g.gain.value, time); pv.g.gain.linearRampToValueAtTime(0, time + 0.006); pv.src.stop(time + 0.012); } catch (e) {} }
-  const src = ac.createBufferSource(); src.buffer = buf; const vs = _sampVs(S); src.playbackRate.value = vs; const g = ac.createGain(), dur = buf.duration / vs; /* (VARISPEED) */
+  const src = ac.createBufferSource(); src.buffer = buf; const vs = _sampVs(S); src.playbackRate.value = vs; const o0 = Math.max(0, Math.min(buf.duration - 0.05, (off || 0) / S.rate)); const g = ac.createGain(), dur = (buf.duration - o0) / vs; /* (VARISPEED; a HIT POINT starts part-way in) */
   g.gain.setValueAtTime(0, time); g.gain.linearRampToValueAtTime(lv, time + 0.004); g.gain.setValueAtTime(lv, Math.max(time + 0.005, time + dur - 0.008)); g.gain.linearRampToValueAtTime(0, time + dur);
-  src.connect(g); g.connect(N.s); src.start(time); src.stop(time + dur + 0.02); const me = { src, g, ac }; window._sampLoopV[tr] = me; (_sampVoices[tr] = _sampVoices[tr] || new Set()).add(me);
+  src.connect(g); g.connect(N.s); src.start(time, o0); src.stop(time + dur + 0.02); const me = { src, g, ac }; window._sampLoopV[tr] = me; (_sampVoices[tr] = _sampVoices[tr] || new Set()).add(me);
   src.onended = () => { try { g.disconnect(); } catch (e) {} if (window._sampLoopV[tr] === me) delete window._sampLoopV[tr]; try { _sampVoices[tr].delete(me); } catch (e) {} }; }
 // A TRACK'S NOTE TIME: BC's early start (its delay compensation) plus the track's SWING — which now MOVES THE NOTES themselves, per direct
 // report (it only moved SMSH's duck): + plays the track's notes later, − earlier (as far as the scheduler's look-ahead allows). On a sample
@@ -7915,8 +7928,9 @@ function _sampHitStep(tr, step, t0, st, sd) { const S = _sampOf(tr); if (!S) ret
   if (trackMuted[tr] || _ftOff(tr)) { delete st.hit[tr]; return; } const LS = _sampLoopSteps(S), N = NUM_STEPS;
   const t = _trT(tr, t0);
   const gs = (step - (trackOffset[tr] || 0) + N) % N, v = (window._padMute && window._padMute[tr * N + gs]) ? 0 : grid[tr][gs];
-  if (v > 0) { st.hit[tr] = st.abs; try { _sampXfApply(tr); } catch (e) {} try { triggerFxEnvelope(tr, t); } catch (e) {} if (trackChink[tr]) { try { _chinkHit(tr, t, v !== 1, gs); } catch (e) {} }
-    _playSampLoop(tr, S, t, (S.lvl || 1) * (S.kind === 'trk' ? 1 : 0.316) * (v === 1 ? 0.6 : 1)); }
+  if (v > 0) { const off = (window._sampHitOff && window._sampHitOff[tr] && window._sampHitOff[tr][gs]) || 0, relOff = off ? Math.round(off / (S.rate * _sampRecSd(S))) : 0; /* (a HIT POINT: the audio AND its MIDI shadow start from there) */
+    st.hit[tr] = st.abs - relOff; try { _sampXfApply(tr); } catch (e) {} try { triggerFxEnvelope(tr, t); } catch (e) {} if (trackChink[tr]) { try { _chinkHit(tr, t, v !== 1, gs); } catch (e) {} }
+    _playSampLoop(tr, S, t, (S.lvl || 1) * (S.kind === 'trk' ? 1 : 0.316) * (v === 1 ? 0.6 : 1), off); }
   if (st.hit[tr] == null) return; const rel = st.abs - st.hit[tr]; if (rel >= LS) return; const M = S.loopMidi; if (!M || M.steps !== LS) return;
   if (trackChink[tr] && rel !== 0) for (const nt of M.notes) if (nt.s === rel) { try { _chinkHit(tr, t, !!nt.acc, gs); } catch (e) {} }
   if ((S.xf || 0) > 0.001) { const X = _sampXfNodes(tr); for (const nt of M.notes) if (nt.s === rel) { try { _midiTwinPlay(S.midiInst || 'jibul', nt.f * Math.pow(2, S.oct || 0), Math.min(nt.len, LS - rel) * sd, !!nt.acc, t, tr, X && X.j); } catch (e) {} } } }
@@ -8066,7 +8080,7 @@ function _sampRename(n, nm) { const S = window._sampBufs[n]; if (!S) return; nm 
   S.name = nm; const key = 'samp' + n; if (INSTRUMENTS[key]) INSTRUMENTS[key].name = nm;
   for (let t = 0; t < NUM_TRACKS; t++) if (trackInstruments[t] === key) { const tb = document.getElementById(`tbtn-${t}`); if (tb) tb.textContent = nm; }
   try { _sampDbPut(S); } catch (e) {} try { markModified(); } catch (e) {} }
-function _sampUse(tr, n) { const key = 'samp' + n; if (!window._sampBufs[n] || trackInstruments[tr] === key) return; { const o = trackInstruments.findIndex((k, t) => t !== tr && k === key); if (o >= 0) { const now = performance.now(); if (now - (window._dupNoteT || 0) > 1200) { window._dupNoteT = now; try { _showNotice(`${window._sampBufs[n].name || 'THAT SAMPLE'} IS ALREADY ON TRACK ${_trNum(o)}`); } catch (e) {} } return false; } } /* ONE TRACK PER SAMPLE, per direct request — never two tracks playing the same sample */ const wasEmpty = trackInstruments[tr] === 'samp0';
+function _sampUse(tr, n) { const key = 'samp' + n; if (!window._sampBufs[n] || trackInstruments[tr] === key) return; { const o = trackInstruments.findIndex((k, t) => t !== tr && k === key); if (o >= 0) { const now = performance.now(); if (now - (window._dupNoteT || 0) > 1200) { window._dupNoteT = now; try { _showNotice(`${window._sampBufs[n].name || 'THAT SAMPLE'} IS ALREADY ON TRACK ${_trNum(o)}`); } catch (e) {} } return false; } } /* ONE TRACK PER SAMPLE, per direct request — never two tracks playing the same sample */ try { if (window._sampHitOff) delete window._sampHitOff[tr]; } catch (e) {} /* (hit points belonged to the old take) */ const wasEmpty = trackInstruments[tr] === 'samp0';
   try { const pv = _sampVoice[tr]; if (pv) { pv.g.gain.cancelScheduledValues(0); pv.g.gain.value = 0; pv.src.stop(); } } catch (e) {} delete _sampVoice[tr];
   selectSound(tr, key); try { window._sampEmptyOrder = (window._sampEmptyOrder || []).filter(t => t !== tr); } catch (e) {}
   grid[tr].fill(0); grid[tr][0] = 2; /* A SAMPLE PUT ON A TRACK ALWAYS COMES AS ITS MIXER TRACK, per direct request: one note on the 1 → it loops at its own length, with its JIBUL twin on the name's crossfader */
@@ -10606,11 +10620,15 @@ function _combinedLoad() {
 // voices and effects) is checked four times a second, smoothed. Once it runs HOT for most of a second, buttons that would ADD work — a new
 // pattern, a track's >> or asterisk, switching an effect ON, a new beat, 6 tracks, recording, a slot recall — are simply refused (a red shake
 // and 'TOO HOT'), until it cools. Anything that takes load AWAY (stop, mute, solo, switching an effect OFF, closing windows) always works.
-const HOT_ON = 0.9, HOT_OFF = 0.72; window._appTemp = 0; window._appHot = false;
+const HOT_ON = 0.95, HOT_OFF = 0.8; /* (raised, per direct report: 'loads of TOO HOT' — it was tripping in normal playing) */ window._appTemp = 0; window._appHot = false;
 function _appTempNow() { if (!playing) return 0; /* the parts that come before a crash: the AUDIO load (voices + effects), the SCREEN falling behind, and note setup only once it's far past normal (it reads high on slower phones all the time) */
-  const audio = Math.min(1.2, _audioLoadUnits() / AUDIO_LOAD_CAPACITY), screen = document.hidden ? 0 : Math.max(0, Math.min(1.2, (_frameEMA - 17) / 33)), setup = Math.min(1.2, (window._fireDurEMA || 0) / (LOAD_METER_CEILING_MS * 3));
-  let v = 0; try { const st = window._crashStats; if (st && st.sounding) v = st.sounding / 72; } catch (e) {} /* (voices against the VOICE LIMITER's cap) */ return Math.max(audio, screen, setup, v); }
-setInterval(() => { try { const L = _appTempNow(); window._appTemp = window._appTemp * 0.7 + L * 0.3;
+  /* RE-SCALED, per direct report (it was tripping in normal playing): full = the levels the CRASH REPORTS show trouble at, not the everyday
+     ceilings — voices against 125 (crashes came near 124; the limiter keeps normal playing under 72), the audio estimate at 1.4× the meter's
+     full mark, the screen at about 12fps, note setup at 4× its meter ceiling */
+  const audio = Math.min(1.2, _audioLoadUnits() / (AUDIO_LOAD_CAPACITY * 1.4)), screen = document.hidden ? 0 : Math.max(0, Math.min(1.2, (_frameEMA - 17) / 66)), setup = Math.min(1.2, (window._fireDurEMA || 0) / (LOAD_METER_CEILING_MS * 4));
+  let v = 0; try { const st = window._crashStats; if (st && st.sounding) v = st.sounding / 125; } catch (e) {}
+  const P = { VOICES: v, AUDIO: audio, SCREEN: screen, SETUP: setup }; let top = 'VOICES'; for (const k in P) if (P[k] > P[top]) top = k; window._tempParts = P; window._tempTop = top; return P[top]; }
+setInterval(() => { try { const L = _appTempNow(); window._appTemp = window._appTemp * 0.85 + L * 0.15; /* (slower: it has to stay hot for a second or two) */
   const was = window._appHot; if (!was && window._appTemp >= HOT_ON) window._appHot = true; else if (was && window._appTemp < HOT_OFF) window._appHot = false;
   if (was !== window._appHot) document.body.classList.toggle('app-hot', window._appHot); } catch (e) {} }, 250);
 const _HOT_SEL = '#randBtn, [id^="randbtn-"], body.lock-swap [id^="swpbtn-"], [id^="fxbtn-"]:not(.active):not(.on), #sampFx .sfx-fx button:not(.on), #beatBtn:not(.active), #fourTrackBtn, #rightReelWrap, .slot-btn, [data-beat], #sampFx .sfx-q';
@@ -10619,7 +10637,7 @@ function _hotBlock(e) { if (!window._appHot) return; const el = e.target && e.ta
   if (el.id === 'randBtn' && el.classList.contains('pulsing')) return; if (el.id === 'fourTrackBtn' && !window._fourTrack) return; /* (going TO 4 tracks lightens the load) */
   e.preventDefault(); e.stopImmediatePropagation(); e.stopPropagation();
   if (e.type === 'pointerdown' || e.type === 'touchstart' || e.type === 'mousedown') { el.classList.remove('hot-refuse'); void el.offsetWidth; el.classList.add('hot-refuse'); setTimeout(() => el.classList.remove('hot-refuse'), 450);
-    const now = performance.now(); if (now - (window._hotNoteT || 0) > 1500) { window._hotNoteT = now; try { _showNotice('TOO HOT — GIVE IT A MOMENT'); } catch (er) {} } } }
+    const now = performance.now(); if (now - (window._hotNoteT || 0) > 1500) { window._hotNoteT = now; try { _showNotice('TOO HOT (' + (window._tempTop || 'LOAD') + ') — GIVE IT A MOMENT'); } catch (er) {} } } }
 ['pointerdown', 'touchstart', 'mousedown', 'pointerup', 'touchend', 'mouseup', 'click'].forEach(t => window.addEventListener(t, _hotBlock, { capture: true, passive: false }));
 window._loadPeakLevel = 0;
 window._loadPeakHoldUntil = 0;
@@ -21877,12 +21895,12 @@ function _applySnapExtras(snap) {
     try { if (typeof S.swing === 'number') setSwingVal(S.swing); } catch (e) {}
   }
   if (snap.graph && window._graphApply) { try { window._graphApply(snap.graph); } catch (e) {} }
-  if (snap.sampConvTr && typeof snap.sampConvTr === 'object') window._sampConvTr = Object.assign({}, snap.sampConvTr); if (snap.sampConvSrc && typeof snap.sampConvSrc === 'object') window._sampConvSrc = Object.assign({}, snap.sampConvSrc); window._trackSmsh = Object.assign({}, snap.trackSmsh || {}); window._trackSmOff = Object.assign({}, snap.trackSmOff || {}); window._convLong = (snap.convLong && typeof snap.convLong === 'object') ? JSON.parse(JSON.stringify(snap.convLong)) : {}; window._convLongBar = {}; for (const k of Object.keys(window._convLong)) { try { _convLongLoadBar(+k, 0, true); } catch (e) {} }
+  if (snap.sampConvTr && typeof snap.sampConvTr === 'object') window._sampConvTr = Object.assign({}, snap.sampConvTr); if (snap.sampConvSrc && typeof snap.sampConvSrc === 'object') window._sampConvSrc = Object.assign({}, snap.sampConvSrc); window._trackSmsh = Object.assign({}, snap.trackSmsh || {}); window._sampHitOff = JSON.parse(JSON.stringify(snap.sampHitOff || {})); window._trackSmOff = Object.assign({}, snap.trackSmOff || {}); window._convLong = (snap.convLong && typeof snap.convLong === 'object') ? JSON.parse(JSON.stringify(snap.convLong)) : {}; window._convLongBar = {}; for (const k of Object.keys(window._convLong)) { try { _convLongLoadBar(+k, 0, true); } catch (e) {} }
   if (typeof snap.fourTrack === 'boolean') { try { window._fourTrack = snap.fourTrack; window._ftHidden = Array.isArray(snap.ftHidden) && snap.ftHidden.length === 2 ? snap.ftHidden.slice() : [4, 5]; localStorage.setItem('sifi4Track', snap.fourTrack ? '1' : '0'); _applyFourTrack(); } catch (e) {} }
 }
 function snapshotState() {
   return {
-    sampConvTr: Object.assign({}, window._sampConvTr || {}), sampConvSrc: Object.assign({}, window._sampConvSrc || {}), trackSmsh: Object.assign({}, window._trackSmsh || {}), trackSmOff: Object.assign({}, window._trackSmOff || {}), convLong: JSON.parse(JSON.stringify(window._convLong || {})), // (tracks CONVERTED from samples — kept out of a new recording's way, through a restart too)
+    sampConvTr: Object.assign({}, window._sampConvTr || {}), sampConvSrc: Object.assign({}, window._sampConvSrc || {}), trackSmsh: Object.assign({}, window._trackSmsh || {}), sampHitOff: JSON.parse(JSON.stringify(window._sampHitOff || {})), trackSmOff: Object.assign({}, window._trackSmOff || {}), convLong: JSON.parse(JSON.stringify(window._convLong || {})), // (tracks CONVERTED from samples — kept out of a new recording's way, through a restart too)
     grid: grid.map(r=>[...r]),
     trackOffset: [...trackOffset],
     trackInstruments: [...trackInstruments],
@@ -23267,6 +23285,7 @@ function wireRandomizeButton(btn, tr) {
   // wall-clock timer, so new notes can't land mid-measure.
   const doDoubleTap = (restore) => {
     if (autoInterval) { stopAuto(); return; }
+    if (restore !== true && _trProtS(tr)) { if (swapTrackInstrumentInGroup(tr, false)) { try { playFlipSound(); } catch (e) {} try { _instChangedNotice(tr); } catch (e) {} } return; } // DOUBLE-TAP >> on a SAMPLE track: a NEW SAMPLE, per direct request
     if (restore !== true && _trProt(tr)) { _protRelease(tr); return; } // DOUBLE-TAP >> on a SAMPLE / CONVERTED track: it becomes an ordinary instrument track, per direct request
     if (_isBeatOwnedTrack(tr) && !_isSampKey(trackInstruments[tr])) { try { _showNotice('THIS TRACK BELONGS TO THE DRUM PATTERN — NO AUTO NOTES'); } catch (e) {} return; } /* a SAMPLE track DOES go into AUTO NOTES now (its + double-tapped), per direct request — new sample hits every bar */ // a DRUM PATTERN's own track (DISCO's hihat etc.) never goes into AUTO NOTES, per direct request
     btn.classList.add('rand-auto');
