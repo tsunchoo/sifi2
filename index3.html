@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-17 23:22:36 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-17 23:27:59 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3352,7 +3352,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-17 23:22:36 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-17 23:27:59 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -6218,7 +6218,7 @@ function _gfCrush(v, at) { // 0 … 1 crossfade into the crusher (equal-power), 
   const G = window._gf; if (!G || G.ctx !== ctx) return; v = Math.max(0, Math.min(1, v || 0)); const t = Math.max(ctx.currentTime, at || 0);
   if (v > 0 && !G.crush) { try { G.crush = _make8BitNode(ctx); G.crush.connect(G.wet); } catch (e) { G.crush = null; } }
   if (v > 0 && G.crush && !G.fed) { clearTimeout(G.unfeedT); try { G.hp.connect(G.crush); G.fed = true; } catch (e) {} }
-  try { G.dry.gain.setTargetAtTime(Math.cos(v * Math.PI / 2), t, 0.008); G.wet.gain.setTargetAtTime(Math.sin(v * Math.PI / 2), t, 0.008); } catch (e) {}
+  try { G.dry.gain.setTargetAtTime(Math.cos(v * Math.PI / 2), t, 0.008); G.wet.gain.setTargetAtTime(Math.sin(v * Math.PI / 2) * 0.9, t, 0.008); /* (crushed side 10% down, per direct request) */ } catch (e) {}
   if (v === 0 && G.fed) { clearTimeout(G.unfeedT); const ms = Math.max(0, (t - ctx.currentTime) * 1000) + 80; G.unfeedT = setTimeout(() => { if (G.wet.gain.value > 0.01) return; try { G.hp.disconnect(G.crush); } catch (e) {} G.fed = false; }, ms); }
 }
 function _make8BitNode(c) {
@@ -6266,7 +6266,7 @@ function _ensureEightBitSplit(audioCtx) {
 function _applyEightBitMixGains() {
   if (!window._eightBitDryGain || !window._eightBitWetGain) return;
   const mix = window._eightBitMix;
-  { const dg = window._eightBitDryGain.gain, wg = window._eightBitWetGain.gain, d = Math.cos(mix * Math.PI / 2), w = Math.sin(mix * Math.PI / 2), c = window._eightBitDryGain.context; // MICRO-FADE (~8ms), per direct report: hard jumps popped
+  { const dg = window._eightBitDryGain.gain, wg = window._eightBitWetGain.gain, d = Math.cos(mix * Math.PI / 2), w = Math.sin(mix * Math.PI / 2) * 0.9 /* the crushed side 10% down — FULLY CRUSHED was a bit hot, per direct request */, c = window._eightBitDryGain.context; // MICRO-FADE (~8ms), per direct report: hard jumps popped
     try { const t = c.currentTime; dg.cancelScheduledValues(t); dg.setTargetAtTime(d, t, 0.008); wg.cancelScheduledValues(t); wg.setTargetAtTime(w, t, 0.008); } catch (e) { dg.value = d; wg.value = w; } }
   // NOISE HUNT: the 8-bit crusher is only fed audio while 8-BIT MIX is above zero. At 0 it's fully unplugged from the
   // output stage — the noise probe showed a bitcrushed-sounding hiss appearing ONLY at that final stage, the one the
@@ -6297,7 +6297,7 @@ function _applyEightBitMixGains() {
 // heard live.
 function _applyEightBitToBuffer(buffer, mix) { // the same 6-bit stair-step + 3.7kHz low-pass as _make8BitNode, on the samples
   if (!buffer || !mix || mix <= 0) return buffer;
-  const H = _8BIT_HALF_LEVELS, dryGain = Math.cos(mix * Math.PI / 2), wetGain = Math.sin(mix * Math.PI / 2);
+  const H = _8BIT_HALF_LEVELS, dryGain = Math.cos(mix * Math.PI / 2), wetGain = Math.sin(mix * Math.PI / 2) * 0.9;
   const w0 = 2 * Math.PI * _8BIT_LP_HZ / buffer.sampleRate, al = Math.sin(w0) / (2 * 0.707), cw = Math.cos(w0), a0 = 1 + al;
   const b0 = (1 - cw) / 2 / a0, b1 = (1 - cw) / a0, b2 = b0, a1 = -2 * cw / a0, a2 = (1 - al) / a0;
   for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
@@ -10155,7 +10155,7 @@ window._padLatch = true; // PADLOCK ON by default (locked = the ring stays where
     const m = marks(); if (m) m.classList.remove('sp-held', 'sp-xm', 'sp-xp', 'sp-ym', 'sp-yp');
     easeHome(true); restore(); // (no click sound, per direct request)
     try { _clearSweeps(); } catch (e) {} // …and any SWEEP sound still going is cleared, per direct request
-    try { _playSpoolAmalgamSwell(); } catch (e) {} // …the RIGHT TAPE SPOOL's amalgam swell instead, per direct request
+    try { _playSpoolAmalgamSwell(false, -0.65); } catch (e) {} // …the RIGHT TAPE SPOOL's amalgam swell instead, per direct request — 0.65dB quieter here, per direct request
   }
   window._modifyPadReset = padReset;
   // MODULATE + AUTO, per direct request: touching the graph no longer stops the orbit (only the A button does) — a touch / drag just
@@ -24148,7 +24148,7 @@ window._spoolSwell = rev => {
     if (wrap._pop) wrap._pop.cancel(); wrap._pop = wrap.animate([{ scale: '1', easing: 'cubic-bezier(0.2, 0.8, 0.3, 1)' }, { scale: '1.25', offset: 0.18, easing: 'cubic-bezier(0.4, 0, 0.3, 1)' }, { scale: '1' }], { duration: Math.max(120, q * 1000) });
     if (tint) { if (tint._flash) tint._flash.cancel(); tint._flash = tint.animate([{ opacity: 1, backgroundColor: '#ffffff', filter: 'drop-shadow(0 0 6px #ffffff)' }, { opacity: 0, backgroundColor: '#ffffff', filter: 'drop-shadow(0 0 0px #ffffff)' }], { duration: Math.max(80, q * 1000), easing: 'ease-out' }); } } catch (e) {}
 };
-function _playSpoolAmalgamSwell(rev) {
+function _playSpoolAmalgamSwell(rev, trimDb) {
   if (!ctx) return;
   let busiestTr = -1, busiestCount = -1;
   for (let tr = 0; tr < NUM_TRACKS; tr++) { // every track eligible now — the old track-0/TEXTURE exclusion was removed, per direct request (track 0 is no longer reserved for TEXTURE)
@@ -24203,7 +24203,7 @@ function _playSpoolAmalgamSwell(rev) {
     dest = fanOut;
   }
   // RIGHT SPOOL SOUND 6dB quieter, per direct request — one trim on the way out, reverb send included
-  { const _spoolTrim = ctx.createGain(); _spoolTrim.gain.value = 0.3981; /* another -2dB, per direct request (was 0.5012) */ _spoolTrim.connect(dest); dest = _spoolTrim;
+  { const _spoolTrim = ctx.createGain(); _spoolTrim.gain.value = 0.3981 * Math.pow(10, (trimDb || 0) / 20); /* another -2dB, per direct request (was 0.5012); trimDb: the MODULATE double-click's own trim */ _spoolTrim.connect(dest); dest = _spoolTrim;
     try { _afterAudio(now + activeSteps.length * dur + 4, () => { try { _spoolTrim.disconnect(); } catch (e) {} }); } catch (e) {} }
   const _n = activeSteps.length;
   activeSteps.forEach((s, i0) => {
@@ -28400,7 +28400,7 @@ async function hardResetAudioEngine() {
     // DRUMS and reverb) without touching SWEEP itself — sweepMaster stands in for the master volume it used to get from
     // masterGain. Everything after that (makeup, kick duck, limiter, output) is shared exactly as before.
     const sweepMaster = ctx.createGain(); sweepMaster.gain.value = masterVol * MASTER_OUTPUT_BOOST;
-    const nTrim = ctx.createGain(); nTrim.gain.value = 0.8222; // SWEEP's WHITE NOISE −1.7dB, per direct request
+    const nTrim = ctx.createGain(); nTrim.gain.value = 0.7762; // SWEEP's WHITE NOISE −2.2dB, per direct request (−1.7dB, then another −0.5dB)
     noise.connect(bp); bp.connect(nTrim); nTrim.connect(baseGain); baseGain.connect(sweepMaster);
     // SWEEP's own DUCK point, per direct request: the right spool's sample ducks SWEEP too (it's past the music's fade, so the sample's
     // usual duck never reached it). One persistent gain per audio engine, sitting at 1 unless a sample has just landed.
