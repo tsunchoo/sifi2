@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-18 20:28:53 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-18 20:45:49 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -2828,6 +2828,11 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) button, html body.mono:no
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .fx-btn.on, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .fx-btn.blast-on, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .track-ctrl-icon-btn.on, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .track-ctrl-icon-btn.solo-on, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .track-ctrl-icon-btn.sweep-on, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .rand-btn.rand-auto, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .shift-btn.on, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #playBtn.playing, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #clearBtn.active, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #beatBtn.active, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #beatBtn.menu-open, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #beatBtn.beat-auto-active, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #scratchBtn.active, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #saveBtn.rec-active, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .btn.active, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .btn.rand-auto, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #randBtn.pulsing, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #tempoScreenLockBtn.locked, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .beat-type-item.current, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #modifyLock:not(.sp-mag-off) { background: #000 !important; color: #fff !important; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .fx-btn.on *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .fx-btn.blast-on *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .track-ctrl-icon-btn.on *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .track-ctrl-icon-btn.solo-on *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .track-ctrl-icon-btn.sweep-on *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .rand-btn.rand-auto *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .shift-btn.on *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #playBtn.playing *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #clearBtn.active *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #beatBtn.active *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #beatBtn.menu-open *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #beatBtn.beat-auto-active *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #scratchBtn.active *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #saveBtn.rec-active *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .btn.active *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .btn.rand-auto *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #randBtn.pulsing *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #tempoScreenLockBtn.locked *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .beat-type-item.current *, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #modifyLock:not(.sp-mag-off) * { color: #fff !important; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) svg [fill]:not([fill="none"]):not(mask *) { fill: currentColor !important; }
+/* MUSIC MIX triangle in MONO / GRAY, per direct report (the dot vanished — both modes paint every SVG fill one colour): the triangle goes hollow, the dot stays solid */
+html body:is(.mono, .gray-mode):not(#_t1):not(#_t2):not(#_t3):not(#_t4):not(#_t5):not(#_t6) #mixTri polygon { fill: none !important; stroke: currentColor !important; }
+html body:is(.mono, .gray-mode):not(#_t1):not(#_t2):not(#_t3):not(#_t4):not(#_t5):not(#_t6) #mixTri line { stroke: currentColor !important; stroke-opacity: 0.25 !important; }
+html body:is(.mono, .gray-mode):not(#_t1):not(#_t2):not(#_t3):not(#_t4):not(#_t5):not(#_t6) #mixTri #mixTriDot { fill: currentColor !important; stroke: none !important; r: 10px; }
+
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) svg [stroke]:not([stroke="none"]):not(mask *) { stroke: currentColor !important; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #nameBar, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .track-row, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) .track-ctrl-row { background: #fff !important; box-shadow: none !important; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #modifyPadMarks .sp-tint, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #modifyPadMarks .sp-glow { display: none !important; } /* no colour wash in the graph */
@@ -3125,6 +3130,11 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
       try { v.src.stop(t + 0.03); } catch (e) {}
     }
   }
+  // CLEAR EVERY VOICE (the VOICES cool-down, per direct request): every note still sounding or queued is stopped in 20ms; the always-on
+  // sources (effect LFOs, noise beds — no stop time) are left alone. Then, once things have settled, the voice count is RESYNCED: notes iOS
+  // lost track of (no 'ended' ever came) are dropped, so the count can't keep creeping up after a cool-down.
+  window._voiceKillAll = function(){ var n = 0; voices.forEach(function(v){ if (v.end === Infinity || v.cut) return; try { var t = v.src.context.currentTime; v.cut = true; v.end = t + 0.02; v.src.stop(t + 0.02); n++; } catch (e) {} }); crumb('COOL-DOWN: ' + n + ' voices cleared'); return n; };
+  window._voiceResync = function(){ var lost = 0; voices.forEach(function(v){ var t = 0; try { t = v.src.context.currentTime; } catch (e) {} if (v.end !== Infinity && v.end < t - 0.5) { voices.delete(v); lost++; } }); stats.sounding = voices.size; stats.soundBy = {}; crumb('COOL-DOWN: voice count resynced to ' + voices.size + ' (' + lost + ' lost)'); };
   window._voiceTrack = function(src){
     var v = { src: src, t0: (typeof src.__startAt === 'number' && src.__startAt > 0) ? src.__startAt : src.context.currentTime, end: Infinity, cut: false }; // t0 = when it STARTS sounding
     src._v = v; voices.add(v);
@@ -3358,7 +3368,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-18 20:28:53 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-18 20:45:49 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7558,7 +7568,8 @@ function _sampHitPoints(S) { const key = (S._ver || 0) + '|' + S.len; if (S._hp 
     const str = (top - Math.min(mn, top)) / (pk || 1); if (t < 0.03 * S.rate) { pts[0].str = Math.max(pts[0].str, str); continue; } pts.push({ pos: t, str }); }
   if (!pts[0].str) { let top = 0; for (let k = 0; k < Math.min(F, 8); k++) if (e[k] > top) top = e[k]; pts[0].str = top / (pk || 1); }
   const p = pts.sort((a, b) => b.str - a.str).slice(0, 8); /* (the 8 most obvious at most) */ S._hp = { key, p }; return p; }
-function _sampRandNotes(tr) { /* (>> on a MIXER sample track: NEW TRIGGER POINTS, per direct request — it stays a mixer track: each hit restarts the sample AND its MIDI twin, see _sampHitStep) */ const L = _sampSteps(tr), N = NUM_STEPS, R = Math.random;
+window.addEventListener('pointerdown', e => { const b = e.target && e.target.closest && e.target.closest('[id^="randbtn-"]'); if (b) window._lastRandTap = { tr: +b.id.slice(8), t: performance.now() }; }, true);
+function _sampRandNotes(tr) { { const lt = window._lastRandTap; if (lt && lt.tr === tr && performance.now() - lt.t < 1500) { lt.t = 0; try { _showNotice('SHUFFLING WITHIN SAMPLE'); } catch (e) {} } } /* (a TAP on this track's >> — not AUTO or a pattern re-roll — says so, per direct request) */ /* (>> on a MIXER sample track: NEW TRIGGER POINTS, per direct request — it stays a mixer track: each hit restarts the sample AND its MIDI twin, see _sampHitStep) */ const L = _sampSteps(tr), N = NUM_STEPS, R = Math.random;
   const shapes = L >= 12 ? [[0], [0, 8], [0, 12], [0, 10], [0, 6, 12]] : L >= 6 ? [[0, 8], [0, 6, 12], [0, 10], [0, 4, 8, 12], [0, 6, 10], [0, 3, 8, 11]] : [[0, 4, 8, 12], [0, 6, 8, 14], [0, 3, 6, 10, 12], [0, 2, 8, 10], [0, 4, 6, 10, 12, 14], [0, 3, 8, 11, 14]];
   let hits = shapes[Math.floor(R() * shapes.length)].slice();
   if (L < 12 && R() < 0.35) { const c = 1 + 2 * Math.floor(R() * (N / 2)); if (!hits.includes(c)) hits.push(c); } // now and then an off-16th ghost
@@ -7691,7 +7702,7 @@ function _sampWaveDraw(tr) { try { _sampNameMark(tr); } catch (e) {} const lane 
   lane.classList.toggle('samp-wave-lane', !!S); // (its note markers give way to the waveform — see the CSS)
   if (!S || lane.offsetParent === null) { if (cv) { cv.remove(); } return; }
   const r = cellsEl.getBoundingClientRect(); if (r.width < 20 || r.height < 6) return; let sd = 0.125; try { sd = stepDuration(); } catch (e) {}
-  const loop = _sampLoopOn(tr), LS = _sampLoopSteps(S), off = ((trackOffset[tr] || 0) % NUM_STEPS + NUM_STEPS) % NUM_STEPS, sig = [S.n, grid[tr].join(''), Math.round(r.width), Math.round(r.height), LS, sd.toFixed(4), loop, off, S._ver || 0, S.loopMidi ? S.loopMidi.steps + ':' + S.loopMidi.notes.map(n => n.s + '.' + n.len + (n.acc ? 'a' : '')).join(',') : '-'].join('|');
+  const loop = _sampLoopOn(tr), LS = _sampLoopSteps(S), off = ((trackOffset[tr] || 0) % NUM_STEPS + NUM_STEPS) % NUM_STEPS, sig = [S.n, grid[tr].join(''), Math.round(r.width), Math.round(r.height), LS, sd.toFixed(4), loop, off, S._ver || 0, S.st || 0, S.loopMidi ? S.loopMidi.steps + ':' + S.loopMidi.notes.map(n => n.s + '.' + n.len + (n.acc ? 'a' : '')).join(',') : '-'].join('|');
   if (cv && cv._sig === sig) return;
   if (!cv) { cv = document.createElement('canvas'); cv.className = 'samp-wave'; if (getComputedStyle(cellsEl).position === 'static') cellsEl.style.position = 'relative'; cellsEl.appendChild(cv); }
   const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(r.width), H = Math.round(r.height); cv.width = W * dpr; cv.height = H * dpr; cv._sig = sig; cv._W = W; cv._H = H; cv._dpr = dpr; cv._tr = tr;
@@ -7700,8 +7711,10 @@ function _sampWaveDraw(tr) { try { _sampNameMark(tr); } catch (e) {} const lane 
       if (b0 >= B) break; let m = 0; for (let b = b0; b < Math.min(B, b1); b++) if (P[b] > m) m = P[b]; cols[x] = Math.max(0.75, m * amp); } };
   /* HOLD + DRAG slides it like any track's notes, per direct request — it's drawn from where the track's OFFSET puts it, wrapping round the lane */
   const nb = [], M = S.loopMidi && S.loopMidi.steps === LS ? S.loopMidi.notes : []; /* THE MIDI NOTES back in the row, per direct request — over the waveform (now faint) */
-  const notesAt = (x0, pxPerStep, maxS) => { for (const nt of M) { if (nt.s >= maxS) continue; const a = x0 + nt.s * pxPerStep, b = x0 + Math.min(nt.s + nt.len, maxS) * pxPerStep; nb.push([a, b, !!nt.acc]); if (b > W) nb.push([a - W, b - W, !!nt.acc]); } };
-  if (loop) { const loopSec = LS * sd, x0 = off * cw, w = W * Math.min(1, secs / loopSec), t1 = Math.min(secs, loopSec); seg(x0, x0 + w, t1); if (x0 + w > W) seg(x0 - W, x0 - W + w, t1); notesAt(x0, W / LS, LS); }
+  const notesAt = (x0, pxPerStep, maxS) => { for (const nt of M) { if (nt.s >= maxS) continue; const a = x0 + nt.s * pxPerStep, b = x0 + Math.min(nt.s + nt.len, maxS) * pxPerStep; nb.push([a, b, !!nt.acc]); if (b > W) nb.push([a - W, b - W, !!nt.acc]); if (a < 0) nb.push([a + W, b + W, !!nt.acc]); } };
+  cv._loopLS = 0;
+  if (loop) { const loopSec = LS * sd, offS = Math.round(off * LS / NUM_STEPS), stS = _sampStartOf(S, LS), x0 = (offS - stS) * W / LS, w = W * Math.min(1, secs / loopSec), t1 = Math.min(secs, loopSec); /* (the START POINT rotates the picture with the sound) */
+    for (const k of [-1, 0, 1]) if (x0 + k * W < W && x0 + k * W + w > 0) seg(x0 + k * W, x0 + k * W + w, t1); notesAt(x0, W / LS, LS); cv._loopLS = LS; cv._offS = offS; }
   else { const hits = []; for (let i = 0; i < NUM_STEPS; i++) if (grid[tr][i] > 0) hits.push((i + off) % NUM_STEPS); hits.sort((a, b) => a - b);
     hits.forEach((h, k) => { const nx = k + 1 < hits.length ? hits[k + 1] : NUM_STEPS + hits[0], span = nx - h, t1 = Math.min(secs, span * sd), w = W * (t1 / sd) / NUM_STEPS; seg(h * cw, h * cw + w, t1); if (h * cw + w > W) seg(h * cw - W, h * cw - W + w, t1); notesAt(h * cw, cw, span); }); }
   cv._nb = nb; cv._cols = cols; cv._hi = null; _sampWavePaint(cv, true); }
@@ -7714,9 +7727,14 @@ function _sampWavePaint(cv, force) { const lane = document.getElementById(`lane-
     if (!col || col === 'rgba(0, 0, 0, 0)' || col === 'transparent') col = cv._col || lane._sampCol || getComputedStyle(document.body).getPropertyValue('--text').trim() || '#000'; else lane._sampCol = col; /* (no note to read the colour from right now — e.g. a loop's one note is the one playing — KEEP the last one, per direct report: it flicked from yellow to black) */
     cv._col = col;
     cv._flash = getComputedStyle(document.body).getPropertyValue('--play-flash-color').trim() || '#f8ff00'; }
-  const cols = cv._cols, a = hi >= 0 ? Math.floor(hi * cw) : -1, b = hi >= 0 ? Math.ceil((hi + 1) * cw) : -1;
+  let a = hi >= 0 ? Math.floor(hi * cw) : -1, b = hi >= 0 ? Math.ceil((hi + 1) * cw) : -1; const cols = cv._cols;
+  /* A LOOP LONGER THAN A BAR, per direct report (a 5-bar take looked like it looped over 1 bar — the light ran across the whole row every bar):
+     the playhead light now follows where the LOOP really is — one step of the whole take, travelling across the row once per loop */
+  if (hi >= 0 && cv._loopLS && cv._loopLS !== NUM_STEPS) { const st = window._sampLoopSt, an = st && st.anch && st.anch[cv._tr], ab = st && st.absAt && st.absAt[hi];
+    if (an && ab != null) { const LS = cv._loopLS, rel = (((ab - an.a - (cv._offS || 0)) % LS) + LS) % LS, x = (((rel + (cv._offS || 0)) % LS) * W / LS); a = Math.floor(x); b = Math.max(a + 3, Math.ceil(x + W / LS)); } else { a = -1; b = -1; } }
   /* SPLIT, per direct request: the WAVEFORM on top (a little shorter), the MIDI NOTES underneath — side by side instead of on top of each other */
-  const NB = cv._nb || [], split = NB.length > 0, wy = split ? H * 0.31 : mid, wk = split ? 0.56 : 1, ny = split ? H * 0.77 : mid, nh = split ? Math.max(3, Math.min(H * 0.3, 12)) : Math.max(4, Math.min(H * 0.42, 16));
+  const NB = cv._nb || [], split = NB.length > 0, nh = split ? Math.max(3, Math.min(H * 0.3, 12)) : Math.max(4, Math.min(H * 0.42, 16)), ny = split ? H - 1 - nh / 2 : mid; /* 6px BETWEEN the waveform and its MIDI twin, per direct request — taken from above the waveform and below the notes, the row stays the same height */
+  const wTop = 1, wBot = split ? Math.max(wTop + 4, ny - nh / 2 - 6) : H, wy = split ? (wTop + wBot) / 2 : mid, wk = split ? ((wBot - wTop) / 2) / Math.max(1, H * 0.46) : 1;
   const rr = (x0, x1, h, al) => { const w = Math.max(2, x1 - x0 - 1.5), r = Math.min(h / 2, w / 2, 4); g.globalAlpha = al; g.beginPath(); if (g.roundRect) g.roundRect(x0, ny - h / 2, w, h, r); else g.rect(x0, ny - h / 2, w, h); g.fill(); };
   const paint = (wcol, ncol) => { g.fillStyle = wcol; g.globalAlpha = 1; for (let x = 0; x < W; x++) { const h = cols[x] * wk; if (h > 0) g.fillRect(x, wy - h, 1, Math.max(1, h * 2)); } g.fillStyle = ncol; for (const n of NB) rr(n[0], n[1], n[2] ? nh : nh * 0.7, n[2] ? 1 : 0.6); g.globalAlpha = 1; };
   paint(cv._col, cv._col);
@@ -10761,6 +10779,7 @@ function _appTempNow() { if (!playing) return 0; /* the parts that come before a
   const P = { VOICES: v, AUDIO: audio, SCREEN: screen, SETUP: setup }; let top = 'VOICES'; for (const k in P) if (P[k] > P[top]) top = k; window._tempParts = P; window._tempTop = top; return P[top]; }
 setInterval(() => { try { const L = _appTempNow(); window._appTemp = window._appTemp * 0.92 + L * 0.08; /* (slower still: it has to stay hot for a few seconds — a passing spike no longer trips it) */
   const was = window._appHot; if (!was && window._appTemp >= HOT_ON) window._appHot = true; else if (was && window._appTemp < HOT_OFF) window._appHot = false;
+  if (window._appHot && window._tempTop === 'VOICES' && playing && !window._micBusy && !document.getElementById('coolBox') && !document.getElementById('overloadBox') && !(typeof _mediaRecorder !== 'undefined' && _mediaRecorder && _mediaRecorder.state === 'recording')) { window._appHot = false; window._appTemp = 0; document.body.classList.remove('app-hot'); try { window._coolDown && window._coolDown('voices ' + Math.round(((window._crashStats || {}).sounding || 0))); } catch (e) {} return; } /* TOO MANY VOICES: no TOO HOT refusals — it stops, clears and cools down (and starts again by itself), per direct request */
   if (was !== window._appHot) document.body.classList.toggle('app-hot', window._appHot); } catch (e) {} }, 250);
 const _HOT_SEL = '#randBtn, [id^="randbtn-"], body.lock-swap [id^="swpbtn-"], [id^="fxbtn-"]:not(.active):not(.on), #sampFx .sfx-fx button:not(.on), #beatBtn:not(.active), #fourTrackBtn, #rightReelWrap, .slot-btn, [data-beat], #sampFx .sfx-q';
 function _hotBlock(e) { if (!window._appHot) return; const el = e.target && e.target.closest && e.target.closest(_HOT_SEL); if (!el) return;
@@ -30719,6 +30738,25 @@ let _reelHoldTimer = null;
       try { if (!playing) togglePlay(); } catch (er) {}
     });
   }
+  // TOO MANY VOICES → COOL DOWN, per direct request (merged with this box): instead of TOO HOT (VOICES) refusing buttons, playback stops,
+  // every voice is cleared, a calm COOLING DOWN box shows a progress bar — and when it fills, playback starts again by itself.
+  function coolDown(why) { if (open) return; open = true;
+    try { window._crashCrumb && window._crashCrumb('COOL-DOWN: ' + why + ' — playback stopped'); } catch (e) {}
+    try { if (playing) togglePlay(); } catch (e) {} try { window._voiceKillAll && window._voiceKillAll(); } catch (e) {}
+    const ov = document.createElement('div'); ov.id = 'coolBox';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:100001;background:rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;font-family:"DM Sans",sans-serif;';
+    ov.innerHTML = '<div style="background:#111;color:#fff;width:min(280px,80vw);padding:20px 20px 18px;box-shadow:0 8px 30px rgba(0,0,0,.45);text-align:center;border-radius:10px;">'
+      + '<div style="font-size:0.7rem;font-weight:800;letter-spacing:2px;opacity:.7;">TOO MANY VOICES</div>'
+      + '<div style="font-size:1.25rem;font-weight:800;letter-spacing:2px;margin:6px 0 14px;">COOLING DOWN</div>'
+      + '<div style="height:6px;background:#333;border-radius:3px;overflow:hidden;"><div id="coolBar" style="height:100%;width:0;background:#fff;transition:width .1s linear;"></div></div></div>';
+    ov.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); }, true); document.body.appendChild(ov);
+    const bar = ov.querySelector('#coolBar'), t0 = performance.now(), REST = 3000;
+    setTimeout(() => { try { window._voiceResync && window._voiceResync(); } catch (e) {} }, 1200);
+    const iv = setInterval(() => { const f = Math.min(1, (performance.now() - t0) / REST); bar.style.width = (f * 100).toFixed(1) + '%'; if (f < 1) return; clearInterval(iv);
+      ov.remove(); open = false; coolUntil = performance.now() + COOLDOWN_MS; samples = []; bsHist = []; window._appTemp = 0; window._appHot = false; document.body.classList.remove('app-hot');
+      try { window._crashCrumb && window._crashCrumb('COOL-DOWN: done — playback back on'); } catch (er) {}
+      try { if (ctx && ctx.state !== 'running') ctx.resume(); } catch (er) {} try { if (!playing) togglePlay(); } catch (er) {} }, 80); }
+  window._coolDown = coolDown; window._coolDownTest = () => coolDown('test');
   window._overloadTest = () => trip('test');
   setInterval(check, 250);
 })();
