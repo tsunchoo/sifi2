@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-19 00:29:01 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-20 02:20:43 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3372,7 +3372,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-19 00:29:01 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-20 02:20:43 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -6784,6 +6784,22 @@ function _percMerge() { try { const fam = {}; let changed = false;
 // ALWAYS A MIDI BASSLINE, per direct request: every pattern keeps a bass going on one of the tracks you can hear (the 4 in 4-TRACK MODE).
 // Checked after a new pattern, an instrument shuffle, a new beat and a 4/6 switch: an audible bass (or a sample whose MIDI shadow is a bass)
 // is enough; a bass track that's muted or empty is brought back; failing that, a free track (not locked, sample, converted, drums) becomes one.
+
+// THE BASS ON THE BOTTOM, per direct request ('shuffle bass tracks to the bottom-most slot as often as we can'): after a new pattern or an
+// instrument shuffle, if the bass landed on any track but the lowest one you can see, the two swap instruments (and each gets fresh notes —
+// it's a new pattern anyway). Never moves a locked, sample / converted or drum-pattern track, either way.
+function _bassBottom() { try { const vis = t => { try { return !(window._fourTrack && window._ftOff && window._ftOff(t)); } catch (e) { return true; } }, B = _BASS_KEYS_FOR_TRIM;
+  const beat = t => { try { return _isBeatOwnedTrack(t) || _isDrumTrack(t); } catch (e) { return false; } }, free = t => !trackSweep[t] && !_trProt(t) && !beat(t) && !_isSampKey(trackInstruments[t]);
+  const V = []; for (let t = 0; t < NUM_TRACKS; t++) if (vis(t)) V.push(t); if (V.length < 2) return false;
+  const order = t => { const w = document.getElementById(`trackwrap-${t}`); const o = w ? parseInt(w.style.order, 10) : NaN; return isNaN(o) ? t : o; };
+  const shown = V.filter(t => { const w = document.getElementById(`trackwrap-${t}`); return !(w && w.classList.contains('track-empty')); }).sort((a, b) => order(a) - order(b)); if (shown.length < 2) return false;
+  const bot = shown[shown.length - 1]; if (B.has(trackInstruments[bot])) return false;
+  const bt = shown.find(t => B.has(trackInstruments[t]) && free(t)); if (bt == null || !free(bot)) return false;
+  const kb = trackInstruments[bt], kl = trackInstruments[bot], mb = !!trackMuted[bt], ml = !!trackMuted[bot];
+  try { selectSound(bot, kb); } catch (e) { trackInstruments[bot] = kb; } try { selectSound(bt, kl); } catch (e) { trackInstruments[bt] = kl; }
+  try { randomizeTrack(bot); } catch (e) {} try { randomizeTrack(bt); } catch (e) {}
+  if (trackMuted[bot] !== mb) { trackMuted[bot] = mb; try { updateTrackMute(bot); } catch (e) {} } if (trackMuted[bt] !== ml) { trackMuted[bt] = ml; try { updateTrackMute(bt); } catch (e) {} }
+  try { redrawTrackCells(bot, true); redrawTrackCells(bt, true); updateLegatoVisuals(); _syncMusicBus(); markModified(); } catch (e) {} return true; } catch (e) { return false; } }
 function _ensureBassline(why) { try { _percMerge();
   const vis = t => { try { return !(window._fourTrack && window._ftOff && window._ftOff(t)); } catch (e) { return true; } }, B = _BASS_KEYS_FOR_TRIM;
   for (let t = 0; t < NUM_TRACKS; t++) { if (!vis(t) || trackMuted[t]) continue; const k = trackInstruments[t];
@@ -6801,7 +6817,7 @@ function _ensureBassline(why) { try { _percMerge();
   try { selectSound(t, k); } catch (e) {} try { randomizeTrack(t); } catch (e) {} if (trackMuted[t]) { trackMuted[t] = false; try { updateTrackMute(t); } catch (e) {} }
   try { redrawTrackCells(t, true); updateLegatoVisuals(); _syncMusicBus(); markModified(); } catch (e) {} return true; } catch (e) { return false; } }
 function randomizeCurrentInstruments(opts) {
-  setTimeout(() => _ensureBassline('shuffle'), 900); setTimeout(() => { _percMerge(); _noKickSnare(); _mixApply(); }, 60); setTimeout(() => { _percMerge(); _noKickSnare(); _mixApply(); }, 500); setTimeout(() => { _percMerge(); _noKickSnare(); _mixApply(); }, 2300);
+  setTimeout(() => _ensureBassline('shuffle'), 900); setTimeout(() => { _percMerge(); _noKickSnare(); _mixApply(); _bassBottom(); }, 60); setTimeout(() => { _percMerge(); _noKickSnare(); _mixApply(); _bassBottom(); }, 500); setTimeout(() => { _percMerge(); _noKickSnare(); _mixApply(); _bassBottom(); }, 2300);
   _cancelRandInst(); // a fresh press cancels any swaps (and name shuffles) still waiting from the last one
   // A/B + colors, per direct request: this now counts as a NEW PATTERN as
   // far as A/B (RECALL) is concerned — the pattern as it was, instruments
@@ -20269,7 +20285,7 @@ function _snapCascadeGhosts() {
   });
   window._cascadeGhostSnap = out;
 }
-function randAll(mode, opts) { setTimeout(() => _ensureBassline('pattern'), 1700); setTimeout(() => { _percMerge(); _noKickSnare(); _mixApply(); }, 60); setTimeout(() => { _percMerge(); _noKickSnare(); _mixApply(); }, 700); setTimeout(() => { _percMerge(); _noKickSnare(); _mixApply(); }, 2300); /* (and once the new pattern has fully landed) */ setTimeout(() => { try { const m = window._mixTri; if (!beatPlaying && !_beatTypeLocked && Math.random() < Math.max(0, m.d - 0.2) * 0.9) toggleBeat(); } catch (e) {} }, 120); /* (leaning to DRUMS: the beat's more likely to come in) */ const _pl = _protLockOn(true); setTimeout(() => _protLockOff(_pl), 1500); /* A NEW PATTERN re-rolls SAMPLE tracks like any other now, per direct report (they piled up — every new pattern kept them, INCL SAMPLED TRACKS kept adding more, until it was stuck on samples); INCL SAMPLED TRACKS decides whether samples come up. Only CONVERTED (→) tracks sit it out */ /* (SAMPLE / CONVERTED tracks sit this out, as if locked) */
+function randAll(mode, opts) { setTimeout(() => _ensureBassline('pattern'), 1700); setTimeout(() => { _percMerge(); _noKickSnare(); _mixApply(); _bassBottom(); }, 60); setTimeout(() => { _percMerge(); _noKickSnare(); _mixApply(); _bassBottom(); }, 700); setTimeout(() => { _percMerge(); _noKickSnare(); _mixApply(); _bassBottom(); }, 2300); /* (and once the new pattern has fully landed) */ setTimeout(() => { try { const m = window._mixTri; if (!beatPlaying && !_beatTypeLocked && Math.random() < Math.max(0, m.d - 0.2) * 0.9) toggleBeat(); } catch (e) {} }, 120); /* (leaning to DRUMS: the beat's more likely to come in) */ const _pl = _protLockOn(true); setTimeout(() => _protLockOff(_pl), 1500); /* A NEW PATTERN re-rolls SAMPLE tracks like any other now, per direct report (they piled up — every new pattern kept them, INCL SAMPLED TRACKS kept adding more, until it was stuck on samples); INCL SAMPLED TRACKS decides whether samples come up. Only CONVERTED (→) tracks sit it out */ /* (SAMPLE / CONVERTED tracks sit this out, as if locked) */
   setTimeout(() => { try { _sampRandomizeTracks(); } catch (e) {} }, 0); // INCL SAMPLED TRACKS: a sample can land on a track like any random instrument
   setTimeout(() => { try { _sampGC(); } catch (e) {} }, 4000); // (a NEW PATTERN: samples no longer on any track are let go)
   try { window._padNewPattern && window._padNewPattern(); } catch (e) {} // the MODULATE graph off + back to its defaults, per direct request
@@ -23453,8 +23469,8 @@ function wireRandomizeButton(btn, tr) {
   // wall-clock timer, so new notes can't land mid-measure.
   const doDoubleTap = (restore) => {
     if (autoInterval) { stopAuto(); return; }
-    if (restore !== true && _trProtS(tr)) { if (swapTrackInstrumentInGroup(tr, false)) { try { playFlipSound(); } catch (e) {} try { _instChangedNotice(tr); } catch (e) {} } return; } // DOUBLE-TAP >> on a SAMPLE track: a NEW SAMPLE, per direct request
-    if (restore !== true && _trProt(tr)) { _protRelease(tr); return; } // DOUBLE-TAP >> on a SAMPLE / CONVERTED track: it becomes an ordinary instrument track, per direct request
+    /* DOUBLE-TAP >> on a SAMPLE track: AUTO NOTES — new note markers (hits of its take) every bar, just like an instrument track, per direct request (it used to load a new sample) */
+    if (restore !== true && _trProt(tr) && !_trProtS(tr)) { _protRelease(tr); return; } // DOUBLE-TAP >> on a SAMPLE / CONVERTED track: it becomes an ordinary instrument track, per direct request
     if (_isBeatOwnedTrack(tr) && !_isSampKey(trackInstruments[tr])) { try { _showNotice('THIS TRACK BELONGS TO THE DRUM PATTERN — NO AUTO NOTES'); } catch (e) {} return; } /* a SAMPLE track DOES go into AUTO NOTES now (its + double-tapped), per direct request — new sample hits every bar */ // a DRUM PATTERN's own track (DISCO's hihat etc.) never goes into AUTO NOTES, per direct request
     btn.classList.add('rand-auto');
     _setRandBtnLabel(btn, true);
