@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-21 18:07:40 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-21 18:13:59 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3373,7 +3373,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-21 18:07:40 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-21 18:13:59 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7936,6 +7936,8 @@ function _sampStRead(v) { if (!v) return 'START'; const b = Math.floor(v / 16), 
 /* THE START, DRAWN, per direct request: a close-up of the take around its START POINT — from a beat before it to a bar after — with the start
    as a yellow line, the stretch before it dimmed, beat ticks, and the FIRST TRANSIENT from the start on marked in pink, so you can see where
    the start sits against the first hit. (Round past the take's end it carries on from the beginning, as it plays.) */
+/* THE MIX BAR IS ONE COLOUR, per direct request — orange all the way to the sample, pink all the way to the generated notes, blended between */
+function _sfxXfCol(v) { const a = [0xff, 0x8a, 0x1f], b = [0xff, 0x4f, 0xa3], k = Math.max(0, Math.min(1, +v || 0)); return 'rgb(' + a.map((c, i) => Math.round(c + (b[i] - c) * k)).join(',') + ')'; }
 function _sfxStDraw(cv, S) { const dpr = window.devicePixelRatio || 1, Wc = Math.max(40, cv.clientWidth || 200), Hc = Math.max(20, cv.clientHeight || 34);
   cv.width = Math.round(Wc * dpr); cv.height = Math.round(Hc * dpr); const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, Wc, Hc);
   const L = S.L, R = S.R, n = S.len, rate = S.rate, sdN = _sampRecSd(S) * rate, T = _sampTape(S), tapeN = T * sdN, st = _sampStartOf(S), s0 = st * sdN;
@@ -7975,8 +7977,8 @@ function _openSampFx(tr) { const S = _sampOf(tr); if (!S) { _openTrackFx(tr); re
     { const nmI = w.querySelector('.sfx-ttl'); const commit = () => { const v = nmI.value; if (v && v.trim()) _sampRename(S.n, v); nmI.value = S.name || ''; }; /* RENAME right here, per direct request */
       nmI.addEventListener('change', commit); nmI.addEventListener('blur', commit); nmI.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); nmI.blur(); } }); nmI.addEventListener('keyup', e => e.stopPropagation()); nmI.addEventListener('keypress', e => e.stopPropagation()); /* (typing never reaches the app's own keys) */ }
     { const so = w.querySelector('.sfx-smoff'), sv = w.querySelector('.sfx-smv'); if (so) { so.addEventListener('pointerdown', e => e.stopPropagation()); so.addEventListener('input', e => { e.stopPropagation(); S.smOff = +so.value; sv.textContent = (S.smOff > 0 ? '+' : '') + S.smOff + 'ms'; }); so.addEventListener('change', () => { try { _sampDbPut(S); } catch (er) {} try { markModified(); } catch (er) {} }); so.addEventListener('dblclick', () => { so.value = 0; S.smOff = 0; sv.textContent = '0ms'; try { _sampDbPut(S); } catch (er) {} }); } } /* SMSH TIMING: moves the duck earlier (−) or later (+), per direct request */
-    { const fx = w.querySelector('.sfx-xf'); let dn = false; /* THE CROSSFADER, at the top, per direct request — the same as dragging the track name: left = the sample, right = its MIDI twin */
-      const setX = e => { const r = fx.getBoundingClientRect(); const v = Math.max(0, Math.min(1, (e.clientX - r.left - 4) / Math.max(1, r.width - 8))); S.xf = v; fx.style.setProperty('--xf', v); try { _sampXfNodes(tr); _sampXfApply(tr); _sampXfVisual(tr); } catch (er) {} };
+    { const fx = w.querySelector('.sfx-xf'); let dn = false; if (fx) fx.style.background = _sfxXfCol(S.xf == null ? 0.5 : S.xf); /* THE CROSSFADER, at the top, per direct request — the same as dragging the track name: left = the sample, right = its MIDI twin */
+      const setX = e => { const r = fx.getBoundingClientRect(); const v = Math.max(0, Math.min(1, (e.clientX - r.left - 4) / Math.max(1, r.width - 8))); S.xf = v; fx.style.setProperty('--xf', v); fx.style.background = _sfxXfCol(v); try { _sampXfNodes(tr); _sampXfApply(tr); _sampXfVisual(tr); } catch (er) {} };
       fx.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); dn = true; try { fx.setPointerCapture(e.pointerId); } catch (er) {} setX(e); });
       fx.addEventListener('pointermove', e => { if (dn) setX(e); });
       const up = () => { if (!dn) return; dn = false; try { _sampDbPut(S); } catch (er) {} try { markModified(); } catch (er) {} }; fx.addEventListener('pointerup', up); fx.addEventListener('pointercancel', up); }
