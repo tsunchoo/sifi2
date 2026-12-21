@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-21 18:37:50 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-21 19:08:07 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -478,18 +478,18 @@ html body.mono #orbitGuide, html body.mono #jumpBoxGuide, html body.gray-mode #o
    notes small in the top corner, phrase tails half-height bars along the top, the playhead's square jumping off them): now every note sits on
    the cell's CENTRE LINE, and a legato phrase is one bar as tall as a note (head → tail, no step), centred too. --sq-note-h = a note's height,
    measured (see _measureSqNote). */
-html body:not(.note-markers-circle):not(.four-stretch) #seqWrap .step-cell.step-cell:is(.on, .soft, .split32):not(.legato-start):not(.legato-tail)::after { top: 50% !important; bottom: auto !important; translate: 0 -50% !important; transform: none; }
-html body:not(.note-markers-circle):not(.four-stretch) #seqWrap .step-cell.step-cell:is(.on, .soft, .split32).popping:not(.legato-start):not(.legato-tail)::after { animation-name: step-cell-pop-marker-top !important; transform-origin: 50% 50% !important; }
-html body:not(.note-markers-circle):not(.four-stretch) #seqWrap .step-cell.step-cell.legato-start:is(.on, .soft)::after { right: 0 !important; top: 50% !important; bottom: auto !important; height: var(--sq-note-h, 60%) !important; aspect-ratio: auto !important; translate: 0 -50% !important; transform: none; }
-html body:not(.note-markers-circle):not(.four-stretch) #seqWrap .step-cell.step-cell.legato-tail::after { left: 0 !important; right: 0 !important; top: 50% !important; bottom: auto !important; height: var(--sq-note-h, 60%) !important; aspect-ratio: auto !important; translate: 0 -50% !important; transform: none; }
-html body:not(.note-markers-circle):not(.four-stretch) #seqWrap .step-cell.step-cell.legato-tail.legato-end::after { right: var(--note-marker-square-inset, 12%) !important; }
+
+
+
+
+
 /* …and the same in STRETCH (4 tracks), per direct request: every square marker CENTRED in its row (was grown downwards from the top, with
    half-height phrase tails along the top) — notes stretched taller about their middle, phrases one bar as tall as a stretched note */
-html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap .step-cell.step-cell:not(.legato-start):not(.legato-tail):not(.split32)::after { scale: none !important; aspect-ratio: 1 / var(--sk-sy, 1) !important; top: 50% !important; bottom: auto !important; height: auto !important; translate: 0 -50% !important; transform: none; transform-origin: 50% 50% !important; }
-html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap .step-cell.step-cell:is(.on, .soft).popping:not(.legato-start):not(.legato-tail):not(.split32)::after { animation-name: step-cell-pop-marker-top !important; transform-origin: 50% 50% !important; }
-html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap .step-cell.step-cell.legato-start:is(.on, .soft)::after { scale: none !important; right: 0 !important; top: 50% !important; bottom: auto !important; aspect-ratio: auto !important; height: calc(var(--sq-note-h, 12px) * var(--sk-sy, 1)) !important; translate: 0 -50% !important; transform: none; }
-html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap .step-cell.step-cell.legato-tail::after { scale: none !important; left: 0 !important; right: 0 !important; top: 50% !important; bottom: auto !important; aspect-ratio: auto !important; height: calc(var(--sq-note-h, 12px) * var(--sk-sy, 1)) !important; translate: 0 -50% !important; transform: none; }
-html body.four-track.four-stretch:not(.note-markers-circle) #seqWrap .step-cell.step-cell.legato-tail.legato-end::after { right: var(--note-marker-square-inset, 12%) !important; }
+
+
+
+
+
 .step-lane-cells > canvas.samp-wave { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; opacity: var(--note-marker-opacity, 1); } /* SAMPLE TRACK WAVEFORM — it IS the track's notes now */
 html body .step-lane.samp-wave-lane .step-cell.step-cell:is(.on, .soft, .split32, .legato-start, .legato-tail)::after { visibility: hidden !important; } /* (a sample track's note markers give way to its waveform, per direct request — the empty-step dots stay, to tap on) */
 #recCounter .rc-stop { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px 0 6px; font-size: 0.95rem; letter-spacing: 2px; white-space: nowrap; } #recCounter .rc-stop i { width: 14px; height: 14px; background: currentColor; border-radius: 2px; }
@@ -595,7 +595,7 @@ html body.four-track.four-stretch #seqWrap .step-cell { aspect-ratio: auto !impo
    so after the stretch the corners are TRUE circles: equal curves on the top and the side, straight sides in between. */
 html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell:is(.on, .soft):not(.legato-start):not(.legato-tail):not(.split32)::after,
 html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell:not(.on):not(.soft):not(.legato-tail):not(.split32)::after { border-radius: 9999px / calc(9999px / var(--sk-sy, 1)) !important; }
-html body:not(.note-markers-circle) #seqWrap .step-lane-cells { padding-top: 6px; box-sizing: content-box; } /* SQUARE markers (the square-marker modes): a gap between the track's name row and its notes, like the other display modes have, per direct report — the full-height squares and phrases were touching it */
+ /* SQUARE markers (the square-marker modes): a gap between the track's name row and its notes, like the other display modes have, per direct report — the full-height squares and phrases were touching it */
 html body.four-track.four-stretch.note-markers-circle #seqWrap .step-cell:not(.on):not(.legato-start):not(.legato-tail):not(.split32)::after { transform-origin: 50% var(--sk-note-r, 50%) !important; } /* STRETCH, ROUND MARKERS: EMPTY steps (and soft notes) on the SAME CENTRE LINE as the notes, per direct request — the stretch scales each marker about its own middle BEFORE the shared -50% lift, so a marker's centre rose by half ITS OWN height times the stretch: the big notes rose ~6px more than the small empties, which sat low. Scaling every marker about the NOTE's half-height (--sk-note-r) puts them all on one line. */
 /* STRETCH, ROUND MARKERS: the 32nd-note PAIR as two LOZENGES (straight sides, round ends) like the notes, per direct request — the two dots were
    drawn as circles and then stretched with the rest, into ovals. Now the box isn't stretched; the pair is cut out with a mask (two round caps + a
@@ -964,7 +964,7 @@ html body .transport #randBtn { transform-origin: left center !important; }
 html body .transport #saveBtn { transform-origin: right center !important; }
 #randomizeColorsBtn.press-pulse { animation: press-pulse 0.5s ease-out; }
 #randomizeReverbIconBtn.press-pulse, #devMenuBtn.press-pulse, #liveKey.press-pulse { animation: press-pulse 0.5s ease-out; } /* both header icons pulse when tapped, per direct request */
-#markerStyleIconBtn.press-pulse { animation: press-pulse 0.5s ease-out; }
+
 @keyframes press-pulse { 0% { transform: scale(1); } 40% { transform: scale(0.85); } 100% { transform: scale(1); } }
 /* NEW PATTERN CASCADE, per direct request: every note marker is cleared the moment a new pattern lands, then the new ones appear column by
    column, left to right. visibility (not opacity) so nothing gets its own GPU layer — cheap even with ~100 markers. */
@@ -983,8 +983,8 @@ html body .transport #randBtn:active { transform: none; }
    is circle-mode (body starts with .note-markers-circle), so the icon
    starts as a square; once tapped into square mode, it flips to a
    circle, per direct request. */
-#markerStyleIcon { display: block; width: 17.017px; height: 17.017px; background: var(--neutral-top, #555); border-radius: 0; }
-body:not(.note-markers-circle) #markerStyleIcon { border-radius: 50%; }
+
+
 #saveBtn.rec-active #recBtnMask { background: #ff0000 !important; animation: rec-icon-pulse 0.5s infinite alternate; }
 #recBtnMask { display: none; position: absolute; top: 50%; left: 50%; width: 26px; height: 26px; transform: translate(-50%, -50%); background: var(--highlight3-color, #adff00); -webkit-mask-image: url("data:image/png;base64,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"); mask-image: url("data:image/png;base64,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"); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
 #saveBtn.rec-active #recBtnMask { display: block; }
@@ -1601,16 +1601,13 @@ html body:not(.auto-notes-solid) .auto-notes-lane.auto-notes-lane.auto-notes-lan
 html body:not(.auto-notes-solid) .auto-notes-lane.auto-notes-lane.auto-notes-lane .step-cell.step-cell.legato-start::after { border-right-width: 0 !important; }
 /* SQUARES mode, per direct report: the legato head is its own (taller) square with the thinner tail bar running off its top,
    so an open right side left a gap in the outline under the bar — the head keeps its full outline there. */
-html body:not(.auto-notes-solid):not(.note-markers-circle) .auto-notes-lane.auto-notes-lane.auto-notes-lane .step-cell.step-cell.legato-start::after { border-right-width: var(--auto-outline-w, 3px) !important; }
+
 /* ...and JOINED to its tail, per direct request: the head's right edge is only drawn BELOW the tail bar (a background line — the
    cell is a size container so 50cqh = the tail bar's height), and the first tail cell reaches left over the gap to the head's
    right edge, so square + bar read as one outline. (Squares, ruler off.) */
-html body:not(.auto-notes-solid):not(.note-markers-circle):not(.time-ruler-on) .auto-notes-lane.auto-notes-lane.auto-notes-lane .step-cell.step-cell.legato-start { container-type: size; }
-html body:not(.auto-notes-solid):not(.note-markers-circle):not(.time-ruler-on) .auto-notes-lane.auto-notes-lane.auto-notes-lane .step-cell.step-cell.legato-start::after {
-  border-right-width: 0 !important;
-  background: linear-gradient(var(--auto-outline-col, var(--track-color, var(--text))), var(--auto-outline-col, var(--track-color, var(--text)))) right bottom / var(--auto-outline-w, 3px) calc(100% - 50cqh + var(--auto-outline-w, 3px)) no-repeat border-box !important;
-}
-html body:not(.auto-notes-solid):not(.note-markers-circle):not(.time-ruler-on) .auto-notes-lane.auto-notes-lane.auto-notes-lane .step-cell.step-cell.legato-start + .step-cell.legato-tail::after { left: calc(-1 * var(--note-marker-square-inset, 12%)) !important; }
+
+
+
 html body:not(.auto-notes-solid) .auto-notes-lane.auto-notes-lane.auto-notes-lane .step-cell.step-cell.legato-tail::after { border-left-width: 0 !important; border-right-width: 0 !important; }
 html body:not(.auto-notes-solid) .auto-notes-lane.auto-notes-lane.auto-notes-lane .step-cell.step-cell.legato-tail.legato-end::after { border-right-width: var(--auto-outline-w, 3px) !important; }
 /* PLAYHEAD: the outline flashes to the PLAY FLASH colour (white) and glows, still hollow */
@@ -2323,9 +2320,9 @@ body.time-ruler-on.note-markers-circle .step-cell:not(.on):not(.soft):not(.legat
    ruler border) when its center is at 100% - (100% - 2I)/2 = 50% + I.
    Each tier uses its own inset so every square size sits on the line.
    Circle mode keeps its shared-center positioning above untouched. */
-body.time-ruler-on:not(.note-markers-circle) .step-cell.on:not(.legato-start)::after, body.time-ruler-on:not(.note-markers-circle) .step-cell.split32::after { top: calc(50% + var(--note-marker-square-inset, 12%)); }
-body.time-ruler-on:not(.note-markers-circle) .step-cell.soft:not(.legato-start)::after { top: calc(50% + var(--marker-soft-inset, 19.6%)); }
-body.time-ruler-on:not(.note-markers-circle) .step-cell:not(.on):not(.soft):not(.legato-tail):not(.split32)::after { top: calc(50% + var(--marker-empty-inset, 42.4%)); }
+
+
+
 /* CIRCLE MODE LEGATO — the phrase bar (.legato-tail / the owning
    .legato-start) was deliberately left out of the repositioning above
    (it's a different shape with its own edge-flush rules), but that
@@ -2394,14 +2391,8 @@ body.time-ruler-on.note-markers-circle .step-cell.legato-start.soft::after {
    reconstructs that same width from the new anchor. Higher specificity
    than the centered rules above (one extra class from the body
    selector), so this wins outright without needing !important. */
-body.marker-left-justify-squares .step-cell:not(.on):not(.soft):not(.legato-tail):not(.split32)::after {
-  left: var(--note-marker-square-inset, 12%);
-  right: calc(2 * var(--marker-empty-inset, 42.4%) - var(--note-marker-square-inset, 12%));
-}
-body.marker-left-justify-squares .step-cell.soft::after {
-  left: var(--note-marker-square-inset, 12%);
-  right: calc(2 * var(--marker-soft-inset, 19.6%) - var(--note-marker-square-inset, 12%));
-}
+
+
 /* DARK MODES (night-invert: KNIGHT FLYER, NIGHT CITY) — the empty-marker colour is worked out from the background (a dark, desaturated
    step from it) and the playhead DARKENS empty markers, so on a black/navy background they were invisible, playing or not — per direct
    request. Here: empty markers are a light tint of the TOP ROW highlight colour, and the playhead BRIGHTENS them (PLAY FLASH colour). */
@@ -2415,9 +2406,7 @@ html body.night-invert .step-cell.playing:not(.on):not(.soft):not(.legato-tail):
   opacity: calc(0.1 * var(--empty-marker-opacity, 0.35) / 0.35); /* dark modes: the playhead flash on EMPTY markers at 10% opacity (at the default slider setting), per direct request (was ~77%) — follows the slider like the resting markers */
 }
 html body.night-invert.note-markers-circle .step-cell.playing:not(.on):not(.soft):not(.legato-tail):not(.split32)::after { opacity: calc(0.1 * var(--empty-marker-opacity-circle, 0.35) / 0.35); }
-html body.night-invert:not(.note-markers-circle) .step-cell.playing:not(.on):not(.soft):not(.legato-tail):not(.split32)::after {
-  opacity: 0.1;
-}
+
 .step-cell.split32::after {
   /* was reverted to the original full-height rectangle here, on the idea
      that a compound "two notes side by side" marker shouldn't be a
@@ -2472,9 +2461,7 @@ body.note-markers-circle .step-cell.on::after {
 html body.soft-full .step-cell.soft::after, html body.soft-full .step-cell.legato-tail.legato-tail-soft::after { opacity: 1 !important; }
 .step-cell.on::after   { background: var(--track-color, var(--text)); opacity: var(--note-marker-opacity, 1); }
 .step-lane.lane-muted .step-cell::after { opacity: 0.075 !important; filter: grayscale(1); }
-/* MOND (back, per direct request): the SATURATION CEILING slider stays at its default, but the note markers themselves are boosted —
-   on unmuted lanes only, and not while flashing (PLAY FLASH keeps its own exact colour). */
-body.mond-sat-markers:not(.notes-grayscale) .step-lane:not(.lane-muted) .step-cell:is(.on, .soft, .split32, .legato-tail):not(.playing)::after { filter: saturate(2.6); }
+
 /* Hides only genuinely empty cells' resting marker — .soft/.on (actual
    notes) are untouched, and :not(.playing) keeps the playhead sweep
    visible as it passes over empty steps even with this on. */
@@ -2540,14 +2527,14 @@ html body .step-cell.step-cell.step-cell.legato-start.popping::after { animation
    drops the marker's own translateY(-50%) centring — so on every playhead hit it stretched tall and slid to the bottom of the
    cell. A 32nd is drawn as its own two-dot / striped marker, so it gets the normal note pop instead. */
 html body .step-cell.step-cell.step-cell.split32.legato-start.popping::after { animation: step-cell-pop-marker 288ms ease-out !important; transform-origin: 50% 50%; }
-html body:not(.note-markers-circle) .step-cell.step-cell.step-cell.split32.legato-start.popping::after { animation-name: step-cell-pop-marker-top !important; }
+
 /* MODULATE markers (square-marker modes), per direct report: the note that STARTS a legato phrase is drawn as a full square there, so the
    phrase's height-only pop made it stretch tall — it now pops like every other square note (all round, same size). The tails
    keep their height-only pop so the bar stays joined. */
-html body:not(.note-markers-circle) .step-cell.step-cell.step-cell.legato-start.popping:not(.split32)::after { animation: step-cell-pop-marker-top 288ms ease-out !important; transform-origin: 50% 50%; }
-html body.seq-playing:not(.note-markers-circle) .auto-notes-lane.anb-a .step-cell.step-cell.step-cell.step-cell.legato-start.popping:not(.split32)::after { animation: auto-bar-a var(--anb-dur, 0.5s) ease-out, step-cell-pop-marker-top 288ms ease-out !important; transform-origin: 50% 50%; }
-html body.seq-playing:not(.note-markers-circle) .auto-notes-lane.anb-b .step-cell.step-cell.step-cell.step-cell.legato-start.popping:not(.split32)::after { animation: auto-bar-b var(--anb-dur, 0.5s) ease-out, step-cell-pop-marker-top 288ms ease-out !important; transform-origin: 50% 50%; }
-body:not(.note-markers-circle) .step-cell.playing { background: transparent; } /* was highlighting the whole cell regardless of the empty marker's own (now much smaller) size, unlike circle mode which already turns this off and relies on the ::after marker alone — matched here so square/asterisk behave the same way */
+
+
+
+ /* was highlighting the whole cell regardless of the empty marker's own (now much smaller) size, unlike circle mode which already turns this off and relies on the ::after marker alone — matched here so square/asterisk behave the same way */
 .step-cell.playing::after { background: var(--play-flash-color, #f8ff00); opacity: calc(0.1875 * var(--empty-marker-opacity, 0.8)); } /* was var(--playhead-color) — a different variable from the PLAY FLASH picker entirely, so changing PLAY FLASH's color never affected empty cells, only .on/.soft ones; now uses --play-flash-color like those. Opacity: was a flat hardcoded 0.15, completely ignoring EMPTY MARKER OPACITY — so whichever empty cell the playhead happened to be sweeping over stayed visible even with that slider at 0%, while every other empty cell correctly went invisible; looked like two different classes of empty marker. Now scaled by that same variable (0.1875 chosen so the default 80% setting reproduces the original 0.15 exactly — 0.1875*0.8=0.15 — and 0% now genuinely means invisible everywhere, including under the playhead) */
 .step-cell.on.playing::after   { background: var(--play-flash-color, #f8ff00); opacity: var(--note-marker-opacity, 1); } /* PLAY FLASH (SETTINGS color picker) — actual notes only, not empty cells (the generic .step-cell.playing::after rule above still handles those, unchanged) */
 .step-cell.soft.playing::after { background: var(--play-flash-color, #f8ff00); opacity: calc(var(--note-marker-opacity, 1) * 0.7); }
@@ -2632,13 +2619,9 @@ body.note-markers-circle .step-cell.legato-tail.playing::after {
    .step-cell.legato-tail::after, so it was pushing the tails' top down to
    the marker centre and pulling in their left/right insets, collapsing
    them into thin lines. */
-body.time-ruler-on:not(.note-markers-circle) .step-cell.legato-start.on::after,
-body.time-ruler-on:not(.note-markers-circle) .step-cell.legato-start.soft::after {
-  top: calc(50% + var(--note-marker-square-inset, 12%));
-  left: calc(var(--note-marker-square-inset, 12%) + var(--ruler-nudge, 0.5px)); right: calc(var(--note-marker-square-inset, 12%) - var(--ruler-nudge, 0.5px));
-}
-body.time-ruler-on:not(.note-markers-circle) .step-cell.legato-tail::after { top: 0; bottom: 50%; left: 0; right: 0; }
-body.time-ruler-on:not(.note-markers-circle) .step-cell.legato-tail.legato-end::after { right: 3px; }
+
+
+
 /* ACCENTED NOTES pinned to the TOP of the cell with the ruler on, per
    direct request — the legato tail bar is top-stuck (top:0) while the
    accent square was bottom-aligned to the ruler, so their top edges
@@ -2650,18 +2633,9 @@ body.time-ruler-on:not(.note-markers-circle) .step-cell.legato-tail.legato-end::
    pop animation normally includes translateY(-50%) for the centred
    markers, so these get a scale-only version to avoid jumping up by half
    their height on every hit. */
-body.time-ruler-on:not(.note-markers-circle):not(.note-markers-circle) .step-cell.on::after,
-body.time-ruler-on:not(.note-markers-circle):not(.note-markers-circle) .step-cell.split32::after,
-body.time-ruler-on:not(.note-markers-circle):not(.note-markers-circle) .step-cell.soft::after, /* un-accented notes too — same top-to-ruler vertical extent as accents so they line up, per direct request (width stays their own smaller size) */
-body.time-ruler-on:not(.note-markers-circle):not(.note-markers-circle) .step-cell.legato-start.on::after,
-body.time-ruler-on:not(.note-markers-circle):not(.note-markers-circle) .step-cell.legato-start.soft::after {
-  top: 0; bottom: 0; height: auto; aspect-ratio: auto; transform: none;
-}
 @keyframes step-cell-pop-marker-top { 0% { transform: scale(1); } 25% { transform: scale(var(--sq-pop, 1.72)); } 100% { transform: scale(1); } } /* SQUARES: --sq-pop (set by _syncSquarePop) makes a square grow by the same number of PIXELS as a circle does at 1.72x — squares sit bigger at rest, so the same 1.72x read as a bigger pop, per direct request */
-body.time-ruler-on:not(.note-markers-circle):not(.note-markers-circle) .step-cell.on.popping::after,
-body.time-ruler-on:not(.note-markers-circle):not(.note-markers-circle) .step-cell.split32.popping::after,
-body.time-ruler-on:not(.note-markers-circle):not(.note-markers-circle) .step-cell.soft.popping::after { animation-name: step-cell-pop-marker-top; }
-body.time-ruler-on:not(.note-markers-circle):not(.note-markers-circle) .step-cell.legato-start.popping::after { animation: none; }
+
+
 /* MODULATE MODE, RULER OFF — accented and un-accented squares are pinned to
    the TOP of the cell too (keeping their own square size), per direct
    report of a misalignment in the bass lane: legato heads were already
@@ -2670,15 +2644,9 @@ body.time-ruler-on:not(.note-markers-circle):not(.note-markers-circle) .step-cel
    than the phrases around them. Now every note's top edge lines up with
    every legato tail's top edge, same as with the ruler on. Scale-only pop
    animation so hits don't jump by translateY(-50%). */
-body:not(.time-ruler-on):not(.note-markers-circle):not(.note-markers-circle) .step-cell.on:not(.legato-start)::after,
-body:not(.time-ruler-on):not(.note-markers-circle):not(.note-markers-circle) .step-cell.soft:not(.legato-start)::after,
-body:not(.time-ruler-on):not(.note-markers-circle):not(.note-markers-circle) .step-cell.split32::after {
-  top: 0; bottom: auto; transform: none;
-}
-body:not(.time-ruler-on):not(.note-markers-circle):not(.note-markers-circle) .step-cell.on.popping::after,
-body:not(.time-ruler-on):not(.note-markers-circle):not(.note-markers-circle) .step-cell.split32.popping::after,
-body:not(.time-ruler-on):not(.note-markers-circle):not(.note-markers-circle) .step-cell.soft.popping::after { animation-name: step-cell-pop-marker-top; }
-body:not(.time-ruler-on):not(.note-markers-circle):not(.note-markers-circle) .step-cell.legato-start.popping::after { animation: none; }
+
+
+
 /* NOTE MARKERS = CIRCLES (SETTINGS toggle) — base size controlled by
    --note-marker-circle-inset (SETTINGS slider), a bigger inset means a
    smaller circle. Per direct request, accented notes (.on) get that full
@@ -2848,7 +2816,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5) #axisMenu .ax-b
 /* MUTED TRACKS in MONO, per direct request: MONO paints everything solid black, so a muted track looked the same as a live one — its buttons and all its notes now go to 15% (was 50%) */
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5) .track-ctrl-row.row-muted button, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5) .track-ctrl-row.row-muted .track-ctrl-icon-btn, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5) .track-ctrl-row.row-muted .shift-btn, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5) .track-ctrl-row.row-muted .fx-btn, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5) .track-name-btn.muted { opacity: 0.15 !important; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5) .step-lane.lane-muted .step-cell::before, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5) .step-lane.lane-muted .step-cell::after { opacity: 0.15 !important; }
-html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #_hamBtn, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #devMenuBtn, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #randomizeReverbIconBtn, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #markerStyleIconBtn { box-shadow: none !important; background: transparent !important; } /* the header icons (menu, rainbow, reverb, marker style) stay plain icons — no black box round them, per direct report */
+html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #_hamBtn, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #devMenuBtn, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #randomizeReverbIconBtn { box-shadow: none !important; background: transparent !important; } /* the header icons (menu, rainbow, reverb, marker style) stay plain icons — no black box round them, per direct report */
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #installBanner, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #_helpBtn, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #_noticeToast, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #tapeDrawerPlayAll, html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #devMenuOverlay button { background: #fff !important; box-shadow: inset 0 0 0 1.5px #000 !important; }
 html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #playBtnImg { filter: brightness(0) !important; } html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #playBtn.playing #playBtnImg { filter: brightness(0) invert(1) !important; } html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #playBtnMask { background: #fff !important; } html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4) #playBtnGlowWrap { filter: none !important; } /* the play / stop glyph: black, white on the lit (playing) button */
 /* GRAY display mode (the first MONO, kept under a new name), per direct request: the whole page grayscale (a filter on the page root — the root is the one element where
@@ -3373,7 +3341,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-21 18:37:50 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-21 19:08:07 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -3416,9 +3384,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
     </div>
     <span class="load-meter-label">LOAD</span><!-- meter on the left, text on the right, per direct request -->
   </div>
-  <button id="markerStyleIconBtn" style="display:none;position:absolute;top:0px;right:2px;background:none;border:none;padding:4px;cursor:pointer;line-height:0;touch-action:none;" title="Click and drag down to toggle note marker style (squares/circles)">
-    <span id="markerStyleIcon"></span>
-  </button>
+<!-- (MARKER STYLE icon removed with square markers, per direct request) -->
   <button id="randomizeReverbIconBtn" style="position:absolute;top:1px;right:2px;background:none;border:none;padding:4px;cursor:pointer;line-height:0;touch-action:none;" title="Click and drag down to randomize reverb settings">
     <svg width="24" height="16" viewBox="0 0 22 14" fill="none" xmlns="http://www.w3.org/2000/svg">
       <rect x="1" y="1" width="20" height="12" stroke="#555" stroke-width="1.8"/>
@@ -3653,14 +3619,6 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
       <div style="font-size:0.68rem;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:#111;">PLAYDOE</div>
       <label class="wild-toggle">
         <input autocomplete="off" type="checkbox" id="playdoeToggle" checked onchange="window._playdoeOn = this.checked">
-        <span class="wild-toggle-slider"></span>
-      </label>
-    </div>
-    <!-- CIRCLE MARKERS switch (was the circle/square icon on the main screen), per direct request — on = circles, off = squares -->
-    <div style="display:flex;align-items:center;justify-content:space-between;">
-      <div style="font-size:0.68rem;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:#111;">CIRCLE MARKERS</div>
-      <label class="wild-toggle">
-        <input autocomplete="off" type="checkbox" id="markerStyleToggle" checked onchange="setNoteMarkersCircle(this.checked)">
         <span class="wild-toggle-slider"></span>
       </label>
     </div>
@@ -4215,40 +4173,6 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
             <div id="outputMakeupGainReadout" style="font-size:0.85rem;font-weight:700;color:#111;">10.0DB</div>
           </div>
           <input autocomplete="off" type="range" id="outputMakeupGainSlider" min="0" max="16" value="10" step="0.5" oninput="setOutputMakeupGain(this.value)" class="master-vol-slider" style="width:100%;">
-        </div>
-        <div style="display:flex;flex-direction:column;gap:12px;padding:10px;border:1px solid rgba(0,0,0,0.2);"><!-- grouped, per direct request -->
-          <div style="font-size:0.68rem;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:#111;">SQUARE MARKERS</div>
-        <label style="display:flex;align-items:center;gap:8px;font-size:0.66rem;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:#111;cursor:pointer;">
-          <input autocomplete="off" type="checkbox" id="markerLeftJustifySquaresToggle" onchange="setMarkerLeftJustifySquares(this.checked)" style="width:14px;height:14px;cursor:pointer;">LEFT-JUSTIFY SQUARES
-        </label>
-        <div style="display:flex;flex-direction:column;gap:15px;">
-          <div style="display:flex;justify-content:space-between;">
-            <div style="font-size:0.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--dim);">SQUARE MARKER SIZE</div>
-            <div id="squareMarkerSizeReadout" style="font-size:0.85rem;font-weight:700;color:#111;">95%</div>
-          </div>
-          <input autocomplete="off" type="range" id="squareMarkerSizeSlider" min="10" max="100" value="95" oninput="setSquareMarkerSize(this.value)" class="master-vol-slider" style="width:100%;">
-        </div>
-        <div style="display:flex;flex-direction:column;gap:15px;">
-          <div style="display:flex;justify-content:space-between;">
-            <div style="font-size:0.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--dim);">SQUARE MARKER SIZE RATIO</div>
-            <div id="noteMarkerSizeRatioSquareReadout" style="font-size:0.85rem;font-weight:700;color:#111;">0%</div>
-          </div>
-          <input autocomplete="off" type="range" id="noteMarkerSizeRatioSquareSlider" min="0" max="200" value="0" oninput="setNoteMarkerSizeRatioSquare(this.value)" class="master-vol-slider" style="width:100%;">
-        </div>
-        <div style="display:flex;flex-direction:column;gap:15px;">
-          <div style="display:flex;justify-content:space-between;">
-            <div style="font-size:0.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--dim);">SQUARE EMPTY MARKER OPACITY</div>
-            <div id="emptyMarkerOpacitySquareReadout" style="font-size:0.85rem;font-weight:700;color:#111;">35%</div>
-          </div>
-          <input autocomplete="off" type="range" id="emptyMarkerOpacitySquareSlider" min="0" max="100" value="35" oninput="setEmptyMarkerOpacitySquare(this.value)" class="master-vol-slider" style="width:100%;">
-        </div>
-        <div style="display:flex;flex-direction:column;gap:15px;">
-          <div style="display:flex;justify-content:space-between;">
-            <div style="font-size:0.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--dim);">SQUARE EMPTY MARKER SIZE</div>
-            <div id="emptyMarkerSizeSquareReadout" style="font-size:0.85rem;font-weight:700;color:#111;">95%</div>
-          </div>
-          <input autocomplete="off" type="range" id="emptyMarkerSizeSquareSlider" min="10" max="100" value="95" oninput="setEmptyMarkerSizeSquare(this.value)" class="master-vol-slider" style="width:100%;">
-        </div>
         </div>
         <div style="display:flex;flex-direction:column;gap:12px;padding:10px;border:1px solid rgba(0,0,0,0.2);"><!-- grouped, per direct request -->
           <div style="font-size:0.68rem;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;color:#111;">CIRCLE MARKERS</div>
@@ -7705,12 +7629,7 @@ function _sampDelete(tr, quiet) {
 // left = the sample, right = its JIBUL version, in between = both (equal-power).
 function _btnFlashNoop(tr) {} // (nothing to show — kept as a hook)
 // (SQUARE MARKERS: a note's height in px, for the centred legato bars — see SQUARE MARKERS … LINED UP)
-function _measureSqNote() { try { if (document.body.classList.contains('note-markers-circle')) return; const w = document.getElementById('seqWrap'); if (!w) return;
-  const c = w.querySelector('.step-cell.on:not(.legato-start):not(.legato-tail):not(.split32):not(.popping)'); let h = 0;
-  if (c) h = parseFloat(getComputedStyle(c, '::after').width) || 0; /* (its WIDTH — a square's height at rest; in STRETCH the height is the stretched one) */
-  if (!h) { const e = w.querySelector('.step-cell'); if (e) { const ins = parseFloat(getComputedStyle(document.body).getPropertyValue('--note-marker-square-inset')) || 12; h = e.getBoundingClientRect().width * (1 - 2 * ins / 100); } }
-  if (h > 2) { const v = h.toFixed(2) + 'px'; if (w.style.getPropertyValue('--sq-note-h') !== v) w.style.setProperty('--sq-note-h', v); } } catch (e) {} }
-setInterval(_measureSqNote, 700); window.addEventListener('resize', () => setTimeout(_measureSqNote, 60));
+/* (_measureSqNote removed with square markers) */
 // SAMPLE TRACK WAVEFORMS, per direct request: a rough picture of the sound laid over a sample track's note markers. LOOPING (just the 1):
 // the WHOLE sample across the lane (the lane = the whole loop, as its playhead shows). On TRIGGER POINTS: each hit shows the part of the
 // sample it plays — from the start, up to the next hit — so the same opening is tiled along the lane.
@@ -18079,10 +17998,6 @@ setVolSliderColor(2); // applied immediately at load, matching the hardcoded def
 // slider pulse now.
 setSimpleFaderWidth(8); // 8px default, per direct request (was 10px), per direct request — actually sets --simple-fader-width now rather than relying solely on the var() fallback
 setNoteMarkerCircleSize(40); /* default 40% (was 60), per direct request */ // startup default, matches the slider's own default — was never called at init before, so --note-marker-circle-inset (which every circle-mode tier's own size derives from) was relying entirely on CSS/JS fallback values instead of actually being set; harmless when the fallback (12%) happens to agree with the slider default, but left the property genuinely unset going into the very first _recomputeMarkerTierInsets() call
-setSquareMarkerSize(95); // hardcoded, per direct request
-setNoteMarkerSizeRatioSquare(0); // hardcoded, per direct request
-setEmptyMarkerOpacitySquare(35); // hardcoded, per direct request
-setEmptyMarkerSizeSquare(95); // hardcoded, per direct request
 setEmptyMarkerOpacityCircle(35); // was 20 — per report, empty circle markers were barely visible at init (0.2 opacity * the ~0.785 circle-coverage compensation still only nets ~0.25 real opacity); 35 nets ~0.45, clearly visible without matching accented notes
 setEmptyMarkerSizeCircle(50); // hardcoded, per direct request
 // SIMPLE FADER TIP COLOR (SETTINGS toggle) — the black tip/cap marker
@@ -25763,14 +25678,6 @@ function _makeSwipeIcon(btn, opts) {
     document.addEventListener('mouseup', onUp);
   });
 }
-// MARKER STYLE icon — squares/circles toggle now needs a swipe down (no
-// more tap), per direct request.
-(function bindMarkerSwipe() {
-  const b = document.getElementById('markerStyleIconBtn');
-  if (!b) { document.addEventListener('DOMContentLoaded', bindMarkerSwipe, { once: true }); return; }
-  if (b._swipeBound) return; b._swipeBound = true;
-  _makeSwipeIcon(b, { onSwipe: () => setNoteMarkersCircle(!document.body.classList.contains('note-markers-circle')) });
-})();
 function _cycleRainbowMode() {
   // RAINBOW swipe-down cycle — 6 positions now, per direct request (two
   // new "no track row BG" modes slotted into 3rd and 6th place, each a
@@ -25800,19 +25707,19 @@ function _cycleRainbowMode() {
     const _nm = _RAINBOW_CYCLE[_ni]; _applyRainbowState(_nm); _showModeLabel(_nm); } // + the temporary MODE n label
 }
 const _RAINBOW_CYCLE = [ // WIDE METER OFF in every display mode (and off at start), per direct request — // old mode 5 (plain, no perf) and old mode 9 (NAME TAG) removed, per direct request — later modes moved up two/one places Later, per direct request, the then-mode 5 (perf off + time ruler) and mode 10 (DARKER) removed too.
-  { perf: true,  ruler: false, bg0: false, rowBg: 20, jt: false, flashTop: false, tipHl: false, wide: false, glowTip: false, safeGfx: false, markers: 'circle', namesUniform: false, classes: {"drums-pulse": true, "mortar": true, "mortar-clear": true, "mortar-line": false, "mortar-extra": false, "mortar-extra-plus": true, "simple-fader": true, "vol-bg-transparent": true, "track-row-bg": true, "drums-flash-hl": true, "hide-vol-track": true, "track-pulse-a": true, "vol-banger": true, "lock-swap": true, "track-btn-lights": true, "track-btn-lights-pulse": true, "track-text-pulse-solid": true, "track-text-pulse-a": false, "night-invert": true, "failsafe-hl": false, "tape-from-fill": false, "tape-from-name": true, "tip-from-top": true, "notes-grayscale": false, "fill-decay-bg": false, "hide-tape": false, "live-layout": false, "low-contrast-rows": true, "track-pulse-solid": false, "vol-test-bg-4": true, "tape-from-logo": true}, sliders: {"satCeilingSlider": "60", "bgHueSlider": "267", "bgSatSlider": "39", "bgLightSlider": "9", "masterBrightSlider": "100", "mortarHeightSlider": "4", "topGlowSlider": "150", "trackGlowSlider": "50", "markerGlowSlider": "150", "fillGlowSlider": "300", "tipGlowSlider": "225", "volFillHeightSlider": "20", "volTipHeightSlider": "100", "simpleFaderWidthSlider": "8", "topColorHueSlider": "28", "flashSatSlider": "100", "lockBtnDarknessSlider": "20", "squareMarkerSizeSlider": "95", "noteMarkerSizeRatioSquareSlider": "0", "emptyMarkerOpacitySquareSlider": "35", "emptyMarkerSizeSquareSlider": "95", "noteMarkerCircleSizeSlider": "40", "noteMarkerSizeRatioCircleSlider": "200", "emptyMarkerOpacityCircleSlider": "100", "emptyMarkerSizeCircleSlider": "14", "trackRowBgDarkenSlider": "100", "trackBtnShadeSlider": "0"}, fill: { low: '--highlight2-color', high: '#f32020', grad: true, swap: true, highOnly: true }, eq: { style: 'vert', colour: 'vhigh', opacity: 63, range: 1.4, glow: true, flashGlow: false, bgClear: true }, mnOp: 40 /* MODIFY note markers 40%, per direct request */, palette: 'club', name: 'CLUB' } /* CLUB, updated from the display snapshot (2026-10-27, incl. its EQ METER, clear song-name background and TAPE = LOGO COLOUR), per direct request — vol fill HIGHLIGHT 2 -> red, solid auto notes */ /* background lightness 9%, per direct request; was PENELOPE, before that DASHBOARD, before that KNIGHT FLYER — renamed per direct request */, // mode 4 is now "KNIGHT FLYER" (from the display snapshot, replacing the old mode 4, per direct request) — the old mode 4 on black, FADER TIP = PLAY COLOUR with TIP GLOW 225%, saturation ceiling 100, its colour scheme, and the same inverted logo/tape + light header text as NIGHT CITY
-  { perf: true,  ruler: false, bg0: true, rowBg: 0, jt: false, flashTop: false, tipHl: false, wide: false, glowTip: false, safeGfx: false, markers: 'circle', namesUniform: false, classes: {"drums-pulse": true, "mortar": true, "mortar-clear": true, "mortar-line": false, "mortar-extra": false, "mortar-extra-plus": true, "simple-fader": true, "vol-bg-transparent": true, "track-row-bg": true, "drums-flash-hl": true, "hide-vol-track": true, "track-pulse-a": true, "vol-banger": true, "lock-swap": true, "track-btn-lights": true, "track-btn-lights-pulse": true, "track-text-pulse-solid": true, "track-text-pulse-a": false, "night-invert": false, "failsafe-hl": false, "tape-from-fill": false, "tape-from-name": false, "tip-from-top": false, "notes-grayscale": false, "fill-decay-bg": false, "hide-tape": false, "live-layout": false, "low-contrast-rows": true, "track-pulse-solid": false, "vol-test-bg-4": true, "tape-from-logo": false}, sliders: {"fillGlowSlider": "0", "satCeilingSlider": "20", "bgHueSlider": "0", "bgSatSlider": "0", "bgLightSlider": "95", "masterBrightSlider": "105", "mortarHeightSlider": "4", "topGlowSlider": "150", "trackGlowSlider": "50", "markerGlowSlider": "150", "tipGlowSlider": "100", "volFillHeightSlider": "100", "volTipHeightSlider": "100", "simpleFaderWidthSlider": "8", "topColorHueSlider": "188", "flashSatSlider": "100", "lockBtnDarknessSlider": "20", "squareMarkerSizeSlider": "95", "noteMarkerSizeRatioSquareSlider": "0", "emptyMarkerOpacitySquareSlider": "35", "emptyMarkerSizeSquareSlider": "95", "noteMarkerCircleSizeSlider": "40", "noteMarkerSizeRatioCircleSlider": "200", "emptyMarkerOpacityCircleSlider": "100", "emptyMarkerSizeCircleSlider": "16", "trackRowBgDarkenSlider": "100", "trackBtnShadeSlider": "0"}, fill: { low: '--neutral-top', high: 'white', grad: false, swap: true, highOnly: false }, eq: { style: 'vert', colour: 'vlow', opacity: 60, range: 1.4, glow: false, flashGlow: false, bgClear: false } /* 60%, per direct request */, palette: 'lcd', name: 'LCD' }, // "LCD" (was WASHOUT), updated from the display snapshot (2026-10-29), per direct request — near-white page, VOL BANGER on, swapped fill, low-contrast rows, VERT EQ, song name hidden
-  { perf: true,  ruler: false, bg0: false, rowBg: 20, jt: false, flashTop: true, tipHl: true, wide: false, glowTip: false, safeGfx: false, markers: 'circle', namesUniform: false, classes: {"drums-pulse": true, "mortar": true, "mortar-clear": true, "mortar-line": false, "mortar-extra": false, "mortar-extra-plus": true, "simple-fader": true, "vol-bg-transparent": false, "track-row-bg": true, "drums-flash-hl": true, "hide-vol-track": true, "track-pulse-a": true, "vol-banger": true, "lock-swap": true, "track-btn-lights": true, "track-btn-lights-pulse": true, "track-text-pulse-solid": true, "track-text-pulse-a": false, "night-invert": true, "failsafe-hl": false, "tape-from-fill": true, "tape-from-name": false, "tip-from-top": false, "notes-grayscale": false, "fill-decay-bg": false, "hide-tape": false, "live-layout": false, "low-contrast-rows": false, "track-pulse-solid": false, "vol-test-bg-4": true}, sliders: {"fillGlowSlider": "300", "satCeilingSlider": "20", "bgHueSlider": "249", "bgSatSlider": "41", "bgLightSlider": "12", "masterBrightSlider": "100", "mortarHeightSlider": "4", "topGlowSlider": "150", "trackGlowSlider": "50", "markerGlowSlider": "150", "tipGlowSlider": "225", "volFillHeightSlider": "20", "volTipHeightSlider": "100", "simpleFaderWidthSlider": "8", "topColorHueSlider": "191", "flashSatSlider": "100", "lockBtnDarknessSlider": "20", "squareMarkerSizeSlider": "95", "noteMarkerSizeRatioSquareSlider": "0", "emptyMarkerOpacitySquareSlider": "35", "emptyMarkerSizeSquareSlider": "95", "noteMarkerCircleSizeSlider": "40", "noteMarkerSizeRatioCircleSlider": "200", "emptyMarkerOpacityCircleSlider": "75", "emptyMarkerSizeCircleSlider": "15", "trackRowBgDarkenSlider": "100", "trackBtnShadeSlider": "0"}, fill: { low: '--neutral-top', high: 'tape', grad: true, swap: false, highOnly: true }, eq: { opacity: 75 } /* EQ opacity 75%, per direct request */, palette: 'nyc', name: 'NYC' }, // "NYC", updated from the display snapshot (2026-10-24), per direct request — vol fill all in the tape colour, 20% high, glow 300%
-  { perf: true,  ruler: false, bg0: true, jt: false, tipHl: true, glowTip: true, wide: false, classes: { 'mortar': true, 'mortar-extra-plus': true /* MORTAR = EXTRA PLUS, per direct request */, 'mortar-extra': false, 'notes-grayscale': true, 'failsafe-hl': false }, sliders: {"satCeilingSlider": "20", "noteMarkerCircleSizeSlider": "49", "squareMarkerSizeSlider": "52", "noteMarkerSizeRatioSquareSlider": "81", "noteMarkerSizeRatioCircleSlider": "101", "volFillHeightSlider": "100"}, fill: { grad: true } /* VOL FILL GRADIENT on, per direct request */, eq: { opacity: 80 } /* EQ 80%, per direct request */, palette: 'cartoon', name: 'EMILY' }, // mode 11 "CARTOON", from the display snapshot, per direct request (+ NOTE MARKERS GRAYSCALE) — mode 3 with JUST TRACK off (fill 60%), WIDE METER off, FADER TIP = PLAY COLOUR on, its own note-marker sizes and colour scheme
-  { perf: true,  ruler: false, bg0: true, rowBg: 0, jt: false, flashTop: false, tipHl: true, wide: false, glowTip: false, safeGfx: false, markers: 'circle', namesUniform: false, classes: {"drums-pulse": true, "mortar": true, "mortar-clear": true, "mortar-line": false, "mortar-extra": false, "mortar-extra-plus": true, "simple-fader": true, "vol-bg-transparent": true, "track-row-bg": true, "drums-flash-hl": true, "hide-vol-track": true, "track-pulse-a": true, "vol-banger": true, "lock-swap": true, "track-btn-lights": true, "track-btn-lights-pulse": true, "track-text-pulse-solid": true, "track-text-pulse-a": false, "night-invert": true, "failsafe-hl": false, "tape-from-fill": true, "tape-from-name": false, "tip-from-top": false, "notes-grayscale": true, "fill-decay-bg": false, "hide-tape": false, "live-layout": false, "low-contrast-rows": false, "track-pulse-solid": false, "vol-test-bg-4": true, "tape-from-logo": false}, sliders: {"fillGlowSlider": "0", "satCeilingSlider": "20", "bgHueSlider": "212", "bgSatSlider": "64", "bgLightSlider": "13", "masterBrightSlider": "100", "mortarHeightSlider": "4", "topGlowSlider": "150", "trackGlowSlider": "50", "markerGlowSlider": "150", "tipGlowSlider": "225", "volFillHeightSlider": "100", "volTipHeightSlider": "100", "simpleFaderWidthSlider": "8", "topColorHueSlider": "202", "flashSatSlider": "100", "lockBtnDarknessSlider": "20", "squareMarkerSizeSlider": "52", "noteMarkerSizeRatioSquareSlider": "81", "emptyMarkerOpacitySquareSlider": "35", "emptyMarkerSizeSquareSlider": "95", "noteMarkerCircleSizeSlider": "49", "noteMarkerSizeRatioCircleSlider": "101", "emptyMarkerOpacityCircleSlider": "100", "emptyMarkerSizeCircleSlider": "8", "trackRowBgDarkenSlider": "100", "trackBtnShadeSlider": "0"}, fill: { low: '--neutral-top', high: 'white', grad: false, swap: false, highOnly: false }, eq: { style: 'vert', colour: 'vhigh', opacity: 60, range: 1.4, glow: false, flashGlow: true, bgClear: true } /* 60%, per direct request */, palette: 'twilight', name: 'TWILIGHT' }, // "TWILIGHT", replaced with the display snapshot (2026-10-27 23:22), per direct request — deep navy, grey notes, VERT EQ (FILL HIGH + PLAY FLASH GLOW), clear song-name background, song name hidden
-  { perf: true,  ruler: false, bg0: true, jt: false, tipHl: true, glowTip: false, wide: false, safeGfx: true, markers: 'square', rulerThick: 2, classes: {"mortar-extra": true, "fill-decay-bg": true, "lock-swap": true, "failsafe-hl": false, "track-btn-lights": false, "track-btn-lights-pulse": false, "marker-left-justify-squares": false, "mortar": true, "mortar-extra-plus": true, "vol-banger": true, "mond-sat-markers": true}, sliders: {"timeRulerOpacitySlider": "50", "squareMarkerSizeSlider": "100", "noteMarkerSizeRatioSquareSlider": "151", "emptyMarkerSizeSquareSlider": "10", "emptyMarkerOpacitySquareSlider": "90", "noteMarkerCircleSizeSlider": "40", "noteMarkerSizeRatioCircleSlider": "200", "satCeilingSlider": "20", "topColorHueSlider": "162", "fillGlowSlider": "0", "tipGlowSlider": "100", "emptyMarkerOpacityCircleSlider": "35", "emptyMarkerSizeCircleSlider": "50", "simpleFaderWidthSlider": "8", "volFillHeightSlider": "100"}, fill: { low: '--neutral-top', high: 'white', grad: true, swap: false, highOnly: false }, eq: { style: 'bars', colour: 'flash', range: 2.0, fall: 0.9, glow: false, flashGlow: false, bgClear: false } /* opacity no longer set by MOND — your own, per direct request */, palette: 'bigschool', name: 'MOND' } /* EQ: BARS at 30%, EXAGGERATE 2x, slower fall, per direct request */, // mode 10 "MOND", updated from the display snapshot (2026-10-26, incl. its EQ METER), per direct request — replaces SAFE GFX (keeps SAFE GFX on): big SQUARE note markers, 4px TIME RULER, pale rose background, its own colour scheme
-  { perf: true,  ruler: false, bg0: true, jt: false, tipHl: false, glowTip: true, wide: false, markers: 'circle', namesUniform: false, classes: { 'mortar': true, 'mortar-clear': true, 'mortar-line': false, 'mortar-extra': false, 'mortar-extra-plus': true, 'lock-swap': false, 'failsafe-hl': false, 'track-btn-lights': true /* DON'T PULSE on, per direct request */, 'track-btn-lights-pulse': false, 'track-text-pulse-a': true, 'track-text-pulse-solid': false }, sliders: {"satCeilingSlider": "20", "mortarHeightSlider": "4", "trackRowBgDarkenSlider": "0", "noteMarkerCircleSizeSlider": "40", "squareMarkerSizeSlider": "95", "noteMarkerSizeRatioSquareSlider": "0", "noteMarkerSizeRatioCircleSlider": "200", "emptyMarkerOpacityCircleSlider": "15", "fillGlowSlider": "0"}, palette: 'baseline', eq: { colour: 'vlow', style: 'bars' /* was LINE (removed) */, bgClear: true /* LINE EQ on a clear song-name background, per direct request */ } /* EQ METER in FILL LOW, per direct request */, name: 'BASELINE' }, // mode 11 "BASELINE", from the display snapshot, per direct request — replaces BIGGY: clear 6px MORTAR, SOLID track names, GLOW ON FADER TIP ONLY, no WIDE METER / lights / NEW INST / FAILSAFE, its colour scheme
-  // LATE removed, per direct request — was: { perf: true,  ruler: false, bg0: false, rowBg: 20, jt: false, flashTop: true, tipHl: true, wide: true, glowTip: false, safeGfx: false, markers: 'square', classes: {"drums-pulse": true, "mortar": true, "mortar-clear": true, "mortar-line": false, "mortar-extra": false, "mortar-extra-plus": true, "simple-fader": true, "vol-bg-transparent": true, "track-row-bg": true, "drums-flash-hl": true, "hide-vol-track": true, "track-pulse-a": true, "vol-banger": true, "lock-swap": true, "track-btn-lights": true, "track-btn-lights-pulse": true, "track-text-pulse-solid": true, "track-text-pulse-a": false, "night-invert": true, "failsafe-hl": false, "tape-from-fill": true, "tape-from-name": false, "tip-from-top": false, "notes-grayscale": false, "fill-decay-bg": false, "hide-tape": false, "live-layout": false, "low-contrast-rows": false}, sliders: {"satCeilingSlider": "20", "bgHueSlider": "189", "bgSatSlider": "20", "bgLightSlider": "20", "masterBrightSlider": "100", "mortarHeightSlider": "4", "topGlowSlider": "150", "trackGlowSlider": "50", "markerGlowSlider": "150", "fillGlowSlider": "150", "tipGlowSlider": "225", "volFillHeightSlider": "60", "volTipHeightSlider": "100", "simpleFaderWidthSlider": "8", "topColorHueSlider": "309", "flashSatSlider": "100", "lockBtnDarknessSlider": "20", "squareMarkerSizeSlider": "95", "noteMarkerSizeRatioSquareSlider": "0", "emptyMarkerOpacitySquareSlider": "35", "emptyMarkerSizeSquareSlider": "95", "noteMarkerCircleSizeSlider": "40", "noteMarkerSizeRatioCircleSlider": "200", "emptyMarkerOpacityCircleSlider": "75", "emptyMarkerSizeCircleSlider": "15", "trackRowBgDarkenSlider": "100", "trackBtnShadeSlider": "0"}, palette: 'late', name: 'LATE' }, // "LATE", from the display snapshot, per direct request
-  { perf: true,  ruler: false, bg0: false, rowBg: 0, jt: false, flashTop: false, tipHl: false, wide: false, glowTip: false, safeGfx: false, markers: 'circle', namesUniform: true, classes: {"drums-pulse": true, "mortar": true, "mortar-clear": true, "mortar-line": false, "mortar-extra": false, "mortar-extra-plus": true, "simple-fader": true, "vol-bg-transparent": true, "track-row-bg": true, "drums-flash-hl": false, "hide-vol-track": true, "track-pulse-a": false, "vol-banger": true, "lock-swap": true, "track-btn-lights": true, "track-btn-lights-pulse": true, "track-text-pulse-solid": true, "track-text-pulse-a": false, "night-invert": true, "failsafe-hl": false, "tape-from-fill": true, "tape-from-name": false, "tip-from-top": false, "notes-grayscale": false, "fill-decay-bg": false, "hide-tape": false, "live-layout": false, "low-contrast-rows": true, "track-pulse-solid": true, "vol-test-bg-4": true}, sliders: {"fillGlowSlider": "300", "satCeilingSlider": "20", "bgHueSlider": "286", "bgSatSlider": "19", "bgLightSlider": "13", "masterBrightSlider": "100", "mortarHeightSlider": "4", "topGlowSlider": "150", "trackGlowSlider": "50", "markerGlowSlider": "150", "tipGlowSlider": "225", "volFillHeightSlider": "100", "volTipHeightSlider": "100", "simpleFaderWidthSlider": "10", "topColorHueSlider": "50", "flashSatSlider": "100", "lockBtnDarknessSlider": "20", "squareMarkerSizeSlider": "52", "noteMarkerSizeRatioSquareSlider": "81", "emptyMarkerOpacitySquareSlider": "35", "emptyMarkerSizeSquareSlider": "95", "noteMarkerCircleSizeSlider": "49", "noteMarkerSizeRatioCircleSlider": "101", "emptyMarkerOpacityCircleSlider": "100", "emptyMarkerSizeCircleSlider": "8", "trackRowBgDarkenSlider": "100", "trackBtnShadeSlider": "0"}, fill: { low: '--highlight2-color', high: 'tape', grad: true, swap: false, highOnly: true }, eq: { style: 'leds', colour: 'vhigh', opacity: 40, range: 1.4, glow: false, flashGlow: false, bgClear: true } /* 40% (was 25%), per direct request */, palette: 'console', name: 'CONSOLE' } /* EQ opacity 75%, per direct request */, // "CONSOLE", updated from the display snapshot (2026-10-26, incl. its EQ METER + clear song-name background), per direct request
-  { perf: true,  ruler: false, bg0: true, jt: false, tipHl: false, glowTip: true, wide: false, markers: 'circle', namesUniform: false, classes: { 'mortar': true, 'mortar-clear': true, 'mortar-line': false, 'mortar-extra': false, 'mortar-extra-plus': true, 'lock-swap': true, 'failsafe-hl': false, 'track-btn-lights': false, 'track-btn-lights-pulse': false, 'hide-tape': true, 'live-layout': true }, sliders: {"satCeilingSlider": "20", "mortarHeightSlider": "4", "trackRowBgDarkenSlider": "0", "noteMarkerCircleSizeSlider": "40", "squareMarkerSizeSlider": "95", "noteMarkerSizeRatioSquareSlider": "0", "noteMarkerSizeRatioCircleSlider": "200"}, palette: 'baseline', wild: false, batterySaver: true, count: true, liveOnly: true, fill: { grad: false } /* vol fill gradient OFF in LIVE, per direct request */, name: 'LIVE' }, // mode 9 "LIVE", per direct request — BASELINE plus: tape graphics hidden, big key/tempo/count layout, WILD off, and BATTERY SAVER on — which itself covers glow off, all track-button / name / asterisk pulsing off and reverb off (those used to be set here as well; the duplicates were removed, per direct request)
-  { perf: true,  ruler: false, bg0: false, rowBg: 0, jt: false, flashTop: false, tipHl: true, wide: false, glowTip: false, safeGfx: false, markers: 'circle', namesUniform: false, classes: {"drums-pulse": true, "mortar": true, "mortar-clear": true, "mortar-line": false, "mortar-extra": false, "mortar-extra-plus": true, "simple-fader": true, "vol-bg-transparent": true, "track-row-bg": true, "drums-flash-hl": true, "hide-vol-track": true, "track-pulse-a": true, "vol-banger": true, "lock-swap": true, "track-btn-lights": false, "track-btn-lights-pulse": false, "track-text-pulse-solid": true, "track-text-pulse-a": false, "night-invert": true, "failsafe-hl": false, "tape-from-fill": true, "tape-from-name": false, "tip-from-top": false, "notes-grayscale": true, "fill-decay-bg": false, "hide-tape": false, "live-layout": false, "low-contrast-rows": false, "track-pulse-solid": false, "vol-test-bg-4": true, "tape-from-logo": true}, sliders: {"fillGlowSlider": "0", "satCeilingSlider": "20", "bgHueSlider": "120", "bgSatSlider": "19", "bgLightSlider": "13", "masterBrightSlider": "100", "mortarHeightSlider": "4", "topGlowSlider": "150", "trackGlowSlider": "50", "markerGlowSlider": "150", "tipGlowSlider": "225", "volFillHeightSlider": "100", "volTipHeightSlider": "100", "simpleFaderWidthSlider": "8", "topColorHueSlider": "233", "flashSatSlider": "100", "lockBtnDarknessSlider": "20", "squareMarkerSizeSlider": "52", "noteMarkerSizeRatioSquareSlider": "81", "emptyMarkerOpacitySquareSlider": "35", "emptyMarkerSizeSquareSlider": "95", "noteMarkerCircleSizeSlider": "49", "noteMarkerSizeRatioCircleSlider": "101", "emptyMarkerOpacityCircleSlider": "100", "emptyMarkerSizeCircleSlider": "8", "trackRowBgDarkenSlider": "100", "trackBtnShadeSlider": "0"}, fill: { low: '--neutral-top', high: 'white', grad: true, swap: false, highOnly: false }, eq: { style: 'vert', colour: 'vlow', opacity: 100, range: 1.4, glow: false, flashGlow: false, bgClear: true }, palette: 'goth', name: 'GOTH' }, // "GOTH", a new mode from the display snapshot (2026-10-27), per direct request — dark green-black, grey notes, VERT EQ METER with the song name hidden
-  { perf: true,  ruler: false, bg0: true, jt: false, tipHl: false, glowTip: true, wide: false, markers: 'circle', namesUniform: false, classes: { 'mono': true, 'mortar': true, 'mortar-clear': true, 'mortar-line': false, 'mortar-extra': false, 'mortar-extra-plus': true, 'lock-swap': false, 'failsafe-hl': false, 'track-btn-lights': true, 'track-btn-lights-pulse': false, 'track-text-pulse-a': true, 'track-text-pulse-solid': false, 'notes-grayscale': false }, sliders: {"satCeilingSlider": "0", "mortarHeightSlider": "4", "trackRowBgDarkenSlider": "0", "noteMarkerCircleSizeSlider": "40", "squareMarkerSizeSlider": "95", "noteMarkerSizeRatioSquareSlider": "0", "noteMarkerSizeRatioCircleSlider": "200", "emptyMarkerOpacityCircleSlider": "15", "fillGlowSlider": "0"}, palette: 'mono', eq: { colour: 'flash' /* PLAY FLASH = black in MONO (FILL LOW was white on white — the EQ vanished), per direct report */, style: 'bars' /* was LINE (removed) */, bgClear: true, opacity: 100 }, name: 'MONO' }, // "MONO", per direct request: everything grayscale, all text / borders / graphics black (only reached from the rainbow icon — WILD's random jumps skip it)
-  { perf: true,  ruler: false, bg0: true, jt: false, tipHl: false, glowTip: true, wide: false, markers: 'circle', namesUniform: false, classes: { 'gray-mode': true, 'mortar': true, 'mortar-clear': true, 'mortar-line': false, 'mortar-extra': false, 'mortar-extra-plus': true, 'lock-swap': false, 'failsafe-hl': false, 'track-btn-lights': true, 'track-btn-lights-pulse': false, 'track-text-pulse-a': true, 'track-text-pulse-solid': false, 'notes-grayscale': true }, sliders: {"satCeilingSlider": "0", "mortarHeightSlider": "4", "trackRowBgDarkenSlider": "0", "noteMarkerCircleSizeSlider": "40", "squareMarkerSizeSlider": "95", "noteMarkerSizeRatioSquareSlider": "0", "noteMarkerSizeRatioCircleSlider": "200", "emptyMarkerOpacityCircleSlider": "15", "fillGlowSlider": "0"}, palette: 'gray', eq: { colour: 'vlow', style: 'bars' /* was LINE (removed) */, bgClear: true }, name: 'GRAY' }, // "GRAY" — the first MONO (everything grayscale, black text / borders / graphics), kept under a new name, per direct request
+  { perf: true,  ruler: false, bg0: false, rowBg: 20, jt: false, flashTop: false, tipHl: false, wide: false, glowTip: false, safeGfx: false, markers: 'circle', namesUniform: false, classes: {"drums-pulse": true, "mortar": true, "mortar-clear": true, "mortar-line": false, "mortar-extra": false, "mortar-extra-plus": true, "simple-fader": true, "vol-bg-transparent": true, "track-row-bg": true, "drums-flash-hl": true, "hide-vol-track": true, "track-pulse-a": true, "vol-banger": true, "lock-swap": true, "track-btn-lights": true, "track-btn-lights-pulse": true, "track-text-pulse-solid": true, "track-text-pulse-a": false, "night-invert": true, "failsafe-hl": false, "tape-from-fill": false, "tape-from-name": true, "tip-from-top": true, "notes-grayscale": false, "fill-decay-bg": false, "hide-tape": false, "live-layout": false, "low-contrast-rows": true, "track-pulse-solid": false, "vol-test-bg-4": true, "tape-from-logo": true}, sliders: {"satCeilingSlider": "60", "bgHueSlider": "267", "bgSatSlider": "39", "bgLightSlider": "9", "masterBrightSlider": "100", "mortarHeightSlider": "4", "topGlowSlider": "150", "trackGlowSlider": "50", "markerGlowSlider": "150", "fillGlowSlider": "300", "tipGlowSlider": "225", "volFillHeightSlider": "20", "volTipHeightSlider": "100", "simpleFaderWidthSlider": "8", "topColorHueSlider": "28", "flashSatSlider": "100", "lockBtnDarknessSlider": "20", "noteMarkerCircleSizeSlider": "40", "noteMarkerSizeRatioCircleSlider": "200", "emptyMarkerOpacityCircleSlider": "100", "emptyMarkerSizeCircleSlider": "14", "trackRowBgDarkenSlider": "100", "trackBtnShadeSlider": "0"}, fill: { low: '--highlight2-color', high: '#f32020', grad: true, swap: true, highOnly: true }, eq: { style: 'vert', colour: 'vhigh', opacity: 63, range: 1.4, glow: true, flashGlow: false, bgClear: true }, mnOp: 40 /* MODIFY note markers 40%, per direct request */, palette: 'club', name: 'CLUB' } /* CLUB, updated from the display snapshot (2026-10-27, incl. its EQ METER, clear song-name background and TAPE = LOGO COLOUR), per direct request — vol fill HIGHLIGHT 2 -> red, solid auto notes */ /* background lightness 9%, per direct request; was PENELOPE, before that DASHBOARD, before that KNIGHT FLYER — renamed per direct request */, // mode 4 is now "KNIGHT FLYER" (from the display snapshot, replacing the old mode 4, per direct request) — the old mode 4 on black, FADER TIP = PLAY COLOUR with TIP GLOW 225%, saturation ceiling 100, its colour scheme, and the same inverted logo/tape + light header text as NIGHT CITY
+  { perf: true,  ruler: false, bg0: true, rowBg: 0, jt: false, flashTop: false, tipHl: false, wide: false, glowTip: false, safeGfx: false, markers: 'circle', namesUniform: false, classes: {"drums-pulse": true, "mortar": true, "mortar-clear": true, "mortar-line": false, "mortar-extra": false, "mortar-extra-plus": true, "simple-fader": true, "vol-bg-transparent": true, "track-row-bg": true, "drums-flash-hl": true, "hide-vol-track": true, "track-pulse-a": true, "vol-banger": true, "lock-swap": true, "track-btn-lights": true, "track-btn-lights-pulse": true, "track-text-pulse-solid": true, "track-text-pulse-a": false, "night-invert": false, "failsafe-hl": false, "tape-from-fill": false, "tape-from-name": false, "tip-from-top": false, "notes-grayscale": false, "fill-decay-bg": false, "hide-tape": false, "live-layout": false, "low-contrast-rows": true, "track-pulse-solid": false, "vol-test-bg-4": true, "tape-from-logo": false}, sliders: {"fillGlowSlider": "0", "satCeilingSlider": "20", "bgHueSlider": "0", "bgSatSlider": "0", "bgLightSlider": "95", "masterBrightSlider": "105", "mortarHeightSlider": "4", "topGlowSlider": "150", "trackGlowSlider": "50", "markerGlowSlider": "150", "tipGlowSlider": "100", "volFillHeightSlider": "100", "volTipHeightSlider": "100", "simpleFaderWidthSlider": "8", "topColorHueSlider": "188", "flashSatSlider": "100", "lockBtnDarknessSlider": "20", "noteMarkerCircleSizeSlider": "40", "noteMarkerSizeRatioCircleSlider": "200", "emptyMarkerOpacityCircleSlider": "100", "emptyMarkerSizeCircleSlider": "16", "trackRowBgDarkenSlider": "100", "trackBtnShadeSlider": "0"}, fill: { low: '--neutral-top', high: 'white', grad: false, swap: true, highOnly: false }, eq: { style: 'vert', colour: 'vlow', opacity: 60, range: 1.4, glow: false, flashGlow: false, bgClear: false } /* 60%, per direct request */, palette: 'lcd', name: 'LCD' }, // "LCD" (was WASHOUT), updated from the display snapshot (2026-10-29), per direct request — near-white page, VOL BANGER on, swapped fill, low-contrast rows, VERT EQ, song name hidden
+  { perf: true,  ruler: false, bg0: false, rowBg: 20, jt: false, flashTop: true, tipHl: true, wide: false, glowTip: false, safeGfx: false, markers: 'circle', namesUniform: false, classes: {"drums-pulse": true, "mortar": true, "mortar-clear": true, "mortar-line": false, "mortar-extra": false, "mortar-extra-plus": true, "simple-fader": true, "vol-bg-transparent": false, "track-row-bg": true, "drums-flash-hl": true, "hide-vol-track": true, "track-pulse-a": true, "vol-banger": true, "lock-swap": true, "track-btn-lights": true, "track-btn-lights-pulse": true, "track-text-pulse-solid": true, "track-text-pulse-a": false, "night-invert": true, "failsafe-hl": false, "tape-from-fill": true, "tape-from-name": false, "tip-from-top": false, "notes-grayscale": false, "fill-decay-bg": false, "hide-tape": false, "live-layout": false, "low-contrast-rows": false, "track-pulse-solid": false, "vol-test-bg-4": true}, sliders: {"fillGlowSlider": "300", "satCeilingSlider": "20", "bgHueSlider": "249", "bgSatSlider": "41", "bgLightSlider": "12", "masterBrightSlider": "100", "mortarHeightSlider": "4", "topGlowSlider": "150", "trackGlowSlider": "50", "markerGlowSlider": "150", "tipGlowSlider": "225", "volFillHeightSlider": "20", "volTipHeightSlider": "100", "simpleFaderWidthSlider": "8", "topColorHueSlider": "191", "flashSatSlider": "100", "lockBtnDarknessSlider": "20", "noteMarkerCircleSizeSlider": "40", "noteMarkerSizeRatioCircleSlider": "200", "emptyMarkerOpacityCircleSlider": "75", "emptyMarkerSizeCircleSlider": "15", "trackRowBgDarkenSlider": "100", "trackBtnShadeSlider": "0"}, fill: { low: '--neutral-top', high: 'tape', grad: true, swap: false, highOnly: true }, eq: { opacity: 75 } /* EQ opacity 75%, per direct request */, palette: 'nyc', name: 'NYC' }, // "NYC", updated from the display snapshot (2026-10-24), per direct request — vol fill all in the tape colour, 20% high, glow 300%
+  { perf: true,  ruler: false, bg0: true, jt: false, tipHl: true, glowTip: true, wide: false, classes: { 'mortar': true, 'mortar-extra-plus': true /* MORTAR = EXTRA PLUS, per direct request */, 'mortar-extra': false, 'notes-grayscale': true, 'failsafe-hl': false }, sliders: {"satCeilingSlider": "20", "noteMarkerCircleSizeSlider": "49", "noteMarkerSizeRatioCircleSlider": "101", "volFillHeightSlider": "100"}, fill: { grad: true } /* VOL FILL GRADIENT on, per direct request */, eq: { opacity: 80 } /* EQ 80%, per direct request */, palette: 'cartoon', name: 'EMILY' }, // mode 11 "CARTOON", from the display snapshot, per direct request (+ NOTE MARKERS GRAYSCALE) — mode 3 with JUST TRACK off (fill 60%), WIDE METER off, FADER TIP = PLAY COLOUR on, its own note-marker sizes and colour scheme
+  { perf: true,  ruler: false, bg0: true, rowBg: 0, jt: false, flashTop: false, tipHl: true, wide: false, glowTip: false, safeGfx: false, markers: 'circle', namesUniform: false, classes: {"drums-pulse": true, "mortar": true, "mortar-clear": true, "mortar-line": false, "mortar-extra": false, "mortar-extra-plus": true, "simple-fader": true, "vol-bg-transparent": true, "track-row-bg": true, "drums-flash-hl": true, "hide-vol-track": true, "track-pulse-a": true, "vol-banger": true, "lock-swap": true, "track-btn-lights": true, "track-btn-lights-pulse": true, "track-text-pulse-solid": true, "track-text-pulse-a": false, "night-invert": true, "failsafe-hl": false, "tape-from-fill": true, "tape-from-name": false, "tip-from-top": false, "notes-grayscale": true, "fill-decay-bg": false, "hide-tape": false, "live-layout": false, "low-contrast-rows": false, "track-pulse-solid": false, "vol-test-bg-4": true, "tape-from-logo": false}, sliders: {"fillGlowSlider": "0", "satCeilingSlider": "20", "bgHueSlider": "212", "bgSatSlider": "64", "bgLightSlider": "13", "masterBrightSlider": "100", "mortarHeightSlider": "4", "topGlowSlider": "150", "trackGlowSlider": "50", "markerGlowSlider": "150", "tipGlowSlider": "225", "volFillHeightSlider": "100", "volTipHeightSlider": "100", "simpleFaderWidthSlider": "8", "topColorHueSlider": "202", "flashSatSlider": "100", "lockBtnDarknessSlider": "20", "noteMarkerCircleSizeSlider": "49", "noteMarkerSizeRatioCircleSlider": "101", "emptyMarkerOpacityCircleSlider": "100", "emptyMarkerSizeCircleSlider": "8", "trackRowBgDarkenSlider": "100", "trackBtnShadeSlider": "0"}, fill: { low: '--neutral-top', high: 'white', grad: false, swap: false, highOnly: false }, eq: { style: 'vert', colour: 'vhigh', opacity: 60, range: 1.4, glow: false, flashGlow: true, bgClear: true } /* 60%, per direct request */, palette: 'twilight', name: 'TWILIGHT' }, // "TWILIGHT", replaced with the display snapshot (2026-10-27 23:22), per direct request — deep navy, grey notes, VERT EQ (FILL HIGH + PLAY FLASH GLOW), clear song-name background, song name hidden
+  // MOND removed, per direct request (with square note markers)
+  { perf: true,  ruler: false, bg0: true, jt: false, tipHl: false, glowTip: true, wide: false, markers: 'circle', namesUniform: false, classes: { 'mortar': true, 'mortar-clear': true, 'mortar-line': false, 'mortar-extra': false, 'mortar-extra-plus': true, 'lock-swap': false, 'failsafe-hl': false, 'track-btn-lights': true /* DON'T PULSE on, per direct request */, 'track-btn-lights-pulse': false, 'track-text-pulse-a': true, 'track-text-pulse-solid': false }, sliders: {"satCeilingSlider": "20", "mortarHeightSlider": "4", "trackRowBgDarkenSlider": "0", "noteMarkerCircleSizeSlider": "40", "noteMarkerSizeRatioCircleSlider": "200", "emptyMarkerOpacityCircleSlider": "15", "fillGlowSlider": "0"}, palette: 'baseline', eq: { colour: 'vlow', style: 'bars' /* was LINE (removed) */, bgClear: true /* LINE EQ on a clear song-name background, per direct request */ } /* EQ METER in FILL LOW, per direct request */, name: 'BASELINE' }, // mode 11 "BASELINE", from the display snapshot, per direct request — replaces BIGGY: clear 6px MORTAR, SOLID track names, GLOW ON FADER TIP ONLY, no WIDE METER / lights / NEW INST / FAILSAFE, its colour scheme
+  // LATE removed, per direct request — was: { perf: true,  ruler: false, bg0: false, rowBg: 20, jt: false, flashTop: true, tipHl: true, wide: true, glowTip: false, safeGfx: false, markers: 'square', classes: {"drums-pulse": true, "mortar": true, "mortar-clear": true, "mortar-line": false, "mortar-extra": false, "mortar-extra-plus": true, "simple-fader": true, "vol-bg-transparent": true, "track-row-bg": true, "drums-flash-hl": true, "hide-vol-track": true, "track-pulse-a": true, "vol-banger": true, "lock-swap": true, "track-btn-lights": true, "track-btn-lights-pulse": true, "track-text-pulse-solid": true, "track-text-pulse-a": false, "night-invert": true, "failsafe-hl": false, "tape-from-fill": true, "tape-from-name": false, "tip-from-top": false, "notes-grayscale": false, "fill-decay-bg": false, "hide-tape": false, "live-layout": false, "low-contrast-rows": false}, sliders: {"satCeilingSlider": "20", "bgHueSlider": "189", "bgSatSlider": "20", "bgLightSlider": "20", "masterBrightSlider": "100", "mortarHeightSlider": "4", "topGlowSlider": "150", "trackGlowSlider": "50", "markerGlowSlider": "150", "fillGlowSlider": "150", "tipGlowSlider": "225", "volFillHeightSlider": "60", "volTipHeightSlider": "100", "simpleFaderWidthSlider": "8", "topColorHueSlider": "309", "flashSatSlider": "100", "lockBtnDarknessSlider": "20", "noteMarkerCircleSizeSlider": "40", "noteMarkerSizeRatioCircleSlider": "200", "emptyMarkerOpacityCircleSlider": "75", "emptyMarkerSizeCircleSlider": "15", "trackRowBgDarkenSlider": "100", "trackBtnShadeSlider": "0"}, palette: 'late', name: 'LATE' }, // "LATE", from the display snapshot, per direct request
+  { perf: true,  ruler: false, bg0: false, rowBg: 0, jt: false, flashTop: false, tipHl: false, wide: false, glowTip: false, safeGfx: false, markers: 'circle', namesUniform: true, classes: {"drums-pulse": true, "mortar": true, "mortar-clear": true, "mortar-line": false, "mortar-extra": false, "mortar-extra-plus": true, "simple-fader": true, "vol-bg-transparent": true, "track-row-bg": true, "drums-flash-hl": false, "hide-vol-track": true, "track-pulse-a": false, "vol-banger": true, "lock-swap": true, "track-btn-lights": true, "track-btn-lights-pulse": true, "track-text-pulse-solid": true, "track-text-pulse-a": false, "night-invert": true, "failsafe-hl": false, "tape-from-fill": true, "tape-from-name": false, "tip-from-top": false, "notes-grayscale": false, "fill-decay-bg": false, "hide-tape": false, "live-layout": false, "low-contrast-rows": true, "track-pulse-solid": true, "vol-test-bg-4": true}, sliders: {"fillGlowSlider": "300", "satCeilingSlider": "20", "bgHueSlider": "286", "bgSatSlider": "19", "bgLightSlider": "13", "masterBrightSlider": "100", "mortarHeightSlider": "4", "topGlowSlider": "150", "trackGlowSlider": "50", "markerGlowSlider": "150", "tipGlowSlider": "225", "volFillHeightSlider": "100", "volTipHeightSlider": "100", "simpleFaderWidthSlider": "10", "topColorHueSlider": "50", "flashSatSlider": "100", "lockBtnDarknessSlider": "20", "noteMarkerCircleSizeSlider": "49", "noteMarkerSizeRatioCircleSlider": "101", "emptyMarkerOpacityCircleSlider": "100", "emptyMarkerSizeCircleSlider": "8", "trackRowBgDarkenSlider": "100", "trackBtnShadeSlider": "0"}, fill: { low: '--highlight2-color', high: 'tape', grad: true, swap: false, highOnly: true }, eq: { style: 'leds', colour: 'vhigh', opacity: 40, range: 1.4, glow: false, flashGlow: false, bgClear: true } /* 40% (was 25%), per direct request */, palette: 'console', name: 'CONSOLE' } /* EQ opacity 75%, per direct request */, // "CONSOLE", updated from the display snapshot (2026-10-26, incl. its EQ METER + clear song-name background), per direct request
+  { perf: true,  ruler: false, bg0: true, jt: false, tipHl: false, glowTip: true, wide: false, markers: 'circle', namesUniform: false, classes: { 'mortar': true, 'mortar-clear': true, 'mortar-line': false, 'mortar-extra': false, 'mortar-extra-plus': true, 'lock-swap': true, 'failsafe-hl': false, 'track-btn-lights': false, 'track-btn-lights-pulse': false, 'hide-tape': true, 'live-layout': true }, sliders: {"satCeilingSlider": "20", "mortarHeightSlider": "4", "trackRowBgDarkenSlider": "0", "noteMarkerCircleSizeSlider": "40", "noteMarkerSizeRatioCircleSlider": "200"}, palette: 'baseline', wild: false, batterySaver: true, count: true, liveOnly: true, fill: { grad: false } /* vol fill gradient OFF in LIVE, per direct request */, name: 'LIVE' }, // mode 9 "LIVE", per direct request — BASELINE plus: tape graphics hidden, big key/tempo/count layout, WILD off, and BATTERY SAVER on — which itself covers glow off, all track-button / name / asterisk pulsing off and reverb off (those used to be set here as well; the duplicates were removed, per direct request)
+  { perf: true,  ruler: false, bg0: false, rowBg: 0, jt: false, flashTop: false, tipHl: true, wide: false, glowTip: false, safeGfx: false, markers: 'circle', namesUniform: false, classes: {"drums-pulse": true, "mortar": true, "mortar-clear": true, "mortar-line": false, "mortar-extra": false, "mortar-extra-plus": true, "simple-fader": true, "vol-bg-transparent": true, "track-row-bg": true, "drums-flash-hl": true, "hide-vol-track": true, "track-pulse-a": true, "vol-banger": true, "lock-swap": true, "track-btn-lights": false, "track-btn-lights-pulse": false, "track-text-pulse-solid": true, "track-text-pulse-a": false, "night-invert": true, "failsafe-hl": false, "tape-from-fill": true, "tape-from-name": false, "tip-from-top": false, "notes-grayscale": true, "fill-decay-bg": false, "hide-tape": false, "live-layout": false, "low-contrast-rows": false, "track-pulse-solid": false, "vol-test-bg-4": true, "tape-from-logo": true}, sliders: {"fillGlowSlider": "0", "satCeilingSlider": "20", "bgHueSlider": "120", "bgSatSlider": "19", "bgLightSlider": "13", "masterBrightSlider": "100", "mortarHeightSlider": "4", "topGlowSlider": "150", "trackGlowSlider": "50", "markerGlowSlider": "150", "tipGlowSlider": "225", "volFillHeightSlider": "100", "volTipHeightSlider": "100", "simpleFaderWidthSlider": "8", "topColorHueSlider": "233", "flashSatSlider": "100", "lockBtnDarknessSlider": "20", "noteMarkerCircleSizeSlider": "49", "noteMarkerSizeRatioCircleSlider": "101", "emptyMarkerOpacityCircleSlider": "100", "emptyMarkerSizeCircleSlider": "8", "trackRowBgDarkenSlider": "100", "trackBtnShadeSlider": "0"}, fill: { low: '--neutral-top', high: 'white', grad: true, swap: false, highOnly: false }, eq: { style: 'vert', colour: 'vlow', opacity: 100, range: 1.4, glow: false, flashGlow: false, bgClear: true }, palette: 'goth', name: 'GOTH' }, // "GOTH", a new mode from the display snapshot (2026-10-27), per direct request — dark green-black, grey notes, VERT EQ METER with the song name hidden
+  { perf: true,  ruler: false, bg0: true, jt: false, tipHl: false, glowTip: true, wide: false, markers: 'circle', namesUniform: false, classes: { 'mono': true, 'mortar': true, 'mortar-clear': true, 'mortar-line': false, 'mortar-extra': false, 'mortar-extra-plus': true, 'lock-swap': false, 'failsafe-hl': false, 'track-btn-lights': true, 'track-btn-lights-pulse': false, 'track-text-pulse-a': true, 'track-text-pulse-solid': false, 'notes-grayscale': false }, sliders: {"satCeilingSlider": "0", "mortarHeightSlider": "4", "trackRowBgDarkenSlider": "0", "noteMarkerCircleSizeSlider": "40", "noteMarkerSizeRatioCircleSlider": "200", "emptyMarkerOpacityCircleSlider": "15", "fillGlowSlider": "0"}, palette: 'mono', eq: { colour: 'flash' /* PLAY FLASH = black in MONO (FILL LOW was white on white — the EQ vanished), per direct report */, style: 'bars' /* was LINE (removed) */, bgClear: true, opacity: 100 }, name: 'MONO' }, // "MONO", per direct request: everything grayscale, all text / borders / graphics black (only reached from the rainbow icon — WILD's random jumps skip it)
+  { perf: true,  ruler: false, bg0: true, jt: false, tipHl: false, glowTip: true, wide: false, markers: 'circle', namesUniform: false, classes: { 'gray-mode': true, 'mortar': true, 'mortar-clear': true, 'mortar-line': false, 'mortar-extra': false, 'mortar-extra-plus': true, 'lock-swap': false, 'failsafe-hl': false, 'track-btn-lights': true, 'track-btn-lights-pulse': false, 'track-text-pulse-a': true, 'track-text-pulse-solid': false, 'notes-grayscale': true }, sliders: {"satCeilingSlider": "0", "mortarHeightSlider": "4", "trackRowBgDarkenSlider": "0", "noteMarkerCircleSizeSlider": "40", "noteMarkerSizeRatioCircleSlider": "200", "emptyMarkerOpacityCircleSlider": "15", "fillGlowSlider": "0"}, palette: 'gray', eq: { colour: 'vlow', style: 'bars' /* was LINE (removed) */, bgClear: true }, name: 'GRAY' }, // "GRAY" — the first MONO (everything grayscale, black text / borders / graphics), kept under a new name, per direct request
 ];
 // Colour schemes captured from DISPLAY SNAPSHOTs, applied by display modes
 // that name one (m.palette). Applied once on entering the mode; WILD / +
@@ -26224,16 +26131,6 @@ function _applyRainbowState(m) {
   if (!b.contains('safe-gfx') && m.classes) ['track-btn-lights', 'track-btn-lights-pulse'].forEach(c => { if (c in m.classes) b.toggle(c, !!m.classes[c]); });
   { const tfl = document.getElementById('tapeFromLogoToggle'); if (tfl) tfl.checked = b.contains('tape-from-logo'); } // a mode can switch TAPE = LOGO COLOUR (CLUB)
   { const tl = document.getElementById('trackBtnLightsToggle'); if (tl) tl.checked = b.contains('track-btn-lights'); const tp = document.getElementById('trackBtnLightsPulseToggle'); if (tp) tp.checked = b.contains('track-btn-lights-pulse'); }
-  // NOTE MARKER STYLE per mode (m.markers = 'square' | 'circle'), remembered/restored — through setNoteMarkersCircle so the
-  // per-style ruler thickness etc. follow. Then m.rulerThick (TIME RULER THICKNESS px) is applied on top, since the style
-  // change resets thickness to its own default.
-  if (m.markers !== undefined) {
-    if (window._markersBeforeMode === undefined) window._markersBeforeMode = b.contains('note-markers-circle');
-    if (typeof setNoteMarkersCircle === 'function' && b.contains('note-markers-circle') !== (m.markers === 'circle')) setNoteMarkersCircle(m.markers === 'circle');
-  } else if (window._markersBeforeMode !== undefined) {
-    const was = window._markersBeforeMode; window._markersBeforeMode = undefined;
-    if (typeof setNoteMarkersCircle === 'function' && b.contains('note-markers-circle') !== was) setNoteMarkersCircle(was);
-  }
   if (m.rulerThick !== undefined) _setSl('timeRulerThicknessSlider', String(m.rulerThick));
   // TRACK NAMES = SOLID per mode (m.namesUniform), remembered/restored like the others
   if (m.namesUniform !== undefined) {
@@ -26253,7 +26150,6 @@ function _applyRainbowState(m) {
     const tl = document.getElementById('trackBtnLightsToggle'); if (tl) tl.checked = b.contains('track-btn-lights');
     const tlp = document.getElementById('trackBtnLightsPulseToggle'); if (tlp) tlp.checked = b.contains('track-btn-lights-pulse');
     if (m.batterySaver && !window._batterySaverOn && typeof toggleBatterySaver === 'function') { toggleBatterySaver(); window._modeBatteryOn = true; }
-    const ljs = document.getElementById('markerLeftJustifySquaresToggle'); if (ljs) ljs.checked = b.contains('marker-left-justify-squares');
     const gl = document.getElementById('glowsOnToggle'); if (gl && !b.contains('menu-open')) gl.checked = !b.contains('no-glow'); // a menu closing re-applies GLOWS from this box, so it must follow the mode
     const fxp = document.getElementById('fxReverbPulseToggle'); if (fxp) fxp.checked = !b.contains('no-fx-reverb-pulse');
     { const tp = document.querySelector(`input[name="trackPulseMode"][value="${b.contains('track-pulse-a') ? 'a' : 'solid'}"]`); if (tp) tp.checked = true; }
@@ -26441,8 +26337,8 @@ function _resetToBootState() {
 // MARKERS = ASTERISKS and the rest of the marker tuning controls). Both
 // always mirrored here so either one reflects the true current state
 // regardless of which was used most recently.
-function setNoteMarkersCircle(on) {
-  document.body.classList.toggle('note-markers-circle', !!on);
+function setNoteMarkersCircle(on) { /* SQUARE MARKERS ARE GONE, per direct request ('ditch the MOND display mode and any code to do with square note markers'): always circles */
+  document.body.classList.add('note-markers-circle'); on = true;
   const pill = document.getElementById('markerStyleToggle'); if (pill) pill.checked = !!on;
   const devCb = document.getElementById('noteMarkersCircleToggle'); if (devCb) devCb.checked = !!on;
   if (typeof _applyCircleRulerOpacity === 'function') _applyCircleRulerOpacity(); // TIME RULER OPACITY 50% in circle mode while the ruler is on — see setTimeRuler
@@ -26454,7 +26350,7 @@ function setNoteMarkersCircle(on) {
 // fine-tuning in between but each mode always comes back to its own value.
 function _applyMarkerModeRulerThickness() {
   if (typeof setTimeRulerThickness !== 'function') return;
-  setTimeRulerThickness(document.body.classList.contains('note-markers-circle') ? 1 : 2); // square mode 2px (was 4px), per direct request
+  setTimeRulerThickness(1); // (circles only now)
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _applyMarkerModeRulerThickness, { once: true });
 else _applyMarkerModeRulerThickness();
@@ -26478,7 +26374,6 @@ function toggleDevTab() {
 // without the other. Purely CSS-driven (see the matching
 // body.marker-left-justify-squares / body.marker-left-justify-circles
 // rules) — these just flip the body classes those rules key off of.
-function setMarkerLeftJustifySquares(on) { document.body.classList.toggle('marker-left-justify-squares', !!on); }
 function setMarkerLeftJustifyCircles(on) { document.body.classList.toggle('marker-left-justify-circles', !!on); }
 function setRandBtnFf(on) { document.body.classList.toggle('rand-btn-ff', !!on); const c = document.getElementById('randBtnFfToggle'); if (c) c.checked = !!on; }
 function setRandBtnAsterisk(on) { document.body.classList.toggle('rand-btn-asterisk', !!on); }
@@ -26502,13 +26397,6 @@ function setNoteMarkerCircleSize(v) {
 // marker at S% of cell width, inset = (100-S)/2. Default 76 reproduces
 // the 12% inset that was already in effect, so nothing changes visually
 // until this is touched.
-function setSquareMarkerSize(v) {
-  const inset = (100 - (+v)) / 2;
-  document.documentElement.style.setProperty('--note-marker-square-inset', inset + '%');
-  const readout = document.getElementById('squareMarkerSizeReadout');
-  if (readout) readout.textContent = v + '%';
-  _recomputeMarkerTierInsets(); // square ratio tiers (soft/legato) are derived from this same base inset
-}
 // NOTE MARKER SIZE RATIO (SETTINGS slider, 0-100) — how much smaller the
 // smaller tiers (empty/soft/legato-tail) are relative to the accent
 // marker. 100 = current fixed proportions (90%/80%/65% of accent). 0 =
@@ -26589,17 +26477,6 @@ function _recomputeMarkerTierInsets() {
     document.documentElement.style.setProperty(`--marker-${t.name}-inset-circle`, insetCircle + '%');
   });
 }
-function setEmptyMarkerSizeSquare(v) {
-  window._emptyMarkerSizePctSquare = +v;
-  _recomputeMarkerTierInsets();
-  const readout = document.getElementById('emptyMarkerSizeSquareReadout');
-  if (readout) readout.textContent = v + '%';
-}
-function setEmptyMarkerOpacitySquare(v) {
-  document.documentElement.style.setProperty('--empty-marker-opacity', (+v) / 100);
-  const readout = document.getElementById('emptyMarkerOpacitySquareReadout');
-  if (readout) readout.textContent = v + '%';
-}
 function setEmptyMarkerSizeCircle(v) {
   window._emptyMarkerSizePctCircle = +v;
   _recomputeMarkerTierInsets();
@@ -26609,12 +26486,6 @@ function setEmptyMarkerSizeCircle(v) {
 function setEmptyMarkerOpacityCircle(v) {
   document.documentElement.style.setProperty('--empty-marker-opacity-circle', (+v) / 100);
   const readout = document.getElementById('emptyMarkerOpacityCircleReadout');
-  if (readout) readout.textContent = v + '%';
-}
-function setNoteMarkerSizeRatioSquare(v) {
-  window._markerSizeRatioSquare = +v;
-  _recomputeMarkerTierInsets();
-  const readout = document.getElementById('noteMarkerSizeRatioSquareReadout');
   if (readout) readout.textContent = v + '%';
 }
 function setNoteMarkerSizeRatioCircle(v) {
