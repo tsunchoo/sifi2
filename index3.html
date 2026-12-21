@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-21 19:13:40 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-21 20:22:52 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3341,7 +3341,7 @@ html body.mono:not(#_m1):not(#_m2):not(#_m3):not(#_m4):not(#_m5):not(#_m6) #samp
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-21 19:13:40 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-21 20:22:52 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7556,7 +7556,7 @@ function _bassGuard() { const ft = t => { try { return !!(window._fourTrack && w
 setInterval(() => { try { _bassGuard(); } catch (e) {} }, 400);
 function _askYesNo(msg, yes, no, cb) { try { document.getElementById('askYN')?.remove(); } catch (e) {} const b = document.createElement('div'); b.id = 'askYN';
   b.innerHTML = `<div class="ayn-box"><div class="ayn-msg"></div><div class="ayn-btns"><button type="button" class="ayn-no"></button><button type="button" class="ayn-yes"></button></div></div>`;
-  b.querySelector('.ayn-msg').textContent = msg; b.querySelector('.ayn-yes').textContent = yes; b.querySelector('.ayn-no').textContent = no;
+  b.querySelector('.ayn-msg').textContent = _wrap4(msg); b.querySelector('.ayn-msg').style.whiteSpace = 'pre-line'; b.querySelector('.ayn-yes').textContent = yes; b.querySelector('.ayn-no').textContent = no;
   const done = v => { b.remove(); try { cb(v); } catch (e) {} }; b.addEventListener('pointerdown', e => e.stopPropagation()); b.addEventListener('click', e => { e.stopPropagation(); if (e.target === b) done(false); });
   b.querySelector('.ayn-yes').addEventListener('click', e => { e.stopPropagation(); done(true); }); b.querySelector('.ayn-no').addEventListener('click', e => { e.stopPropagation(); done(false); }); document.body.appendChild(b); }
 const SAMP_COUNT_MAX = 12; // AT MOST 12 SAMPLES (was 8), per direct request — delete one (SAMPLES window trashcan, or DELETE + RE-RECORD) to make room
@@ -18496,14 +18496,18 @@ let _tapeSavedToastTimer = null;
 // Small notice box (same look as the TAPE SAVED toast) — used for AUTO MODE
 // ON / AUTO MODE OFF, per direct request. Shows for ~1.4s then fades.
 let _noticeTimer = null;
+/* MESSAGES BREAK EVERY 4 WORDS, per direct request (long ones ran off the screen): a new line after every 4th word — words joined by a
+   dash or a dot (e.g. 'TOO HOT (VOICES)', '—') stay with their neighbours as they are. Existing line breaks are kept. */
+function _wrap4(t) { return String(t == null ? '' : t).split('\n').map(line => { const w = line.trim().split(/\s+/).filter(Boolean), out = []; let c = 0, cur = [];
+  for (const x of w) { cur.push(x); if (!/^[—–\-·•|]$/.test(x)) c++; if (c >= 4) { out.push(cur.join(' ')); cur = []; c = 0; } } if (cur.length) { if (out.length && cur.every(x => /^[—–\-·•|]$/.test(x))) out[out.length - 1] += ' ' + cur.join(' '); else out.push(cur.join(' ')); } return out.join('\n'); }).join('\n'); }
 function _showNotice(text, ms) {
   let el = document.getElementById('_noticeToast');
   if (!el) {
     el = document.createElement('div'); el.id = '_noticeToast';
-    el.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#111;color:#fff;padding:14px 28px;border-radius:6px;font-family:"DM Sans",sans-serif;font-weight:700;letter-spacing:1px;font-size:0.95rem;text-align:center;z-index:9999;pointer-events:none;transition:opacity 0.35s ease;white-space:nowrap;';
+    el.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#111;color:#fff;padding:14px 28px;border-radius:6px;font-family:"DM Sans",sans-serif;font-weight:700;letter-spacing:1px;font-size:0.95rem;text-align:center;z-index:9999;pointer-events:none;transition:opacity 0.35s ease;white-space:pre;line-height:1.35;max-width:92vw;';
     document.body.appendChild(el);
   }
-  el.textContent = text;
+  el.textContent = _wrap4(text);
   clearTimeout(_noticeTimer);
   el.style.opacity = '1'; el.style.display = 'block';
   _noticeTimer = setTimeout(() => { el.style.opacity = '0'; _noticeTimer = setTimeout(() => { el.style.display = 'none'; }, 380); }, ms || 1400);
@@ -24599,7 +24603,7 @@ function playAmalgamStep(isAccent, time, tr, durSec) {
     try { window._micRelease(); } catch (e) {} _recBadge(msg || null, msg ? 'err' : null, msg ? 2200 : 0); _sampResume(r); }
   /* THE BADGE — big and in the middle of the screen, so it's always clear what the recorder is doing */
   function _recBadge(txt, kind, ms) { let b = document.getElementById('recBadge'); if (!b) { b = document.createElement('div'); b.id = 'recBadge'; document.body.appendChild(b); }
-    clearTimeout(window._recBadgeT); if (!txt) { b.className = ''; return; } b.textContent = txt; b.className = 'on' + (kind ? ' ' + kind : '');
+    clearTimeout(window._recBadgeT); if (!txt) { b.className = ''; return; } b.textContent = _wrap4(txt); b.style.whiteSpace = 'pre'; b.className = 'on' + (kind ? ' ' + kind : '');
     if (ms) window._recBadgeT = setTimeout(() => { b.className = ''; }, ms); }
   window._recBadge = _recBadge;
   function _sampStop() {
