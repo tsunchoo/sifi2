@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-22 03:08:44 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-22 03:22:36 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3054,6 +3054,9 @@ html body #sampFx input.sfx-smoff.sfx-smoff::-webkit-slider-runnable-track { hei
 html body #sampFx input.sfx-smoff.sfx-smoff::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 26px; margin-top: -11px; border-radius: 4px; background: #f8ff00; border: 2px solid #111; box-shadow: 0 0 0 2px #f8ff00, 0 1px 4px rgba(0,0,0,0.5); }
 html body #sampFx input.sfx-smoff.sfx-smoff::-moz-range-track { height: 4px; border-radius: 2px; background: rgba(255,255,255,0.35); }
 html body #sampFx input.sfx-smoff.sfx-smoff::-moz-range-thumb { width: 14px; height: 24px; border-radius: 4px; background: #f8ff00; border: 2px solid #111; }
+/* the DRUMS menu's effect row — six to the row, same height as the row above */
+#beatFxRow { display: flex; gap: 6px; } #beatFxRow .track-ctrl-icon-btn { flex: 1; min-width: 0; height: 40px; padding: 0; font: 800 0.72rem/1 'DM Sans', sans-serif; letter-spacing: 0.5px; }
+#beatFxRow .track-ctrl-icon-btn.on { background: #111 !important; color: #fff !important; }
 </style>
   <link rel="icon" type="image/png" href="graphics/favicon.png?v=20261203">
   <link rel="apple-touch-icon" href="graphics/apple-touch-icon.png?v=20261203"> <!-- the WHITE Si•Fi icon, per direct request: the files live in graphics/ now (the old root path was 404ing, so the phone fell back to the manifest's orange S — that's replaced with the same white icon too) -->
@@ -3353,7 +3356,7 @@ html body #sampFx input.sfx-smoff.sfx-smoff::-moz-range-thumb { width: 14px; hei
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-22 03:08:44 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-22 03:22:36 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -3530,6 +3533,9 @@ html body #sampFx input.sfx-smoff.sfx-smoff::-moz-range-thumb { width: 14px; hei
       <button class="shift-btn" id="beatCtrlShift"><span class="beat-offset-glyph">&lt;</span></button>
       <button class="track-ctrl-icon-btn fx-btn" id="beatCtrlFx">FX</button>
       <button class="track-ctrl-icon-btn rand-btn" id="beatCtrlRand">A</button>
+    </div>
+    <div class="beat-ctrl-row beat-fx-row" id="beatFxRow" style="margin-top:-6px;margin-bottom:12px;"><!-- the sample window's effect buttons, per direct request -->
+      <button type="button" class="track-ctrl-icon-btn" data-fx="en" onclick="_beatFxBtnToggle('en')">EN</button><button type="button" class="track-ctrl-icon-btn" data-fx="smsh" onclick="_beatFxBtnToggle('smsh')">SMSH</button><button type="button" class="track-ctrl-icon-btn" data-fx="dl" onclick="_beatFxBtnToggle('dl')">DL</button><button type="button" class="track-ctrl-icon-btn" data-fx="ds" onclick="_beatFxBtnToggle('ds')">DS</button><button type="button" class="track-ctrl-icon-btn" data-fx="bc" onclick="_beatFxBtnToggle('bc')">BC</button><button type="button" class="track-ctrl-icon-btn" data-fx="rv" onclick="_beatFxBtnToggle('rv')">RV</button>
     </div>
     <div class="beat-type-menu-grid">
       <div class="beat-type-item" data-beat="disco">DISCO</div>
@@ -7602,7 +7608,7 @@ function _sampAddTrack(S) {
   // goes on a track that isn't a sample yet — the oldest sample is only replaced once all six are samples.
   const tier = tr => { const k = trackInstruments[tr], g = INSTRUMENTS[k] && INSTRUMENTS[k].group; if (window._sampConvTr && window._sampConvTr[tr] === k) return 5; /* (a track CONVERTED from a sample (→) is kept — only used once there's nothing else, per direct report: a new take went over one) */ if (_BASS_KEYS_FOR_TRIM.has(k)) return 4; if (TONAL_KEYS.has(k)) return LEAD_INSTRUMENT_KEYS.has(k) ? 3 : 2; return g === 'kit' ? 1 : 0; };
   const idle = tr => (grid[tr].some(v => v > 0) && !trackMuted[tr]) ? 1 : 0; // (muted / empty ones first within each group)
-  let cands = []; const conv = tr => !!(window._sampConvTr && window._sampConvTr[tr] === trackInstruments[tr]); for (let tr = 0; tr < top; tr++) { if (!ok(tr) || _isSampKey(trackInstruments[tr]) || conv(tr)) continue; cands.push(tr); }
+  let cands = []; const conv = tr => !!(window._sampConvTr && window._sampConvTr[tr] === trackInstruments[tr]); for (let tr = 0; tr < top; tr++) { if (!ok(tr) || _isSampKey(trackInstruments[tr]) || conv(tr) || _BASS_KEYS_FOR_TRIM.has(trackInstruments[tr])) continue; cands.push(tr); } /* THE BASS IS NEVER TAKEN for a new take, per direct report (a recording replaced the bass — with 4 tracks and a drum beat holding 2 or 3 of them, the bass was often the only one left): no other track free → it goes to the SAMPLES bank */
   cands.sort((a, b) => (tier(a) - tier(b)) || (idle(a) - idle(b)) || (b - a));
   let tr = -1; { const eo = (window._sampEmptyOrder || []).filter(t => ok(t) && trackInstruments[t] === 'samp0'); if (eo.length) tr = eo[eo.length - 1]; if (tr < 0) for (let t = 0; t < top; t++) if (ok(t) && trackInstruments[t] === 'samp0') { tr = t; break; } } // an EMPTY SAMPLE slot (a swiped-away sample) first
   if (tr < 0) tr = cands.length ? cands[0] : -1;
@@ -7836,7 +7842,8 @@ function _smshOn(tr) { const k = trackInstruments[tr]; if (_isSampKey(k) && k !=
 function _smOffOf(tr) { const k = trackInstruments[tr]; if (_isSampKey(k) && k !== 'samp0') { const S = _sampOf(tr); return (S && S.smOff) || 0; } return (window._trackSmOff && window._trackSmOff[tr]) || 0; }
 function _bassAudible() { const ft = t => { try { return !!(window._fourTrack && window._ftOff && window._ftOff(t)); } catch (e) { return false; } };
   for (let t = 0; t < NUM_TRACKS; t++) if (!trackMuted[t] && !ft(t) && _BASS_KEYS_FOR_TRIM.has(trackInstruments[t]) && grid[t].some(v => v > 0)) return true; return false; }
-function _smshDuck(t, fromBass) { const G = window._smshGains; if (!G || !ctx) return; if (!fromBass && _bassAudible()) return; /* (the KICK only drives it when no bass is playing) */
+function _smshDuck(t, fromBass) { if (fromBass && window._beatSmshOn) { const n = window._beatSmshGain; if (n && ctx && n.context === ctx) { let sd = 0.136; try { sd = stepDuration(); } catch (e) {} const t0 = Math.max(ctx.currentTime + 0.002, t), p = n.gain; try { p.cancelScheduledValues(t0); p.setValueAtTime(p.value > 0.02 ? Math.min(1, p.value) : 1, t0); p.linearRampToValueAtTime(0.03, t0 + 0.006); p.setValueAtTime(0.03, t0 + sd * 0.45); p.setTargetAtTime(1, t0 + sd * 0.45, sd * 0.55); } catch (e) {} } } /* (the DRUMS' SMSH: the bass ducks them) */
+  const G = window._smshGains; if (!G || !ctx) return; if (!fromBass && _bassAudible()) return; /* (the KICK only drives it when no bass is playing) */
   let sd = 0.136; try { sd = stepDuration(); } catch (e) {}
   for (let tr = 0; tr < NUM_TRACKS; tr++) { const n = G[tr]; if (!n || n.context !== ctx || !_smshOn(tr)) continue; const off = _smOffOf(tr) / 1000;
     const t0 = Math.max(ctx.currentTime + 0.002, t + off), p = n.gain; try { p.cancelScheduledValues(t0); p.setValueAtTime(p.value > 0.02 ? Math.min(1, p.value) : 1, t0); } catch (e) {}
@@ -19118,6 +19125,7 @@ function updateRecordModeUI() {
 // phone's recording (MP4 / WebM) is decoded and re-encoded as a 192kbps stereo MP3 right here, in steps so the screen keeps moving (the
 // BOUNCING box counts up); the MP3 is what's shared / saved and the original is dropped. If anything fails, the original goes instead.
 async function _recToMp3(blob, name, prog) {
+  if (blob.size > 5 * 1024 * 1024) throw new Error('too long for MP3'); /* (a long take — over ~5 minutes — stays MP4: turning it into an MP3 needs too much memory on a phone, and could crash it) */
   if (!window.lamejs) { const el = document.getElementById('lameSrc'); if (!el) throw new Error('no encoder'); (0, eval)(el.textContent); }
   const ab = await blob.arrayBuffer(); const dctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
   const buf = await new Promise((res, rej) => { try { const p = dctx.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); } catch (e) { rej(e); } });
@@ -19412,6 +19420,7 @@ async function _recSafeOfferRecovery() {
   const all = await _recSafeAll(); if (!all.length) return;
   const recs = {}; all.forEach(c => { (recs[c.rec] = recs[c.rec] || []).push(c); });
   const ids = Object.keys(recs).filter(id => !(_mediaRecorder && _recArmed)); if (!ids.length) return;
+  if (document.getElementById('_recRecoverBar')) return; /* (never two bars on top of each other) */
   const bar = document.createElement('div'); bar.id = '_recRecoverBar';
   bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:400;background:#111;color:#fff;padding:12px 14px;border-radius:8px;font-family:"DM Sans",sans-serif;font-weight:700;letter-spacing:1px;font-size:0.72rem;display:flex;align-items:center;gap:10px;box-shadow:0 4px 18px #0006;';
   const secs = ids.reduce((n, id) => n + recs[id].length, 0);
@@ -19420,9 +19429,11 @@ async function _recSafeOfferRecovery() {
   const done = () => { ids.forEach(_recSafeClear); try { bar.remove(); } catch (e) {} };
   bar.querySelector('#_recRecoverNo').onclick = done;
   bar.querySelector('#_recRecoverGo').onclick = async () => {
-    const files = []; for (const id of ids) { const cs = recs[id].sort((a, b) => a.seq - b.seq); const mime = cs[0].mime || 'audio/mp4'; const blob = new Blob(cs.map(c => c.blob), { type: mime });
-      const ext = mime.includes('ogg') ? 'ogg' : mime.includes('mp4') ? 'mp4' : 'webm', nm = `${cs[0].name || 'Si-Fi Recording'} (recovered)`; let f = new File([blob], `${nm}.${ext}`, { type: mime });
-      try { f = await _recToMp3(blob, nm); } catch (e) {} files.push(f); } /* (as MP3 too, when it can be) */
+    /* RECOVER goes straight to the share sheet with the recording AS IT WAS SAVED (MP4), per direct report — it got stuck: turning a long,
+       cut-off recording into an MP3 first took ages with nothing showing, needed a lot of memory right after a crash, and by the time it was
+       done the phone no longer counted the RECOVER tap, so the share sheet couldn't open. */
+    const files = ids.map(id => { const cs = recs[id].sort((a, b) => a.seq - b.seq); const mime = cs[0].mime || 'audio/mp4'; const blob = new Blob(cs.map(c => c.blob), { type: mime });
+      const ext = mime.includes('ogg') ? 'ogg' : mime.includes('mp4') ? 'mp4' : 'webm'; return new File([blob], `${cs[0].name || 'Si-Fi Recording'} (recovered).${ext}`, { type: mime }); });
     let ok = false; try { ok = await shareOrDownload(files); } catch (e) {}
     if (ok) done(); // cancelled share sheet — keep it (and the bar) so it can be tried again
   };
@@ -28417,7 +28428,7 @@ async function _refreshAudioEngine() {
     if (!ctx) throw new Error('no context');
     // put the mix back exactly as it was
     try { _applyBeatVolWithDuck(); } catch (e) {}
-    try { if (_beatFx || _beatPump || (_beatReverbMix || 0) > 0) { _ensureBeatFxChain(); if (window._beatCrunchSend) window._beatCrunchSend.gain.value = _beatFx ? 0.5 : 0; if (window._beatReverbSend) window._beatReverbSend.gain.value = _beatReverbGainForMix(_beatReverbMix); } } catch (e) {}
+    try { if (_beatFx || _beatPump || (_beatReverbMix || 0) > 0 || window._beatSmshOn || window._beatDLOn) { _ensureBeatFxChain(); if (window._beatCrunchSend) window._beatCrunchSend.gain.value = _beatFx ? 0.5 : 0; if (window._beatReverbSend) window._beatReverbSend.gain.value = _beatReverbGainForMix(_beatReverbMix); } } catch (e) {}
     try { setGlobalDelayMix(window._globalDelayMix || 0); } catch (e) {}
     try { setEightBitMix(Math.round((window._eightBitMix || 0) * 100)); } catch (e) {}
     try { window._padReapplyMix && window._padReapplyMix(); } catch (e) {} // (the graph's FILTER / BITCRUSH on the new engine's track bus)
@@ -29518,10 +29529,14 @@ function _ensureBeatFxChain() {
   // REVERB SIZE slider (and REVERB MIX) actually reach BEAT too, per
   // direct request. REVERB ON BEAT still controls BEAT's own send level
   // into that shared bus, independently of everything else's send level.
-  beatGain.connect(dryGain); dryGain.connect(masterGain);
-  beatGain.connect(crunchSend); crunchSend.connect(preGain); preGain.connect(ws); ws.connect(postGain); postGain.connect(masterGain);
-  beatGain.connect(reverbHP1); reverbHP1.connect(reverbHP2); reverbHP2.connect(reverbSend);
-  reverbSend.connect(window._reverbSendBus);
+  /* SMSH + RV for the DRUMS, per direct request (the DRUMS menu gets the sample window's effect buttons): SMSH = a gate after the drums'
+     level that the BASS ducks hard on every note; RV = an on/off gate on the drums' reverb send */
+  const smsh = ctx.createGain(); smsh.gain.value = 1; beatGain.connect(smsh); window._beatSmshGain = smsh;
+  const rvGate = ctx.createGain(); rvGate.gain.value = window._beatRvOff ? 0 : 1; window._beatRvGate = rvGate;
+  smsh.connect(dryGain); dryGain.connect(masterGain);
+  smsh.connect(crunchSend); crunchSend.connect(preGain); preGain.connect(ws); ws.connect(postGain); postGain.connect(masterGain);
+  smsh.connect(reverbHP1); reverbHP1.connect(reverbHP2); reverbHP2.connect(reverbSend);
+  reverbSend.connect(rvGate); rvGate.connect(window._reverbSendBus);
   // FX ECHO (DRUMS' FX stop, per direct request — same as the tracks'): the drums again one 16th later at half level, taken
   // after the FX crunch; silent unless DRUMS is on the FX stop (see _syncBeatEcho).
   const echoDelay = ctx.createDelay(2); echoDelay.delayTime.value = _fxEchoTime();
@@ -29534,7 +29549,23 @@ function _ensureBeatFxChain() {
   try { _syncBeatEcho(); } catch (e) {}
 }
 
+
+/* THE DRUMS' EFFECT BUTTONS, per direct request — the sample window's six, in a second row in the DRUMS menu: EN (the chop gate),
+   SMSH (the bass ducks the drums hard), DL (the 16th echo), DS (BLAST), BC (8-BIT DRUMS — the drums crushed), RV (the drums' reverb send).
+   Each one on / off on its own; the old FX button above still steps through its stops. */
+function _beatFxBtnOn(k) { switch (k) { case 'en': return !!_beatChoke; case 'smsh': return !!window._beatSmshOn; case 'dl': return _beatEchoOn(); case 'ds': return !!_beatPump; case 'bc': return !!window._drums8bit; case 'rv': return !window._beatRvOff; } return false; }
+function _beatFxBtnToggle(k) { _ensureBeatFxChain(); const on = !_beatFxBtnOn(k);
+  if (k === 'en') _setBeatChoke(on);
+  else if (k === 'smsh') { window._beatSmshOn = on; if (!on) { const n = window._beatSmshGain; if (n && ctx) { try { const p = n.gain, t = ctx.currentTime; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(1, t + 0.03); } catch (e) {} } } }
+  else if (k === 'dl' || k === 'ds') { const dl = k === 'dl' ? on : _beatEchoOn(), ds = k === 'ds' ? on : !!_beatPump; window._beatDLOn = dl; _beatPump = ds; _beatFx = dl || ds;
+    if (window._beatCrunchSend && ctx) window._beatCrunchSend.gain.setTargetAtTime(_beatFx ? 0.5 : 0, ctx.currentTime, 0.02); _applyBeatVolWithDuck(); }
+  else if (k === 'bc') { try { setDrums8bit(on); } catch (e) {} }
+  else if (k === 'rv') { window._beatRvOff = !on; const g = window._beatRvGate; if (g && ctx) { try { g.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.02); } catch (e) {} } }
+  try { playUiSound('tinyclick'); } catch (e) {} updateBeatCtrlRow(); try { markModified(); } catch (e) {} }
+function _beatFxRowSync() { document.querySelectorAll('#beatFxRow button[data-fx]').forEach(b => { const v = _beatFxBtnOn(b.dataset.fx); if (b.classList.contains('on') !== v) b.classList.toggle('on', v); }); }
+setInterval(() => { try { const m = document.getElementById('beatTypeMenu'); if (m && m.offsetParent !== null) _beatFxRowSync(); } catch (e) {} }, 300);
 function updateBeatCtrlRow() {
+  try { _beatFxRowSync(); } catch (e) {}
   const lBtn = document.getElementById('beatCtrlL');
   if (lBtn) lBtn.classList.toggle('sweep-on', _beatTypeLocked);
   // '<' deliberately has no persistent 'on' state here — it doesn't stay
@@ -29664,7 +29695,7 @@ function setBeatReverbMix(v) {
 }
 
 // FX — 3-state cycle: off -> crunch on -> crunch+blast -> off, same as a track's FX button
-function _beatEchoOn() { return !!(_beatFx && !_beatPump); } // DRUMS' FX stop = the old drums FX (crunch) + the 16th-note echo
+function _beatEchoOn() { if (window._beatDLOn != null) return !!window._beatDLOn; return !!(_beatFx && !_beatPump); } // DRUMS' FX stop = the old drums FX (crunch) + the 16th-note echo
 function _syncBeatEcho() {
   if (!ctx || !window._beatEchoGain || window._beatEchoGain.context !== ctx) return;
   const on = _beatEchoOn(), d = window._beatEchoDelay;
@@ -29674,7 +29705,7 @@ function _syncBeatEcho() {
 }
 setInterval(() => { try { if (ctx && window._beatEchoConn && Math.abs(window._beatEchoDelay.delayTime.value - _fxEchoTime()) > 0.001) window._beatEchoDelay.delayTime.value = _fxEchoTime(); } catch (e) {} }, 500); // follows tempo
 function beatCtrlCycleFx() {
-  _ensureBeatFxChain();
+  _ensureBeatFxChain(); window._beatDLOn = null;
   // off -> CHK -> BLAST (exactly the old FX+BLAST — CHK switched OFF there, per direct report that it sounded enveloped) -> FX
   // (the old drums FX + a 16th-note echo, same as the track buttons' 4th stop, per direct request) -> off
   if (!_beatChoke && !_beatPump && !_beatFx) { _setBeatChoke(true); _beatFx = false; }
@@ -29690,7 +29721,7 @@ function beatCtrlCycleFx() {
 // (0=off, 1=FX, 2=FX+BLAST) rather than cycling — used by RANDOMIZE DRUM FX
 // below, which needs to land on a specific randomly-picked state in one go.
 function _setBeatFxState(state) {
-  _ensureBeatFxChain();
+  _ensureBeatFxChain(); window._beatDLOn = null; /* (the old one-of-four stops: DL follows them again) */
   _setBeatChoke(state === 1); // 1 = CHK, 2 = BLAST (the old FX+BLAST, no CHK), 3 = FX (crunch + echo)
   _beatFx = state >= 2;
   _beatPump = state === 2;
