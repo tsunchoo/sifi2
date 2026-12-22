@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-22 05:28:39 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-22 18:24:58 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3356,7 +3356,7 @@ html body #sampFx input.sfx-smoff.sfx-smoff::-moz-range-thumb { width: 14px; hei
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-22 05:28:39 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-22 18:24:58 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7670,7 +7670,14 @@ function _btnFlashNoop(tr) {} // (nothing to show — kept as a hook)
 function _sampPeaks(S) { if (S._peaks && S._peaks.len === S.len) return S._peaks; const B = 1200, n = S.len, pk = new Float32Array(B);
   for (let b = 0; b < B; b++) { const a = Math.floor(b * n / B), e = Math.floor((b + 1) * n / B); let m = 0; for (let i = a; i < e; i += 4) { const v = Math.abs(S.L[i]) + Math.abs(S.R[i]); if (v > m) m = v; } pk[b] = m * 0.5; }
   let mx = 0; for (let b = 0; b < B; b++) if (pk[b] > mx) mx = pk[b]; if (mx > 0) for (let b = 0; b < B; b++) pk[b] /= mx; S._peaks = { len: S.len, pk }; return S._peaks; }
-function _sampNameMark(tr) { const b = document.getElementById(`tbtn-${tr}`); if (b) b.classList.toggle('samp-name', _isSampKey(trackInstruments[tr])); }
+function _sampNameMark(tr) { const b = document.getElementById(`tbtn-${tr}`); if (b) b.classList.toggle('samp-name', _isSampKey(trackInstruments[tr])); try { _sampNameMix(tr); } catch (e) {} }
+/* THE NAME SHOWS THE MIX, per direct request: a sample track's name button is two colours split where its MIX crossfader sits — pink (the
+   generated notes) from the left up to the crossfader, royal blue (the sample) after it; no blend. The text stays one colour (white). */
+function _sampNameMix(tr) { const b = document.getElementById(`tbtn-${tr}`); if (!b) return; const k = trackInstruments[tr], S = (_isSampKey(k) && k !== 'samp0') ? _sampOf(tr) : null;
+  if (!S) { if (b._mixBg != null) { b.style.removeProperty('background-image'); b.style.removeProperty('color'); b._mixBg = null; } return; }
+  const x = Math.round(Math.max(0, Math.min(1, S.xf == null ? 0.5 : S.xf)) * 1000) / 10; if (b._mixBg === x) return; b._mixBg = x;
+  b.style.setProperty('background-image', `linear-gradient(90deg, #ff4fa3 0%, #ff4fa3 ${x}%, #4169e1 ${x}%, #4169e1 100%)`, 'important'); b.style.setProperty('color', '#fff', 'important'); }
+setInterval(() => { try { for (let t = 0; t < NUM_TRACKS; t++) _sampNameMix(t); } catch (e) {} }, 400);
 function _sampWaveDraw(tr) { try { _sampNameMark(tr); } catch (e) {} const lane = document.getElementById(`lane-${tr}`); if (!lane) return; const cellsEl = lane.querySelector('.step-lane-cells') || lane;
   let cv = cellsEl.querySelector(':scope > canvas.samp-wave'); const S = _sampMixerOn(tr) ? _sampOf(tr) : null;
   lane.classList.toggle('samp-wave-lane', !!S); // (its note markers give way to the waveform — see the CSS)
@@ -7712,8 +7719,10 @@ function _sampWavePaint(cv, force) { const lane = document.getElementById(`lane-
     if (an && ab != null) { const LS = cv._loopLS, rel = (((ab - an.a - (cv._offS || 0)) % LS) + LS) % LS, x = (((rel + (cv._offS || 0)) % LS) * W / LS); a = Math.floor(x); b = Math.max(a + 3, Math.ceil(x + W / LS)); } else { a = -1; b = -1; } }
   /* SPLIT, per direct request: the WAVEFORM on top (a little shorter), the MIDI NOTES underneath — side by side instead of on top of each other */
   const pad = cv._pad || 0, Hi = H - 2 * pad, amp = cv._amp || Hi * 0.46;
-  const NB = cv._nb || [], split = NB.length > 0, nh = split ? Math.max(3, Math.min(Hi * 0.3, 12)) : Math.max(4, Math.min(Hi * 0.42, 16)), ny = split ? H - pad - 1 - nh / 2 : mid; /* (the notes stay on the row; the waveform grows into the space above — and, with no notes, below too) */ /* 6px BETWEEN the waveform and its MIDI twin, per direct request — taken from above the waveform and below the notes, the row stays the same height */
-  const wTop = 1, wBot = split ? Math.max(wTop + 4, ny - nh / 2 - 6) : H - 1, wy = (wTop + wBot) / 2, wk = ((wBot - wTop) / 2) / Math.max(1, amp);
+  /* OVERLAID AGAIN, per direct request ('use the full height of the track for the waveform, overlay the MIDI notes at 50%'): the waveform fills
+     the whole row (its spare space above and below too), the notes sit on top of it at the row's middle, half see-through */
+  const NB = cv._nb || [], split = false, nh = Math.max(4, Math.min(Hi * 0.42, 16)), ny = mid;
+  const wTop = 1, wBot = H - 1, wy = (wTop + wBot) / 2, wk = ((wBot - wTop) / 2) / Math.max(1, amp);
   /* JAGGED, per direct request: the waveform as a handful of POINTS joined up — 32 across the row (the loudest moment in each 32nd of it),
      mirrored top and bottom — instead of a solid column per pixel */
   const NP = 32, pts = []; /* (32 points now, per direct request — was 16) */ for (let k = 0; k <= NP; k++) { const xa = Math.max(0, Math.floor((k - 0.5) * W / NP)), xb = Math.min(W, Math.ceil((k + 0.5) * W / NP)); let m = 0; for (let x = xa; x < xb; x++) if (cols[x] > m) m = cols[x]; pts.push([k * W / NP, m]); }
@@ -7721,7 +7730,7 @@ function _sampWavePaint(cv, force) { const lane = document.getElementById(`lane-
      — quiet bits shrink, hits stand out. Straight lines between the points, no smoothing. */
   { let top = 0; for (const p of pts) if (p[1] > top) top = p[1]; const full = amp * wk; for (const p of pts) { const r = top > 0 ? p[1] / top : 0; p[1] = Math.pow(r, 2) * full; } }
   const rr = (x0, x1, h, al) => { const w = Math.max(2, x1 - x0 - 1.5), r = Math.min(h / 2, w / 2, 4); g.globalAlpha = al; g.beginPath(); if (g.roundRect) g.roundRect(x0, ny - h / 2, w, h, r); else g.rect(x0, ny - h / 2, w, h); g.fill(); };
-  const paint = (wcol, ncol) => { g.fillStyle = wcol; g.globalAlpha = 1; g.lineJoin = 'miter'; g.beginPath(); g.moveTo(0, wy - Math.max(0.5, pts[0][1])); for (const [x, h] of pts) g.lineTo(x, wy - Math.max(0.5, h)); for (let i = pts.length - 1; i >= 0; i--) g.lineTo(pts[i][0], wy + Math.max(0.5, pts[i][1])); g.closePath(); g.fill(); g.fillStyle = ncol; for (const n of NB) rr(n[0], n[1], n[2] ? nh : nh * 0.7, n[2] ? 1 : 0.6); g.globalAlpha = 1; };
+  const paint = (wcol, ncol) => { g.fillStyle = wcol; g.globalAlpha = 1; g.lineJoin = 'miter'; g.beginPath(); g.moveTo(0, wy - Math.max(0.5, pts[0][1])); for (const [x, h] of pts) g.lineTo(x, wy - Math.max(0.5, h)); for (let i = pts.length - 1; i >= 0; i--) g.lineTo(pts[i][0], wy + Math.max(0.5, pts[i][1])); g.closePath(); g.fill(); g.fillStyle = ncol; for (const n of NB) rr(n[0], n[1], n[2] ? nh : nh * 0.7, n[2] ? 0.5 : 0.3); g.globalAlpha = 1; }; /* (notes at 50% — the softer ones lighter still) */
   paint(cv._col, cv._col);
   if (a >= 0) { g.save(); g.beginPath(); g.rect(a, 0, b - a, H); g.clip(); g.clearRect(a, 0, b - a, H); paint(cv._flash, cv._flash); g.restore(); } } /* (the PLAYHEAD lights whatever's under it — notes and waveform) */
 setInterval(() => { try { for (let t = 0; t < NUM_TRACKS; t++) _sampWaveDraw(t); } catch (e) {} }, 500);
@@ -7991,7 +8000,7 @@ function _openSampFx(tr) { const S = _sampOf(tr); if (!S) { _openTrackFx(tr); re
       nmI.addEventListener('change', commit); nmI.addEventListener('blur', commit); nmI.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); nmI.blur(); } }); nmI.addEventListener('keyup', e => e.stopPropagation()); nmI.addEventListener('keypress', e => e.stopPropagation()); /* (typing never reaches the app's own keys) */ }
     { const so = w.querySelector('.sfx-smoff'), sv = w.querySelector('.sfx-smv'); if (so) { so.addEventListener('pointerdown', e => e.stopPropagation()); so.addEventListener('input', e => { e.stopPropagation(); S.smOff = +so.value; sv.textContent = (S.smOff > 0 ? '+' : '') + (S.smOff * TWEAK_SAMP_X) + 'ms'; try { for (let t = 0; t < NUM_TRACKS; t++) if (_sampOf(t) === S) _sampWaveDraw(t); } catch (er) {} }); /* (the row's notes move as you drag) */ so.addEventListener('change', () => { try { _sampDbPut(S); } catch (er) {} try { markModified(); } catch (er) {} }); so.addEventListener('dblclick', () => { so.value = 0; S.smOff = 0; sv.textContent = '0ms'; try { _sampDbPut(S); } catch (er) {} }); } } /* SMSH TIMING: moves the duck earlier (−) or later (+), per direct request */
     { const fx = w.querySelector('.sfx-xf'); let dn = false; if (fx) fx.style.background = _sfxXfCol(S.xf == null ? 0.5 : S.xf); /* THE CROSSFADER, at the top, per direct request — the same as dragging the track name: left = the sample, right = its MIDI twin */
-      const setX = e => { const r = fx.getBoundingClientRect(); const v = Math.max(0, Math.min(1, (e.clientX - r.left - 4) / Math.max(1, r.width - 8))); S.xf = v; fx.style.setProperty('--xf', v); fx.style.background = _sfxXfCol(v); try { _sampXfNodes(tr); _sampXfApply(tr); _sampXfVisual(tr); } catch (er) {} };
+      const setX = e => { const r = fx.getBoundingClientRect(); const v = Math.max(0, Math.min(1, (e.clientX - r.left - 4) / Math.max(1, r.width - 8))); S.xf = v; fx.style.setProperty('--xf', v); fx.style.background = _sfxXfCol(v); try { for (let t = 0; t < NUM_TRACKS; t++) if (_sampOf(t) === S) _sampNameMix(t); } catch (er) {} try { _sampXfNodes(tr); _sampXfApply(tr); _sampXfVisual(tr); } catch (er) {} };
       fx.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); dn = true; try { fx.setPointerCapture(e.pointerId); } catch (er) {} setX(e); });
       fx.addEventListener('pointermove', e => { if (dn) setX(e); });
       const up = () => { if (!dn) return; dn = false; try { _sampDbPut(S); } catch (er) {} try { markModified(); } catch (er) {} }; fx.addEventListener('pointerup', up); fx.addEventListener('pointercancel', up); }
