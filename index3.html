@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-22 18:24:58 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-22 18:44:51 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3057,6 +3057,7 @@ html body #sampFx input.sfx-smoff.sfx-smoff::-moz-range-thumb { width: 14px; hei
 /* the DRUMS menu's effect row — six to the row, same height as the row above */
 #beatFxRow { display: flex; gap: 6px; } #beatFxRow .track-ctrl-icon-btn { flex: 1; min-width: 0; height: 40px; padding: 0; font: 800 0.72rem/1 'DM Sans', sans-serif; letter-spacing: 0.5px; }
 #beatFxRow .track-ctrl-icon-btn.on { background: #111 !important; color: #fff !important; }
+/* the '4' by the logo is gone, per direct request (always 4 tracks — nothing to show) */ html body #trackCountBadge { display: none !important; }
 </style>
   <link rel="icon" type="image/png" href="graphics/favicon.png?v=20261203">
   <link rel="apple-touch-icon" href="graphics/apple-touch-icon.png?v=20261203"> <!-- the WHITE Si•Fi icon, per direct request: the files live in graphics/ now (the old root path was 404ing, so the phone fell back to the manifest's orange S — that's replaced with the same white icon too) -->
@@ -3356,7 +3357,7 @@ html body #sampFx input.sfx-smoff.sfx-smoff::-moz-range-thumb { width: 14px; hei
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-22 18:24:58 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-22 18:44:51 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7220,7 +7221,7 @@ setInterval(() => { try { for (let t = 0; t < NUM_TRACKS; t++) { let N = window.
 function _beatFxGlyph() { try { return _beatChoke ? 'EN' : _beatPump ? 'DS' : _beatEchoOn() ? 'DL' : 'FX'; } catch (e) { return 'FX'; } }
 // any path that sets a glyph straight to 'FX' is put right within a moment (cheap — text only, and only when it's wrong)
 setInterval(() => { try { for (let t = 0; t < NUM_TRACKS; t++) { const b = document.getElementById(`fxbtn-${t}`); if (b) { const g = _fxGlyph(t); if (b.textContent !== g) b.textContent = g; } }
-  const d = document.getElementById('beatCtrlFx'); if (d) { const g = _beatFxGlyph(); if (d.textContent !== g) d.textContent = g; } } catch (e) {} }, 300);
+  } catch (e) {} }, 300); /* (the drums' ☰ no longer shows an effect name — it does nothing now) */
 function _syncFxBtn(tr) {
   const b = document.getElementById(`fxbtn-${tr}`); if (!b) return;
   const _echo = _fxEchoOn(tr);
@@ -7773,7 +7774,7 @@ function _playSampLoop(tr, S, time, lv, off) { const N = _sampXfNodes(tr); if (!
 /* RECORDING LATENCY: −37ms, per direct request (a 1-2-3-4 counted into the mic came back that much late): everything of a MIC take plays
    37ms EARLIER than the grid says — its audio, its hits and its MIDI shadow alike, before TWEAK / START / BC are applied — so what was
    played on the beat comes back on the beat. (Track-sampled takes come from inside the app, with no mic delay, and aren't moved.) */
-const REC_LAT = 0.037;
+const REC_LAT = 0; /* (REMOVED, per direct request — the 37ms was the Bluetooth speaker, not the recording; kept at 0 so nothing is moved) */
 function _recLat(tr) { try { const S = _sampOf(tr); return (S && S.kind === 'mic') ? REC_LAT : 0; } catch (e) { return 0; } }
 function _recEarly(tr, t) { const l = _recLat(tr); if (!l) return t; return Math.max(ctx ? ctx.currentTime + 0.003 : 0, t - l); }
 function _trTbc(tr, t0) { const b = _bcOn(tr) ? BC_LATE : 0; if (!b) return t0; return Math.max(ctx ? ctx.currentTime + 0.003 : 0, t0 - b); }
@@ -8030,8 +8031,8 @@ function _openSampFx(tr) { const S = _sampOf(tr); if (!S) { _openTrackFx(tr); re
       b.parentElement.appendChild(m); };
 
     { const sb = w.querySelector('.sfx-solo'); let held = false; /* SOLO is MOMENTARY now, per direct request — the sample's soloed only WHILE the button's held */
-      const down = e => { e.preventDefault(); e.stopPropagation(); if (held || trackSolo[tr]) return; held = true; try { sb.setPointerCapture(e.pointerId); } catch (er) {} try { toggleSolo(tr); } catch (er) {} sb.classList.add('on'); };
-      const up = e => { e.stopPropagation(); if (!held) return; held = false; try { if (trackSolo[tr]) toggleSolo(tr); } catch (er) {} sb.classList.remove('on'); };
+      const down = e => { e.preventDefault(); e.stopPropagation(); if (held || trackSolo[tr]) return; held = true; try { sb.setPointerCapture(e.pointerId); } catch (er) {} sb._wasIncl = window._soloIncludesBeat; window._soloIncludesBeat = false; /* (the DRUMS go quiet too while it's held, per direct request) */ try { toggleSolo(tr); } catch (er) {} try { _beatSoloMuted = !_beatIncludedInSolo; _applyBeatVolWithDuck(); } catch (er) {} sb.classList.add('on'); };
+      const up = e => { e.stopPropagation(); if (!held) return; held = false; try { if (trackSolo[tr]) toggleSolo(tr); } catch (er) {} window._soloIncludesBeat = sb._wasIncl !== false; try { setSoloIncludesBeat(window._soloIncludesBeat); } catch (er) {} sb.classList.remove('on'); };
       sb.addEventListener('pointerdown', down); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => sb.addEventListener(t, up)); sb.addEventListener('click', e => e.stopPropagation()); sb.addEventListener('contextmenu', e => e.preventDefault());
       sb.style.touchAction = 'none'; sb.style.webkitUserSelect = 'none'; sb.style.userSelect = 'none'; sb.textContent = 'HOLD TO SOLO'; }
     { const rr = w.querySelector('.sfx-rerec'); /* DELETE + RE-RECORD, per direct request: HOLD it like the spool — two beeps, ● REC while held; the new take REPLACES this
@@ -15623,7 +15624,9 @@ function commitBeatMenuSelection(item) {
   } else if (item.id === 'beatCtrlShift') {
     beatCtrlShift();
   } else if (item.id === 'beatCtrlFx') {
-    beatCtrlCycleFx();
+    /* (does nothing now, per direct request — the ☰ stays in the row, the effects are the toggles in the row below) */
+  } else if (item.dataset && item.dataset.fx) {
+    _beatFxBtnToggle(item.dataset.fx); /* (the effect TOGGLES — a tap on a phone comes through here, the menu's own touch handling) */
   } else if (item.id === 'beatCtrlRand') {
     onBeatCtrlRandTap();
   } else if (item.dataset.beat) {
@@ -16446,7 +16449,7 @@ function attachVolMuteEvents() {}
 // Lock / unlock a track from RAND — the L button (when LOCK BUTTONS = NEW INST is off) and a right-to-left swipe on the track name (swapped, per direct request).
 function _toggleTrackLock(tr) {
   trackSweep[tr] = !trackSweep[tr];
-  if (trackSweep[tr]) { try { _gestureNotice('TRACK LOCKED'); } catch (e) {} } // per direct request
+  try { _gestureNotice(trackSweep[tr] ? 'TRACK LOCKED' : 'TRACK UNLOCKED'); } catch (e) {} // per direct request (UNLOCKED too, per direct request)
   const sb = document.getElementById(`swpbtn-${tr}`); if (sb) sb.classList.toggle('sweep-on', !!trackSweep[tr]);
   // Pin this track's current root the moment it locks, so if it's individually re-randomized later via its own + (locking only
   // protects it from the whole-pattern RAND sweep), new notes still come from the key it actually had when it was locked.
@@ -29607,7 +29610,7 @@ function updateBeatCtrlRow() {
   // '<' deliberately has no persistent 'on' state here — it doesn't stay
   // engaged, so it only gets the momentary flash in beatCtrlShift() below.
   const fBtn = document.getElementById('beatCtrlFx');
-  if (fBtn) { const _e = _beatEchoOn(); fBtn.textContent = _beatFxGlyph(); fBtn.classList.toggle('on', _beatChoke || _e); fBtn.classList.toggle('fx-echo', _e); fBtn.classList.toggle('blast-on', _beatPump); } // CHK lit in the FX colour, BLAST red, FX in its own colour (as on the tracks)
+  if (fBtn) { fBtn.classList.remove('on', 'fx-echo', 'blast-on'); } // (the ☰ never lights now — it does nothing, per direct request) in its own colour (as on the tracks)
   try { _syncBeatEcho(); } catch (e) {}
   const rBtn = document.getElementById('beatCtrlRand');
   if (rBtn) { rBtn.classList.toggle('rand-auto', _beatAutoRandActive); rBtn.textContent = 'A'; } // always 'A' now (lit when AUTO is on), per direct request
