@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD TIMESTAMP: 2026-12-22 02:56:57 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
+<!-- BUILD TIMESTAMP: 2026-12-22 03:08:44 UTC — updated every time this file is regenerated in this conversation, so we can both confirm we're looking at the same build. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -3353,7 +3353,7 @@ html body #sampFx input.sfx-smoff.sfx-smoff::-moz-range-thumb { width: 14px; hei
 <button id="loadingOverlay" onclick="document.getElementById('loadingProgress').style.display='block'; document.getElementById('loadingMsg').style.display='none'; this.style.pointerEvents='none'; if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance(' '); u.volume=0; speechSynthesis.speak(u); } try { window._splashMicAsk && window._splashMicAsk(); } catch (e) {} initAudio()">
   <h2>Si•Fi</h2>
   <p id="loadingMsg">Tap to load</p>
-  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-22 02:56:57 UTC</p>
+  <p id="buildTimestamp" style="font-size:calc(0.6rem + 5pt);color:#555;letter-spacing:0.5px;margin-top:6px;">BUILD 2026-12-22 03:08:44 UTC</p>
   <div id="loadingProgress" style="display:none;width:80%;max-width:260px;margin-top:16px;">
     <div style="width:100%;height:6px;background:#333;border-radius:3px;overflow:hidden;">
       <div id="loadingBar" style="height:100%;width:0%;background:#f17d21;transition:width 0.15s;"></div>
@@ -7671,7 +7671,7 @@ function _sampWaveDraw(tr) { try { _sampNameMark(tr); } catch (e) {} const lane 
   if (!S || lane.offsetParent === null) { if (cv) { cv.remove(); } return; }
   const r = cellsEl.getBoundingClientRect(); if (r.width < 20 || r.height < 6) return; let sd = 0.125; try { sd = stepDuration(); } catch (e) {}
   const _pad = window._fourTrack ? Math.max(0, Math.floor(parseFloat(document.body.style.getPropertyValue('--four-pad')) || 0)) : 0; /* 4-TRACK: the waveform takes the row's spare space above and below too, per direct request */
-  const loop = _sampLoopOn(tr), LS = _sampLoopSteps(S), off = ((trackOffset[tr] || 0) % NUM_STEPS + NUM_STEPS) % NUM_STEPS, sig = [S.n, grid[tr].join(''), Math.round(r.width), Math.round(r.height), _pad, LS, sd.toFixed(4), loop, off, S._ver || 0, S.st || 0, S.loopMidi ? S.loopMidi.steps + ':' + S.loopMidi.notes.map(n => n.s + '.' + n.len + (n.acc ? 'a' : '')).join(',') : '-'].join('|');
+  const loop = _sampLoopOn(tr), LS = _sampLoopSteps(S), off = ((trackOffset[tr] || 0) % NUM_STEPS + NUM_STEPS) % NUM_STEPS, sig = [S.n, grid[tr].join(''), Math.round(r.width), Math.round(r.height), _pad, LS, sd.toFixed(4), loop, off, S._ver || 0, S.st || 0, S.smOff || 0, S.loopMidi ? S.loopMidi.steps + ':' + S.loopMidi.notes.map(n => n.s + '.' + n.len + (n.acc ? 'a' : '')).join(',') : '-'].join('|');
   if (cv && cv._sig === sig) return;
   if (!cv) { cv = document.createElement('canvas'); cv.className = 'samp-wave'; if (getComputedStyle(cellsEl).position === 'static') cellsEl.style.position = 'relative'; cellsEl.appendChild(cv); }
   const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(r.width), H = Math.round(r.height), HT = H + 2 * _pad; cv.width = W * dpr; cv.height = HT * dpr; cv.style.top = (-_pad) + 'px'; cv.style.height = HT + 'px'; cv._sig = sig; cv._W = W; cv._H = HT; cv._pad = _pad; cv._amp = H * 0.46; cv._dpr = dpr; cv._tr = tr;
@@ -7679,15 +7679,16 @@ function _sampWaveDraw(tr) { try { _sampNameMark(tr); } catch (e) {} const lane 
   const seg = (x0, x1, t1) => { /* the sample's first t1 seconds laid out from x0 to x1 */ for (let x = Math.max(0, Math.floor(x0)); x < Math.min(W, x1); x++) { const f0 = (x - x0) / (x1 - x0), f1 = (x + 1 - x0) / (x1 - x0), b0 = Math.floor(f0 * t1 / secs * B), b1 = Math.max(b0 + 1, Math.floor(f1 * t1 / secs * B));
       if (b0 >= B) break; let m = 0; for (let b = b0; b < Math.min(B, b1); b++) if (P[b] > m) m = P[b]; cols[x] = Math.max(0.75, m * amp); } };
   /* HOLD + DRAG slides it like any track's notes, per direct request — it's drawn from where the track's OFFSET puts it, wrapping round the lane */
+  const _twk = ((S.smOff || 0) / 1000) / sd; /* TWEAK SHOWN, per direct request: the generated notes are drawn moved by TWEAK's ms (in steps) — the waveform stays put, as the sound does */
   const nb = [], M = loop ? _sampWinNotes(S, LS) : (S.loopMidi && S.loopMidi.steps === LS ? S.loopMidi.notes : []); /* THE MIDI NOTES back in the row, per direct request — over the waveform (now faint) */
   const notesAt = (x0, pxPerStep, maxS) => { for (const nt of M) { if (nt.s >= maxS) continue; const a = x0 + nt.s * pxPerStep, b = x0 + Math.min(nt.s + nt.len, maxS) * pxPerStep; nb.push([a, b, !!nt.acc]); if (b > W) nb.push([a - W, b - W, !!nt.acc]); if (a < 0) nb.push([a + W, b + W, !!nt.acc]); } };
   cv._loopLS = 0;
   if (loop) { const loopSec = LS * sd, offS = Math.round(off * LS / NUM_STEPS), stS = _sampStartOf(S, LS), T = _sampTape(S), x0 = -stS * W / LS, w = W * secs / loopSec; /* (the LOOP's WINDOW on the take, from its START — drawn as it plays, then turned by the lane's slide) */
     seg(x0, x0 + w, secs); if (stS) seg(x0 + T * W / LS, x0 + T * W / LS + w, secs);
     const sh = Math.round(offS * W / LS) % W; if (sh) { const c2 = cols.slice(); for (let x = 0; x < W; x++) cols[(x + sh) % W] = c2[x]; }
-    notesAt(offS * W / LS, W / LS, LS); cv._loopLS = LS; cv._offS = offS; }
+    notesAt(offS * W / LS + _twk * W / LS, W / LS, LS); cv._loopLS = LS; cv._offS = offS; }
   else { const hits = []; for (let i = 0; i < NUM_STEPS; i++) if (grid[tr][i] > 0) hits.push((i + off) % NUM_STEPS); hits.sort((a, b) => a - b);
-    hits.forEach((h, k) => { const nx = k + 1 < hits.length ? hits[k + 1] : NUM_STEPS + hits[0], span = nx - h, t1 = Math.min(secs, span * sd), w = W * (t1 / sd) / NUM_STEPS; seg(h * cw, h * cw + w, t1); if (h * cw + w > W) seg(h * cw - W, h * cw - W + w, t1); notesAt(h * cw, cw, span); }); }
+    hits.forEach((h, k) => { const nx = k + 1 < hits.length ? hits[k + 1] : NUM_STEPS + hits[0], span = nx - h, t1 = Math.min(secs, span * sd), w = W * (t1 / sd) / NUM_STEPS; seg(h * cw, h * cw + w, t1); if (h * cw + w > W) seg(h * cw - W, h * cw - W + w, t1); notesAt(h * cw + _twk * cw, cw, span); }); }
   cv._nb = nb; cv._cols = cols; cv._hi = null; _sampWavePaint(cv, true); }
 // THE WAVEFORM IS THE SAMPLE TRACK'S NOTES, per direct request: drawn in the notes' own colour (whatever the display mode gives them), and the
 // PLAYHEAD shows only THROUGH it — the stretch of waveform under the playhead's cell lights in the play-flash colour, nothing else does
@@ -7709,9 +7710,12 @@ function _sampWavePaint(cv, force) { const lane = document.getElementById(`lane-
   const wTop = 1, wBot = split ? Math.max(wTop + 4, ny - nh / 2 - 6) : H - 1, wy = (wTop + wBot) / 2, wk = ((wBot - wTop) / 2) / Math.max(1, amp);
   /* JAGGED, per direct request: the waveform as a handful of POINTS joined up — 32 across the row (the loudest moment in each 32nd of it),
      mirrored top and bottom — instead of a solid column per pixel */
-  const NP = 32, pts = []; /* (32 points now, per direct request — was 16) */ for (let k = 0; k <= NP; k++) { const xa = Math.max(0, Math.floor((k - 0.5) * W / NP)), xb = Math.min(W, Math.ceil((k + 0.5) * W / NP)); let m = 0; for (let x = xa; x < xb; x++) if (cols[x] > m) m = cols[x]; pts.push([k * W / NP, m * wk]); }
+  const NP = 32, pts = []; /* (32 points now, per direct request — was 16) */ for (let k = 0; k <= NP; k++) { const xa = Math.max(0, Math.floor((k - 0.5) * W / NP)), xb = Math.min(W, Math.ceil((k + 0.5) * W / NP)); let m = 0; for (let x = xa; x < xb; x++) if (cols[x] > m) m = cols[x]; pts.push([k * W / NP, m]); }
+  /* DYNAMICS EXAGGERATED, per direct request: the loudest point reaches the full height, and everything else is pushed down on a curve (power 2)
+     — quiet bits shrink, hits stand out. Straight lines between the points, no smoothing. */
+  { let top = 0; for (const p of pts) if (p[1] > top) top = p[1]; const full = amp * wk; for (const p of pts) { const r = top > 0 ? p[1] / top : 0; p[1] = Math.pow(r, 2) * full; } }
   const rr = (x0, x1, h, al) => { const w = Math.max(2, x1 - x0 - 1.5), r = Math.min(h / 2, w / 2, 4); g.globalAlpha = al; g.beginPath(); if (g.roundRect) g.roundRect(x0, ny - h / 2, w, h, r); else g.rect(x0, ny - h / 2, w, h); g.fill(); };
-  const paint = (wcol, ncol) => { g.fillStyle = wcol; g.globalAlpha = 1; g.beginPath(); g.moveTo(0, wy - Math.max(0.5, pts[0][1])); for (const [x, h] of pts) g.lineTo(x, wy - Math.max(0.5, h)); for (let i = pts.length - 1; i >= 0; i--) g.lineTo(pts[i][0], wy + Math.max(0.5, pts[i][1])); g.closePath(); g.fill(); g.fillStyle = ncol; for (const n of NB) rr(n[0], n[1], n[2] ? nh : nh * 0.7, n[2] ? 1 : 0.6); g.globalAlpha = 1; };
+  const paint = (wcol, ncol) => { g.fillStyle = wcol; g.globalAlpha = 1; g.lineJoin = 'miter'; g.beginPath(); g.moveTo(0, wy - Math.max(0.5, pts[0][1])); for (const [x, h] of pts) g.lineTo(x, wy - Math.max(0.5, h)); for (let i = pts.length - 1; i >= 0; i--) g.lineTo(pts[i][0], wy + Math.max(0.5, pts[i][1])); g.closePath(); g.fill(); g.fillStyle = ncol; for (const n of NB) rr(n[0], n[1], n[2] ? nh : nh * 0.7, n[2] ? 1 : 0.6); g.globalAlpha = 1; };
   paint(cv._col, cv._col);
   if (a >= 0) { g.save(); g.beginPath(); g.rect(a, 0, b - a, H); g.clip(); g.clearRect(a, 0, b - a, H); paint(cv._flash, cv._flash); g.restore(); } } /* (the PLAYHEAD lights whatever's under it — notes and waveform) */
 setInterval(() => { try { for (let t = 0; t < NUM_TRACKS; t++) _sampWaveDraw(t); } catch (e) {} }, 500);
@@ -7951,7 +7955,7 @@ function _openSampFx(tr) { const S = _sampOf(tr); if (!S) { _openTrackFx(tr); re
     w.querySelector('.sfx-x').addEventListener('click', e => { e.stopPropagation(); _closeSampFx(); });
     { const nmI = w.querySelector('.sfx-ttl'); const commit = () => { const v = nmI.value; if (v && v.trim()) _sampRename(S.n, v); nmI.value = S.name || ''; }; /* RENAME right here, per direct request */
       nmI.addEventListener('change', commit); nmI.addEventListener('blur', commit); nmI.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); nmI.blur(); } }); nmI.addEventListener('keyup', e => e.stopPropagation()); nmI.addEventListener('keypress', e => e.stopPropagation()); /* (typing never reaches the app's own keys) */ }
-    { const so = w.querySelector('.sfx-smoff'), sv = w.querySelector('.sfx-smv'); if (so) { so.addEventListener('pointerdown', e => e.stopPropagation()); so.addEventListener('input', e => { e.stopPropagation(); S.smOff = +so.value; sv.textContent = (S.smOff > 0 ? '+' : '') + S.smOff + 'ms'; }); so.addEventListener('change', () => { try { _sampDbPut(S); } catch (er) {} try { markModified(); } catch (er) {} }); so.addEventListener('dblclick', () => { so.value = 0; S.smOff = 0; sv.textContent = '0ms'; try { _sampDbPut(S); } catch (er) {} }); } } /* SMSH TIMING: moves the duck earlier (−) or later (+), per direct request */
+    { const so = w.querySelector('.sfx-smoff'), sv = w.querySelector('.sfx-smv'); if (so) { so.addEventListener('pointerdown', e => e.stopPropagation()); so.addEventListener('input', e => { e.stopPropagation(); S.smOff = +so.value; sv.textContent = (S.smOff > 0 ? '+' : '') + S.smOff + 'ms'; try { for (let t = 0; t < NUM_TRACKS; t++) if (_sampOf(t) === S) _sampWaveDraw(t); } catch (er) {} }); /* (the row's notes move as you drag) */ so.addEventListener('change', () => { try { _sampDbPut(S); } catch (er) {} try { markModified(); } catch (er) {} }); so.addEventListener('dblclick', () => { so.value = 0; S.smOff = 0; sv.textContent = '0ms'; try { _sampDbPut(S); } catch (er) {} }); } } /* SMSH TIMING: moves the duck earlier (−) or later (+), per direct request */
     { const fx = w.querySelector('.sfx-xf'); let dn = false; if (fx) fx.style.background = _sfxXfCol(S.xf == null ? 0.5 : S.xf); /* THE CROSSFADER, at the top, per direct request — the same as dragging the track name: left = the sample, right = its MIDI twin */
       const setX = e => { const r = fx.getBoundingClientRect(); const v = Math.max(0, Math.min(1, (e.clientX - r.left - 4) / Math.max(1, r.width - 8))); S.xf = v; fx.style.setProperty('--xf', v); fx.style.background = _sfxXfCol(v); try { _sampXfNodes(tr); _sampXfApply(tr); _sampXfVisual(tr); } catch (er) {} };
       fx.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); dn = true; try { fx.setPointerCapture(e.pointerId); } catch (er) {} setX(e); });
@@ -18772,6 +18776,21 @@ async function importTapeFile(file) {
   if (inp) inp.value = ''; // allow re-selecting the same file later
 }
 
+
+/* THE SAME SHARE SHEET FOR THE MP3, per direct request ('if it can't present the same Share Sheet it's no good — go back to MP4'):
+   the MP3 goes to the share sheet if the phone can share it, otherwise the original MP4 does. Making the MP3 takes a moment, and a phone
+   may then refuse to open the sheet without a fresh tap — so instead of falling back to a plain download, a SHARE button comes up and one
+   tap opens the share sheet. Only if that fails too does it fall back to the old download. */
+async function _recShare(mp3, orig) { const can = f => !!(f && navigator.share && (!navigator.canShare || navigator.canShare({ files: [f] })));
+  const f = can(mp3) ? mp3 : (can(orig) ? orig : null); if (!f) return shareOrDownload([orig || mp3]);
+  const go = async () => { const resume = _pauseForShareSheet(); try { await navigator.share({ files: [f] }); resume(); return 'ok'; } catch (e) { resume(); return e && e.name === 'AbortError' ? 'cancel' : 'fail'; } };
+  const r = await go(); if (r !== 'fail') return r === 'ok';
+  return new Promise(res => { try { _hideBounceToast(); } catch (e) {} const ov = document.createElement('div'); ov.id = 'recShareBox';
+    ov.style.cssText = 'position:fixed;inset:0;z-index:10001;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.35);font-family:"DM Sans",sans-serif;';
+    ov.innerHTML = '<div style="background:#111;color:#fff;padding:18px 20px;border-radius:10px;text-align:center;min-width:220px;max-width:86vw;"><div style="font-size:0.7rem;font-weight:800;letter-spacing:1.5px;opacity:.7;margin-bottom:6px;">RECORDING READY</div><div style="font-size:0.85rem;font-weight:700;margin-bottom:14px;word-break:break-word;"></div><button type="button" style="width:100%;height:44px;border:2px solid #fff;border-radius:8px;background:#fff;color:#111;font:800 0.9rem/1 \'DM Sans\',sans-serif;letter-spacing:1.5px;">SHARE</button></div>';
+    ov.querySelector('div div:nth-child(2)').textContent = f.name; ov.addEventListener('pointerdown', e => e.stopPropagation(), true);
+    ov.querySelector('button').addEventListener('click', async e => { e.stopPropagation(); const r2 = await go(); ov.remove(); if (r2 === 'fail') res(await shareOrDownload([f])); else res(r2 === 'ok'); });
+    document.body.appendChild(ov); }); }
 async function shareOrDownload(files) {
   const shareData = { files }; const _resume = (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) ? _pauseForShareSheet() : () => {}; // no title/text here — some share targets (Save to Files, in particular) were spinning that into a separate, pointless companion text file alongside the real one
   if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
@@ -19488,7 +19507,7 @@ function toggleRecord() {
         const key = getKeyName(); const keyPart = key ? ' ' + key.replace(/-/g, ' ') : '';
         const rawName = `${_currentSpecies}${keyPart} ${Math.round(bpm)}bpm`;
         const fname = rawName.split(' ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-        let file = new File([blob], `${fname}.${ext}`, { type: blob.type });
+        let file = new File([blob], `${fname}.${ext}`, { type: blob.type }); const _orig = file;
         try { _bounceToastLine('Making MP3'); file = await _recToMp3(blob, fname, f => _bounceToastLine('Making MP3 ' + Math.round(f * 100) + '%')); _recChunks = []; } catch (e) { try { window._crashCrumb && window._crashCrumb('REC MP3 failed: ' + (e && e.message)); } catch (er) {} } /* (MP3 made → the MP4 is dropped; if it couldn't be, the original goes) */
         // A short settling pause before the share sheet opens — the most
         // likely actual cause of a share sheet that "pops but doesn't
@@ -19501,7 +19520,7 @@ function toggleRecord() {
         // gap, just gives the OS a beat to settle before asking it to
         // populate the sheet.
         await new Promise(r => setTimeout(r, 150));
-        await shareOrDownload([file]);
+        await _recShare(file, _orig); /* (MP3 through the SAME share sheet — or the original MP4 if the MP3 can't be shared) */
       } finally {
         _hideBounceToast();
       }
